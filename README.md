@@ -7,3 +7,16 @@
 - `test/`: 모든 길을 탐색해 막다른 길이 없는지, 최악의 코스가 책에 적힌 대로 32개인지 검사 (`npm test`)
 
 로컬 실행: `python3 -m http.server` 후 http://localhost:8000
+
+## 글자 층과 번역
+
+페이지는 글자를 지운 그림(`images/clean/`) 위에 진짜 텍스트를 얹어 보여준다. 화면 아래 **원본 그림** 버튼을 누르면 글자가 인쇄된 원래 그림(`images/hell/`)으로 바뀌고, 다시 누르면 돌아온다.
+
+- `text/ko.json`: 모든 문구. `ui`(버튼 등), `choices`(선택지), `questions`(갈림길 질문, 번역 참고용), `pages`(페이지별 글상자)
+- `text/layout.json`: 글상자의 위치와 크기. `pages`와 순서가 같다. 언어와 무관하므로 번역할 때 건드리지 않는다.
+
+언어 추가: `ko.json`을 `text/en.json`으로 복사해 번역하고, `js/app.js`의 `LANGS`에 `'en'`을 더한 뒤 `?lang=en`으로 연다. 빠진 문구는 한국어로 나오고, 긴 문장은 말풍선에 맞게 자동으로 줄바꿈되고 작아진다. `npm test`가 글상자 개수를 검사한다.
+
+손글씨 효과음(타닥, 쾅), 말줄임표만 있는 말풍선, 그림 속 간판, PROLOGUE/PART/HAPPY END, 페이지 번호는 그림에 남아 있다.
+
+한국어 문구는 `ko.json`을 바로 고쳐도 된다. 다만 `python3 tools/build_text.py`(글자 지우기와 배치 다시 만들기)를 실행하면 `pages`가 `tools/ocr.json`+`tools/fixes.txt`에서 새로 만들어져 덮어써진다.

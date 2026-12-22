@@ -12,8 +12,8 @@
 <link rel="icon" href="images/hell/bad.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gothic+A1:wght@500;700;900&display=swap">
-<link rel="stylesheet" href="css/style.css?v=2">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Nanum+Gothic+Coding&family=Gothic+A1:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="css/style.css?v=3">
 </head>
 <body>
 <main id="title" class="title" hidden>
@@ -28,6 +28,7 @@
   <div id="page" class="page">
     <div id="crop" class="crop">
       <img id="art" width="640" height="938" alt="">
+      <div id="words" class="overlay words"></div>
       <div id="overlay" class="overlay"></div>
     </div>
   </div>
@@ -36,6 +37,7 @@
     <div id="choices" class="ribbons" aria-live="polite"></div>
     <nav class="undo">
       <button id="back" class="link">이전으로</button>
+      <button id="toggle" class="link">원본 그림</button>
       <button id="toTitle" class="link">표지로</button>
     </nav>
   </section>
@@ -44,6 +46,6 @@
 <main id="result" class="result" hidden></main>
 
 <noscript>이 게임북은 자바스크립트가 필요합니다.</noscript>
-<script type="module" src="js/app.js?v=2"></script>
+<script type="module" src="js/app.js?v=3"></script>
 </body>
 </html>

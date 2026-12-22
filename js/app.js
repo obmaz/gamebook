@@ -1,12 +1,20 @@
 import {
   BAD, SHEET, RETRY_AT, WORST, LAST, HAPPY, FAILED,
-  isFork, question, partOf, imageOf, choices, marksIn, verdict,
-} from './book.js?v=2';
+  isFork, partOf, imageOf, choices, marksIn, verdict,
+} from './book.js?v=3';
+
+const LANGS = ['ko']; // 번역을 추가하면 text/<언어>.json을 만들고 여기에 적는다. 주소 뒤에 ?lang=<언어>로 연다.
+const lang = LANGS.find((l) => l === new URLSearchParams(location.search).get('lang')) ?? LANGS[0];
+const json = (f) => fetch(`text/${f}.json?v=3`).then((r) => { if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); });
+const [layout, ko, text] = await Promise.all([json('layout'), json('ko'), json(lang)]);
+/** 화면 문구. 번역이 없으면 한국어로. */
+const t = (key, v = {}) => (text.ui?.[key] ?? ko.ui[key]).replace(/\{(\w+)\}/g, (_, k) => v[k]);
+const say = (kind, p) => text[kind]?.[p] ?? ko[kind][p];
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'hell-gamebook-v1';
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const fresh = () => ({ path: [], seen: [], best: null, judged: false });
+const fresh = () => ({ path: [], original: false, seen: [], best: null, judged: false });
 
 let state = load();
 let preview = 0; // 15페이지에서 대보고 있는 주사위 눈
@@ -33,7 +41,7 @@ const stamps = (n) => '<i class="bad"></i>'.repeat(n);
 function ribbon({ key, label, marks, page, onClick }) {
   const b = document.createElement('button');
   b.className = 'ribbon';
-  b.innerHTML = `${key ? `<span class="rb-key">${key}</span>` : ''}<span class="rb-text">${label ? `<span>${label}</span>` : ''}${marks ? `<span class="sr">배드 마크 ${marks}개</span>${stamps(marks)}` : ''}</span>${page ? `<span class="rb-page">${page}</span>` : ''}<span class="rb-arrow">${ARROW}</span>`;
+  b.innerHTML = `${key ? `<span class="rb-key">${key}</span>` : ''}<span class="rb-text">${label ? `<span>${label}</span>` : ''}${marks ? `<span class="sr">${t('marks', { n: marks })}</span>${stamps(marks)}` : ''}</span>${page ? `<span class="rb-page">${page}</span>` : ''}<span class="rb-arrow">${ARROW}</span>`;
   b.onclick = onClick;
   return b;
 }
@@ -48,9 +56,9 @@ function showTitle() {
   const list = [];
   if (saved) {
     const p = here().p;
-    list.push(ribbon({ label: '이어서 읽는다', page: typeof p === 'number' ? `${p} 페이지` : '', onClick: resume }));
+    list.push(ribbon({ label: t('resume'), page: typeof p === 'number' ? t('at', { n: p }) : '', onClick: resume }));
   }
-  list.push(ribbon({ label: saved ? '처음부터 다시' : '책을 펼친다', onClick: () => start() }));
+  list.push(ribbon({ label: t(saved ? 'restart' : 'open'), onClick: () => start() }));
   $('titleButtons').replaceChildren(...list);
   show('title');
 }
@@ -95,14 +103,13 @@ function ready(src) {
 async function turn(from, to, commit) {
   turning = true;
   try {
-    await ready(imageOf(to));
+    await ready(imageOf(to, state.original));
     if (calm.matches || !$('page').animate) { commit(); return; }
     const back = typeof from === 'number' && typeof to === 'number' && to < from;
-    const leaf = document.createElement('div');
-    leaf.className = 'crop leaf';
-    leaf.style.setProperty('--cut', cut(from));
-    leaf.append($('art').cloneNode());
-    leaf.firstChild.removeAttribute('id');
+    const leaf = $('crop').cloneNode(true);
+    leaf.classList.add('leaf');
+    leaf.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id'));
+    leaf.removeAttribute('id');
     leaf.style.transformOrigin = back ? 'right' : 'left';
     $('page').append(leaf);
     commit();
@@ -140,30 +147,65 @@ function cut(p) {
 
 function render() {
   const { p, pick } = here();
-  $('art').src = imageOf(p);
-  $('art').alt = typeof p === 'number' ? `${p}페이지. ${question(p)}` : { b1: '게임을 시작하기 전에', b2: '게임 방법 설명', pro: '프롤로그' }[p];
+  $('art').src = imageOf(p, state.original);
+  $('art').alt = typeof p === 'number' ? t('at', { n: p }) : '';
+  renderWords(p);
   $('crop').style.setProperty('--cut', cut(p));
   $('page').classList.toggle('tap', !isFork(p) && p !== LAST);
   renderDice(p, pick);
   renderChoices();
   scrollTo(0, 0);
-  for (const c of choices(state.path)) if (!c.off) new Image().src = imageOf(c.to);
+  for (const c of choices(state.path)) if (!c.off) new Image().src = imageOf(c.to, state.original);
 }
+
+/** 글자를 지운 그림 위에 text/<언어>.json의 글을 얹는다. 좌표는 640×938 기준. */
+function renderWords(p) {
+  $('toggle').textContent = t(state.original ? 'separated' : 'original');
+  const box = $('words');
+  if (state.original) { box.replaceChildren(); return; }
+  const w = (n) => `${(n / 640) * 100}%`, h = (n) => `${(n / 938) * 100}%`, c = (n) => `${(n / 640) * 100}cqw`;
+  const words = say('pages', p) ?? [];
+  box.replaceChildren(...(layout[p] ?? []).map((o, i) => {
+    const e = document.createElement('p');
+    const own = lang === 'ko' || text.pages?.[p]?.[i] == null; // 원문은 인쇄된 자리 그대로
+    e.textContent = words[i] ?? ko.pages[p][i];
+    e.className = `${o.inv ? 'inv ' : ''}${o.b ? 'big ' : ''}${o.v ? 'vert ' : ''}${own ? '' : 'fit'}`;
+    e.style.fontSize = c(o.s);
+    if (own || o.v) {
+      Object.assign(e.style, { left: w(o.x), top: h(o.y), lineHeight: c(o.l) });
+      if (o.v) e.style.lineHeight = 1.2;
+    } else {
+      const [x, y, rw, rh] = o.r;
+      Object.assign(e.style, { left: w(x), top: h(y), width: w(rw), height: h(rh) });
+    }
+    return e;
+  }));
+  fitWords();
+}
+
+/** 번역문이 자리를 넘치면 들어갈 때까지 글자를 줄인다. 화면이 열리거나 글꼴이 도착하면 다시 잰다. */
+function fitWords() {
+  document.querySelectorAll('#words .fit').forEach((e) => {
+    for (let s = parseFloat(e.style.fontSize); s > 1 && (e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1); s *= 0.94) e.style.fontSize = `${s}cqw`;
+  });
+}
+document.fonts.addEventListener('loadingdone', fitWords);
+new ResizeObserver(fitWords).observe($('words'));
 
 function renderChoices() {
   const { p } = here();
   const all = choices(state.path);
   let list = all.filter((c) => !c.off);
-  if (p === 15) list = preview ? [{ ...list[preview - 1], label: '이 얼굴이다' }] : [];
+  if (p === 15) list = preview ? [list[preview - 1]] : [];
   const btns = list.map((c) => ribbon({
     key: isFork(p) && list.length > 1 ? 'ABCD'[all.indexOf(c)] : '',
-    label: c.label || (p === 'b1' ? '설명을 계속 읽는다' : ''),
+    label: isFork(p) ? say('choices', p)[c.i] : p === 'b1' ? t('manual') : '',
     marks: BAD[p],
-    page: typeof c.to === 'number' ? `${c.to} 페이지로` : '',
+    page: typeof c.to === 'number' ? t('goto', { n: c.to }) : '',
     onClick: () => go(c),
   }));
-  if (p === 'b1') btns.push(ribbon({ label: '바로 시작한다', onClick: () => go({ to: 'pro' }) }));
-  if (p === LAST) btns.push(ribbon({ label: '책을 덮는다', onClick: finish }));
+  if (p === 'b1') btns.push(ribbon({ label: t('skip'), onClick: () => go({ to: 'pro' }) }));
+  if (p === LAST) btns.push(ribbon({ label: t('close'), onClick: finish }));
   $('choices').replaceChildren(...btns);
 }
 
@@ -215,9 +257,9 @@ function sheetHTML() {
   const cols = [1, 2, 3].map((part) => {
     const got = state.path.filter((e) => BAD[e.p] && partOf(e.p) === part);
     const cells = Array.from({ length: 8 }, (_, i) => `<div class="sheet-cell">${got[i] ? stamps(BAD[got[i].p]) : ''}</div>`).join('');
-    return `<div class="sheet-col"><h3>PART<br>${part}</h3>${cells}<div class="sheet-cell sheet-sum">${marksIn(state.path, part)}개</div></div>`;
+    return `<div class="sheet-col"><h3>PART<br>${part}</h3>${cells}<div class="sheet-cell sheet-sum">${t('sum', { n: marksIn(state.path, part) })}</div></div>`;
   }).join('');
-  return `<div class="sheet"><div class="sheet-grid">${cols}</div><p>배드 마크 합계 <b>${marksIn(state.path)}개</b>. ${RETRY_AT}개 이상이면 재도전해야 한다.</p></div>`;
+  return `<div class="sheet"><div class="sheet-grid">${cols}</div><p>${t('total', { n: marksIn(state.path), max: RETRY_AT })}</p></div>`;
 }
 
 /* ---------- 되돌리기 ---------- */
@@ -250,17 +292,17 @@ function judge() {
 function showResult() {
   const v = verdict(state.path);
   const why = [];
-  if (!v.metAlice) why.push('PART 2에서 앨리스와 면회하지 못했다.');
-  if (v.marks >= RETRY_AT) why.push(`배드 마크가 ${v.marks}개나 붙었다.`);
-  const [head, text] = !v.escaped ? ['탈옥 실패', '자유를 눈앞에 두고 붙잡혔다. 게임에 다시 도전하길 바란다.']
-    : v.perfect ? ['완전 탈출!', v.marks ? `배드 마크 ${v.marks}개로 지옥섬을 빠져나왔다. 최악의 코스는 ${WORST}개다.` : '배드 마크 하나 없이 지옥섬을 빠져나왔다. 당신이야말로 탈옥의 명인이다.']
-    : ['탈출은 했지만…', `${why.join(' ')} 재도전할 필요가 있다.`];
-  $('result').innerHTML = `<img src="${imageOf(v.escaped ? HAPPY : FAILED)}" width="640" height="938" alt="">
-    <div><h1>${head}</h1><p>${text}</p>${sheetHTML()}<div class="ribbons"></div></div>`;
+  if (!v.metAlice) why.push(t('noAlice'));
+  if (v.marks >= RETRY_AT) why.push(t('tooMany', { n: v.marks }));
+  const [head, body] = !v.escaped ? [t('fail'), t('failText')]
+    : v.perfect ? [t('win'), v.marks ? t('winText', { n: v.marks, worst: WORST }) : t('winZero')]
+    : [t('but'), [...why, t('retry')].join(' ')];
+  $('result').innerHTML = `<img src="${imageOf(v.escaped ? HAPPY : FAILED, true)}" width="640" height="938" alt="">
+    <div><h1>${head}</h1><p>${body}</p>${sheetHTML()}<div class="ribbons"></div></div>`;
   $('result').querySelector('.ribbons').append(
-    ribbon({ label: '처음부터 다시 도전한다', onClick: start }),
-    ribbon({ label: '마지막 갈림길로 돌아간다', onClick: () => rewind(lastFork()) }),
-    ribbon({ label: '남은 탈옥이야기를 읽는다', page: '172 페이지로', onClick: () => { state.path.push({ p: 172 }); enter(); show('game'); } }),
+    ribbon({ label: t('again'), onClick: start }),
+    ribbon({ label: t('lastFork'), onClick: () => rewind(lastFork()) }),
+    ribbon({ label: t('epilogue'), page: t('goto', { n: 172 }), onClick: () => { state.path.push({ p: 172 }); enter(); show('game'); } }),
   );
   show('result');
 }
@@ -274,6 +316,13 @@ function finish() {
 $('art').onclick = () => { if ($('page').classList.contains('tap')) go(choices(state.path)[0]); };
 $('back').onclick = () => { if (state.path.length > 1) rewind(state.path.length - 2); else if (!turning) showTitle(); };
 $('toTitle').onclick = () => { if (!turning) showTitle(); };
+$('toggle').onclick = () => {
+  if (turning) return;
+  state.original = !state.original;
+  save();
+  $('art').src = imageOf(here().p, state.original);
+  renderWords(here().p);
+};
 addEventListener('keydown', (e) => {
   if ($('game').hidden || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
   const btns = [...$('choices').children];
@@ -283,4 +332,8 @@ addEventListener('keydown', (e) => {
   else if (e.key === 'ArrowLeft') $('back').click();
 });
 
+document.documentElement.lang = lang;
+document.title = t('title');
+$('back').textContent = t('back');
+$('toTitle').textContent = t('cover');
 showTitle();

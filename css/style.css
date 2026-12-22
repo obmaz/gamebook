@@ -60,6 +60,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .crop { position: relative; overflow: hidden; background: var(--paper); height: calc(100dvh - 40px); aspect-ratio: 640 / var(--cut, 938); }
 .crop > img { display: block; width: 100%; height: auto; }
 .overlay { position: absolute; inset: 0 0 auto; aspect-ratio: 640/938; pointer-events: none; }
+/* 그림 위에 얹는 글: 원본 식자처럼 한글이 고정폭인 글꼴 */
+.words { container-type: inline-size; color: var(--ink); font-family: 'Nanum Gothic Coding', 'GulimChe', monospace; }
+.words p { position: absolute; margin: 0; white-space: pre; letter-spacing: 0; }
+.words .inv { color: var(--paper); }
+.words .big { font-family: var(--body); font-weight: 900; }
+.words .vert { writing-mode: vertical-rl; text-orientation: upright; }
+.words .fit { display: flex; align-items: safe center; justify-content: center; text-align: center; white-space: pre-line; line-height: 1.35; overflow: hidden; word-break: normal; overflow-wrap: anywhere; }
 .leaf { position: absolute; inset: 0 0 auto; z-index: 3; height: auto; aspect-ratio: 640 / var(--cut, 938); pointer-events: none; backface-visibility: hidden; }
 .riffle { position: absolute; z-index: 4; top: 50%; left: 50%; translate: -50% -50%; min-width: 2.2em; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: #fff; box-shadow: -10px 0 0 -1px var(--tone); font: 400 44px var(--head); pointer-events: none; }
 .sheet-over { position: absolute; width: 57.8125%; box-shadow: 0 0 9px rgb(0 0 0 / .4); }
