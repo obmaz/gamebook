@@ -1,0 +1,1029 @@
+{
+ "characters": {
+  "isamu": {
+   "name": "이사무 호머 (주인공)",
+   "original": "black-haired young man, long sideburns in the original; hero",
+   "pages": [
+    1,
+    3,
+    4,
+    6,
+    7,
+    8,
+    9,
+    10,
+    14,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    64,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    85,
+    86,
+    87,
+    88,
+    89,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99,
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    116,
+    120,
+    121,
+    122,
+    123,
+    124,
+    125,
+    126,
+    127,
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137,
+    138,
+    139,
+    140,
+    141,
+    142,
+    143,
+    144,
+    145,
+    146,
+    147,
+    148,
+    149,
+    150,
+    151,
+    152,
+    153,
+    154,
+    155,
+    156,
+    157,
+    158,
+    159,
+    160,
+    161,
+    162,
+    163,
+    164,
+    165,
+    166,
+    167,
+    168,
+    169,
+    170,
+    171
+   ]
+  },
+  "alice": {
+   "name": "앨리스",
+   "original": "young woman, light hair in a ponytail with bangs, big round glasses",
+   "pages": [
+    3,
+    4,
+    72,
+    73,
+    83,
+    84,
+    91,
+    103,
+    132,
+    137,
+    147,
+    160,
+    171
+   ]
+  },
+  "diana": {
+   "name": "다이애나",
+   "original": "woman with very long straight hair and blunt bangs, cold look",
+   "pages": [
+    2,
+    30,
+    37,
+    73
+   ]
+  },
+  "mother": {
+   "name": "이사무의 어머니",
+   "original": "woman with short wavy swept hair, gentle smile",
+   "pages": [
+    2
+   ]
+  },
+  "father": {
+   "name": "사뮤엘 (아버지)",
+   "original": "middle-aged man, light slicked-back hair, clean-shaven, dark pinstripe suit",
+   "pages": [
+    1
+   ]
+  },
+  "forebear_grey": {
+   "name": "1쪽 초상: 체크 양복",
+   "original": "older man, light parted hair, moustache, checked suit",
+   "pages": [
+    1
+   ]
+  },
+  "forebear_monocle": {
+   "name": "1쪽 초상: 외알 안경",
+   "original": "man with dark hair, monocle and moustache, dark suit",
+   "pages": [
+    1
+   ]
+  },
+  "vendor": {
+   "name": "노점상",
+   "original": "man with short tight curls, long curly sideburns, round staring eyes, wide toothy grin",
+   "pages": [
+    7,
+    49
+   ]
+  },
+  "police_chief": {
+   "name": "경찰서장",
+   "original": "heavy man in a wide-brimmed hat, drooping black moustache",
+   "pages": [
+    8,
+    9,
+    10
+   ]
+  },
+  "det_mustache": {
+   "name": "형사 (콧수염)",
+   "original": "detective, black side-parted hair covering ears, short moustache, patterned tie",
+   "pages": [
+    14,
+    35,
+    36,
+    38,
+    47,
+    49,
+    50,
+    59
+   ]
+  },
+  "det_plain": {
+   "name": "형사 (수염 없음)",
+   "original": "detective, short swept-back black hair, no moustache, plain black tie",
+   "pages": [
+    14,
+    36,
+    38,
+    47,
+    49,
+    59
+   ]
+  },
+  "secret_police": {
+   "name": "비밀경찰 간부",
+   "original": "officer, flat-top grey hair, long square face, heavy eyelids, thin moustache",
+   "pages": [
+    22,
+    30,
+    37
+   ]
+  },
+  "lawyer": {
+   "name": "변호사",
+   "original": "man with black side-parted hair, square glasses, clean-shaven, suit",
+   "pages": [
+    39,
+    58
+   ]
+  },
+  "fake_embassy": {
+   "name": "가짜 대사관 직원",
+   "original": "man with tinted glasses, thick black moustache, black hair, suit",
+   "pages": [
+    52,
+    53
+   ]
+  },
+  "judge": {
+   "name": "재판장",
+   "original": "old man, receding white hair, grey moustache, black robe",
+   "pages": [
+    21,
+    58
+   ]
+  },
+  "warden_R": {
+   "name": "R형무소 소장",
+   "original": "man with receding slicked black hair to the nape, big black moustache, dotted jacket",
+   "pages": [
+    18,
+    33,
+    41,
+    57,
+    61
+   ]
+  },
+  "cell_boss": {
+   "name": "단체감방 두목",
+   "original": "prisoner, long black hair with bangs, black moustache",
+   "pages": [
+    24,
+    25,
+    34,
+    51,
+    54,
+    60
+   ]
+  },
+  "ally": {
+   "name": "동료 죄수 (\"형제\")",
+   "original": "black prisoner, short afro hair, long sideburns, high forehead, clean-shaven",
+   "pages": [
+    23,
+    24,
+    25,
+    27,
+    28,
+    40,
+    45,
+    46,
+    56,
+    61
+   ]
+  },
+  "assassin": {
+   "name": "살인청부업자 (B)",
+   "original": "big man, shaved-short receding hair, black chin-strap beard, no moustache",
+   "pages": [
+    26,
+    42,
+    44
+   ]
+  },
+  "decoy": {
+   "name": "42쪽의 A",
+   "original": "thin prisoner, short light hair, clean-shaven",
+   "pages": [
+    26,
+    42
+   ]
+  },
+  "riot_leader": {
+   "name": "폭동 주모자",
+   "original": "bald on top, black hair at the sides, goatee",
+   "pages": [
+    28,
+    32
+   ]
+  },
+  "warden_S": {
+   "name": "S형무소 소장",
+   "original": "plump man, cropped light hair, small round glasses, small moustache",
+   "pages": [
+    82,
+    83
+   ]
+  },
+  "guard_S": {
+   "name": "S형무소 간수",
+   "original": "guard in peaked cap, black horseshoe moustache",
+   "pages": [
+    71,
+    79,
+    80,
+    82,
+    85,
+    87,
+    94,
+    102,
+    104,
+    105,
+    106
+   ]
+  },
+  "matron": {
+   "name": "여자 간수",
+   "original": "stout woman guard, black bobbed hair",
+   "pages": [
+    91,
+    103
+   ]
+  },
+  "korte": {
+   "name": "코르테로 간수장",
+   "original": "heavy man, short dark hair, wide face, thick moustache, uniform with black tie",
+   "pages": [
+    121,
+    122,
+    125,
+    134,
+    141,
+    155,
+    170
+   ]
+  },
+  "hostage": {
+   "name": "인질이 된 젊은 간수",
+   "original": "young guard, short messy curly dark hair, clean-shaven",
+   "pages": [
+    122,
+    125,
+    141
+   ]
+  },
+  "soldier_goatee": {
+   "name": "검문 병사",
+   "original": "soldier in helmet, moustache and goatee",
+   "pages": [
+    124,
+    171
+   ]
+  },
+  "soldier_mustache": {
+   "name": "경례하는 병사",
+   "original": "soldier in helmet, moustache and short beard",
+   "pages": [
+    163
+   ]
+  }
+ },
+ "pages": {
+  "1": [
+   "isamu",
+   "father",
+   "forebear_grey",
+   "forebear_monocle"
+  ],
+  "2": [
+   "mother",
+   "diana"
+  ],
+  "3": [
+   "isamu",
+   "alice"
+  ],
+  "4": [
+   "isamu",
+   "alice"
+  ],
+  "6": [
+   "isamu"
+  ],
+  "7": [
+   "isamu",
+   "vendor"
+  ],
+  "8": [
+   "isamu",
+   "police_chief"
+  ],
+  "9": [
+   "isamu",
+   "police_chief"
+  ],
+  "10": [
+   "isamu",
+   "police_chief"
+  ],
+  "14": [
+   "isamu",
+   "det_mustache",
+   "det_plain"
+  ],
+  "16": [
+   "isamu"
+  ],
+  "17": [
+   "isamu"
+  ],
+  "18": [
+   "isamu",
+   "warden_R"
+  ],
+  "19": [
+   "isamu"
+  ],
+  "20": [
+   "isamu"
+  ],
+  "21": [
+   "isamu",
+   "judge"
+  ],
+  "22": [
+   "isamu",
+   "secret_police"
+  ],
+  "23": [
+   "isamu",
+   "ally"
+  ],
+  "24": [
+   "isamu",
+   "cell_boss",
+   "ally"
+  ],
+  "25": [
+   "isamu",
+   "ally",
+   "cell_boss"
+  ],
+  "26": [
+   "isamu",
+   "assassin",
+   "decoy"
+  ],
+  "27": [
+   "isamu",
+   "ally"
+  ],
+  "28": [
+   "isamu",
+   "riot_leader",
+   "ally"
+  ],
+  "29": [
+   "isamu"
+  ],
+  "30": [
+   "isamu",
+   "diana",
+   "secret_police"
+  ],
+  "31": [
+   "isamu"
+  ],
+  "32": [
+   "isamu",
+   "riot_leader"
+  ],
+  "33": [
+   "isamu",
+   "warden_R"
+  ],
+  "34": [
+   "isamu",
+   "cell_boss"
+  ],
+  "35": [
+   "isamu",
+   "det_mustache"
+  ],
+  "36": [
+   "isamu",
+   "det_mustache",
+   "det_plain"
+  ],
+  "37": [
+   "isamu",
+   "diana",
+   "secret_police"
+  ],
+  "38": [
+   "isamu",
+   "det_mustache",
+   "det_plain"
+  ],
+  "39": [
+   "isamu",
+   "lawyer"
+  ],
+  "40": [
+   "isamu",
+   "ally"
+  ],
+  "41": [
+   "isamu",
+   "warden_R"
+  ],
+  "42": [
+   "isamu",
+   "assassin",
+   "decoy"
+  ],
+  "43": [
+   "isamu"
+  ],
+  "44": [
+   "isamu",
+   "assassin"
+  ],
+  "45": [
+   "isamu",
+   "ally"
+  ],
+  "46": [
+   "isamu",
+   "ally"
+  ],
+  "47": [
+   "isamu",
+   "det_mustache",
+   "det_plain"
+  ],
+  "48": [
+   "isamu"
+  ],
+  "49": [
+   "vendor",
+   "det_mustache",
+   "det_plain"
+  ],
+  "50": [
+   "isamu",
+   "det_mustache"
+  ],
+  "51": [
+   "isamu",
+   "cell_boss"
+  ],
+  "52": [
+   "isamu",
+   "fake_embassy"
+  ],
+  "53": [
+   "isamu",
+   "fake_embassy"
+  ],
+  "54": [
+   "isamu",
+   "cell_boss"
+  ],
+  "55": [
+   "isamu"
+  ],
+  "56": [
+   "isamu",
+   "ally"
+  ],
+  "57": [
+   "isamu",
+   "warden_R"
+  ],
+  "58": [
+   "isamu",
+   "judge",
+   "lawyer"
+  ],
+  "59": [
+   "isamu",
+   "det_mustache",
+   "det_plain"
+  ],
+  "60": [
+   "isamu",
+   "cell_boss"
+  ],
+  "61": [
+   "isamu",
+   "ally",
+   "warden_R"
+  ],
+  "64": [
+   "isamu"
+  ],
+  "68": [
+   "isamu"
+  ],
+  "69": [
+   "isamu"
+  ],
+  "70": [
+   "isamu"
+  ],
+  "71": [
+   "isamu",
+   "guard_S"
+  ],
+  "72": [
+   "isamu",
+   "alice"
+  ],
+  "73": [
+   "isamu",
+   "alice",
+   "diana"
+  ],
+  "74": [
+   "isamu"
+  ],
+  "76": [
+   "isamu"
+  ],
+  "77": [
+   "isamu"
+  ],
+  "78": [
+   "isamu"
+  ],
+  "79": [
+   "isamu",
+   "guard_S"
+  ],
+  "80": [
+   "isamu",
+   "guard_S"
+  ],
+  "81": [
+   "isamu"
+  ],
+  "82": [
+   "isamu",
+   "warden_S",
+   "guard_S"
+  ],
+  "83": [
+   "isamu",
+   "alice",
+   "warden_S"
+  ],
+  "84": [
+   "alice"
+  ],
+  "85": [
+   "isamu",
+   "guard_S"
+  ],
+  "86": [
+   "isamu"
+  ],
+  "87": [
+   "isamu",
+   "guard_S"
+  ],
+  "88": [
+   "isamu"
+  ],
+  "89": [
+   "isamu"
+  ],
+  "91": [
+   "isamu",
+   "alice",
+   "matron"
+  ],
+  "92": [
+   "isamu"
+  ],
+  "93": [
+   "isamu"
+  ],
+  "94": [
+   "isamu",
+   "guard_S"
+  ],
+  "95": [
+   "isamu"
+  ],
+  "96": [
+   "isamu"
+  ],
+  "97": [
+   "isamu"
+  ],
+  "98": [
+   "isamu"
+  ],
+  "99": [
+   "isamu"
+  ],
+  "100": [
+   "isamu"
+  ],
+  "101": [
+   "isamu"
+  ],
+  "102": [
+   "isamu",
+   "guard_S"
+  ],
+  "103": [
+   "isamu",
+   "alice",
+   "matron"
+  ],
+  "104": [
+   "isamu",
+   "guard_S"
+  ],
+  "105": [
+   "isamu",
+   "guard_S"
+  ],
+  "106": [
+   "isamu",
+   "guard_S"
+  ],
+  "107": [
+   "isamu"
+  ],
+  "108": [
+   "isamu"
+  ],
+  "109": [
+   "isamu"
+  ],
+  "110": [
+   "isamu"
+  ],
+  "111": [
+   "isamu"
+  ],
+  "112": [
+   "isamu"
+  ],
+  "113": [
+   "isamu"
+  ],
+  "116": [
+   "isamu"
+  ],
+  "120": [
+   "isamu"
+  ],
+  "121": [
+   "isamu",
+   "korte"
+  ],
+  "122": [
+   "isamu",
+   "korte",
+   "hostage"
+  ],
+  "123": [
+   "isamu"
+  ],
+  "124": [
+   "isamu",
+   "soldier_goatee"
+  ],
+  "125": [
+   "isamu",
+   "hostage",
+   "korte"
+  ],
+  "126": [
+   "isamu"
+  ],
+  "127": [
+   "isamu"
+  ],
+  "128": [
+   "isamu"
+  ],
+  "129": [
+   "isamu"
+  ],
+  "130": [
+   "isamu"
+  ],
+  "131": [
+   "isamu"
+  ],
+  "132": [
+   "isamu",
+   "alice"
+  ],
+  "133": [
+   "isamu"
+  ],
+  "134": [
+   "isamu",
+   "korte"
+  ],
+  "135": [
+   "isamu"
+  ],
+  "136": [
+   "isamu"
+  ],
+  "137": [
+   "isamu",
+   "alice"
+  ],
+  "138": [
+   "isamu"
+  ],
+  "139": [
+   "isamu"
+  ],
+  "140": [
+   "isamu"
+  ],
+  "141": [
+   "isamu",
+   "hostage",
+   "korte"
+  ],
+  "142": [
+   "isamu"
+  ],
+  "143": [
+   "isamu"
+  ],
+  "144": [
+   "isamu"
+  ],
+  "145": [
+   "isamu"
+  ],
+  "146": [
+   "isamu"
+  ],
+  "147": [
+   "isamu",
+   "alice"
+  ],
+  "148": [
+   "isamu"
+  ],
+  "149": [
+   "isamu"
+  ],
+  "150": [
+   "isamu"
+  ],
+  "151": [
+   "isamu"
+  ],
+  "152": [
+   "isamu"
+  ],
+  "153": [
+   "isamu"
+  ],
+  "154": [
+   "isamu"
+  ],
+  "155": [
+   "isamu",
+   "korte"
+  ],
+  "156": [
+   "isamu"
+  ],
+  "157": [
+   "isamu"
+  ],
+  "158": [
+   "isamu"
+  ],
+  "159": [
+   "isamu"
+  ],
+  "160": [
+   "isamu",
+   "alice"
+  ],
+  "161": [
+   "isamu"
+  ],
+  "162": [
+   "isamu"
+  ],
+  "163": [
+   "isamu",
+   "soldier_mustache"
+  ],
+  "164": [
+   "isamu"
+  ],
+  "165": [
+   "isamu"
+  ],
+  "166": [
+   "isamu"
+  ],
+  "167": [
+   "isamu"
+  ],
+  "168": [
+   "isamu"
+  ],
+  "169": [
+   "isamu"
+  ],
+  "170": [
+   "isamu",
+   "korte"
+  ],
+  "171": [
+   "isamu",
+   "alice",
+   "soldier_goatee"
+  ]
+ },
+ "skip": {
+  "5": "풍경(멀리 작은 뒷모습)",
+  "11": "풍경",
+  "13": "실화 삽화",
+  "15": "몽타주 퍼즐: 눈·코·입 그림 고정",
+  "62": "실화 삽화",
+  "65": "풍경",
+  "67": "실화 삽화",
+  "75": "사물",
+  "90": "도표",
+  "115": "실화 삽화",
+  "117": "풍경",
+  "118": "실화 삽화",
+  "173": "실화 삽화",
+  "174": "실제 작가 사진: 변환 금지",
+  "12": "글만 있음",
+  "63": "글만 있음",
+  "66": "글만 있음",
+  "114": "글만 있음",
+  "119": "글만 있음",
+  "172": "글만 있음"
+ },
+ "keep": {
+  "7": "노점상의 이목구비 (15쪽 퍼즐의 단서)",
+  "36": "첫 칸 몽타주",
+  "47": "첫 칸 몽타주",
+  "49": "첫 칸 몽타주",
+  "59": "첫 칸 몽타주",
+  "107": "마야 문자",
+  "109": "지도",
+  "111": "지도",
+  "131": "아래 바다 퍼즐",
+  "159": "아래 바다 퍼즐",
+  "171": "바다 퍼즐"
+ }
+}

@@ -1,11 +1,11 @@
 import {
   BAD, SHEET, RETRY_AT, WORST, LAST, HAPPY, FAILED,
   isFork, partOf, imageOf, choices, marksIn, verdict,
-} from './book.js?v=3';
+} from './book.js?v=4';
 
 const LANGS = ['ko']; // 번역을 추가하면 text/<언어>.json을 만들고 여기에 적는다. 주소 뒤에 ?lang=<언어>로 연다.
 const lang = LANGS.find((l) => l === new URLSearchParams(location.search).get('lang')) ?? LANGS[0];
-const json = (f) => fetch(`text/${f}.json?v=3`).then((r) => { if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); });
+const json = (f) => fetch(`text/${f}.json?v=4`).then((r) => { if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); });
 const [layout, ko, text] = await Promise.all([json('layout'), json('ko'), json(lang)]);
 /** 화면 문구. 번역이 없으면 한국어로. */
 const t = (key, v = {}) => (text.ui?.[key] ?? ko.ui[key]).replace(/\{(\w+)\}/g, (_, k) => v[k]);
@@ -159,9 +159,9 @@ function render() {
 }
 
 /** 글자를 지운 그림 위에 text/<언어>.json의 글을 얹는다. 좌표는 640×938 기준. */
-function renderWords(p) {
+function renderWords(p, box = $('words')) {
   $('toggle').textContent = t(state.original ? 'separated' : 'original');
-  const box = $('words');
+  box.classList.toggle('halo', p !== FAILED); // 171페이지는 바탕이 회색이라 테두리가 도드라진다
   if (state.original) { box.replaceChildren(); return; }
   const w = (n) => `${(n / 640) * 100}%`, h = (n) => `${(n / 938) * 100}%`, c = (n) => `${(n / 640) * 100}cqw`;
   const words = say('pages', p) ?? [];
@@ -185,7 +185,7 @@ function renderWords(p) {
 
 /** 번역문이 자리를 넘치면 들어갈 때까지 글자를 줄인다. 화면이 열리거나 글꼴이 도착하면 다시 잰다. */
 function fitWords() {
-  document.querySelectorAll('#words .fit').forEach((e) => {
+  document.querySelectorAll('.words .fit').forEach((e) => {
     for (let s = parseFloat(e.style.fontSize); s > 1 && (e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1); s *= 0.94) e.style.fontSize = `${s}cqw`;
   });
 }
@@ -297,7 +297,8 @@ function showResult() {
   const [head, body] = !v.escaped ? [t('fail'), t('failText')]
     : v.perfect ? [t('win'), v.marks ? t('winText', { n: v.marks, worst: WORST }) : t('winZero')]
     : [t('but'), [...why, t('retry')].join(' ')];
-  $('result').innerHTML = `<img src="${imageOf(v.escaped ? HAPPY : FAILED, true)}" width="640" height="938" alt="">
+  const end = v.escaped ? HAPPY : FAILED;
+  $('result').innerHTML = `<div class="ending"><img src="${imageOf(end, state.original)}" width="640" height="938" alt=""><div class="overlay words"></div></div>
     <div><h1>${head}</h1><p>${body}</p>${sheetHTML()}<div class="ribbons"></div></div>`;
   $('result').querySelector('.ribbons').append(
     ribbon({ label: t('again'), onClick: start }),
@@ -305,6 +306,7 @@ function showResult() {
     ribbon({ label: t('epilogue'), page: t('goto', { n: 172 }), onClick: () => { state.path.push({ p: 172 }); enter(); show('game'); } }),
   );
   show('result');
+  renderWords(end, $('result').querySelector('.words'));
 }
 function finish() {
   state.path = [];

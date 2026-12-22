@@ -97,10 +97,13 @@ export const SHED = 166;
 
 export const isFork = (p) => p in FORKS;
 export const partOf = (p) => (typeof p !== 'number' || p < 11 ? 0 : p < 62 ? 1 : p < 114 ? 2 : 3);
-/** original: 글자가 인쇄된 원본 그림. 아니면 글자를 지운 그림. */
+/** 사람을 새로 그리지 않은 페이지 (이유는 tools/cast.json의 skip). 글자만 지운 그림을 쓴다. */
+export const CLASSIC = [5, 11, 12, 13, 15, 62, 63, 65, 66, 67, 75, 90, 114, 115, 117, 118, 119, 172, 173, 174];
+/** original: 글자가 인쇄된 원본 그림. 아니면 글자를 지우고 인물을 새로 그린 그림. */
 export const imageOf = (p, original) => {
   const id = { b1: 'before_001', b2: 'before_002', pro: 'prologue' }[p] ?? String(p).padStart(3, '0');
-  return original ? `images/hell/hell_${id}.jpg` : `images/clean/${id}.webp`;
+  if (original) return `images/hell/hell_${id}.jpg`;
+  return `images/${typeof p !== 'number' || CLASSIC.includes(p) ? 'clean' : 'modern'}/${id}.webp`;
 };
 
 /**

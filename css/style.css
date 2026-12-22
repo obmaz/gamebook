@@ -63,6 +63,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* 그림 위에 얹는 글: 원본 식자처럼 한글이 고정폭인 글꼴 */
 .words { container-type: inline-size; color: var(--ink); font-family: 'Nanum Gothic Coding', 'GulimChe', monospace; }
 .words p { position: absolute; margin: 0; white-space: pre; letter-spacing: 0; }
+/* 그림에 닿는 글자도 읽히도록 두르는 흰 테두리 */
+.words.halo p:not(.inv) { text-shadow: .13em 0 var(--paper), -.13em 0 var(--paper), 0 .13em var(--paper), 0 -.13em var(--paper), .09em .09em var(--paper), -.09em .09em var(--paper), .09em -.09em var(--paper), -.09em -.09em var(--paper); }
 .words .inv { color: var(--paper); }
 .words .big { font-family: var(--body); font-weight: 900; }
 .words .vert { writing-mode: vertical-rl; text-orientation: upright; }
@@ -96,7 +98,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* 판정 */
 .result { min-height: 100dvh; max-width: 980px; margin: auto; padding: 32px 24px; display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 48px; align-items: center; }
-.result > img { width: 100%; height: auto; display: block; box-shadow: 0 18px 44px rgb(0 0 0 / .45); }
+.ending { position: relative; } .ending img { width: 100%; height: auto; display: block; box-shadow: 0 18px 44px rgb(0 0 0 / .45); }
 .result h1 { margin: 0 0 12px; font: 400 clamp(38px, 6vw, 60px)/1.08 var(--head); color: var(--beam); }
 .result p { margin: 0 0 20px; font-size: 17px; }
 .result .sheet { margin-bottom: 22px; } .result .sheet p { font-size: 14px; margin: 12px 0 0; }
@@ -108,6 +110,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .game { grid-template-columns: minmax(0, 620px); align-content: start; gap: 0; padding: 0; }
   .crop { height: auto; width: 100%; }
   .desk { padding: 10px 10px calc(4px + env(safe-area-inset-bottom)); gap: 8px; }
-  .result { grid-template-columns: minmax(0, 1fr); gap: 24px; } .result > img { width: min(220px, 60vw); margin: auto; }
+  .result { grid-template-columns: minmax(0, 1fr); gap: 24px; } .ending { width: min(220px, 60vw); margin: auto; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }

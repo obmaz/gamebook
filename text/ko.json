@@ -12,7 +12,7 @@
   "back": "이전으로",
   "cover": "표지로",
   "original": "원본 그림",
-  "separated": "글자 분리",
+  "separated": "새 그림",
   "marks": "배드 마크 {n}개",
   "sum": "{n}개",
   "total": "배드 마크 합계 {n}개. {max}개 이상이면 재도전해야 한다.",
