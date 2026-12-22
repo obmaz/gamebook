@@ -98,7 +98,6 @@ export const SHED = 166;
 export const isFork = (p) => p in FORKS;
 export const question = (p) => FORKS[p]?.q ?? '';
 export const partOf = (p) => (typeof p !== 'number' || p < 11 ? 0 : p < 62 ? 1 : p < 114 ? 2 : 3);
-export const partName = (p) => ['프롤로그', 'PART 1 · R 형무소', 'PART 2 · S 형무소', 'PART 3 · 감옥섬'][partOf(p)];
 export const imageOf = (p) => {
   const id = { b1: 'before_001', b2: 'before_002', pro: 'prologue' }[p] ?? String(p).padStart(3, '0');
   return `images/hell/hell_${id}.jpg`;
@@ -106,14 +105,14 @@ export const imageOf = (p) => {
 
 /**
  * 지금 고를 수 있는 길. path = [{p, pick?}], 마지막 항목이 현재 페이지.
- * 반환: {label, to, slot, pick?, off?}[] — slot은 그림에 인쇄된 몇 번째 칸인지.
+ * 반환: {label, to, pick?, off?}[] off = 지금은 갈 수 없는 길.
  */
 export function choices(path) {
   const { p, pick } = path[path.length - 1];
   if (p === LAST) return [];
-  if (!isFork(p)) return [{ label: '', to: NEXT[p], slot: 0 }];
-  const list = FORKS[p].to.map(([label, to], slot) => ({ label, to, slot }));
-  if (p === 107) return list.map((c, i) => ({ ...c, slot: 0, pick: i ? 13 : 8 }));
+  if (!isFork(p)) return [{ label: '', to: NEXT[p] }];
+  const list = FORKS[p].to.map(([label, to]) => ({ label, to }));
+  if (p === 107) return list.map((c, i) => ({ ...c, pick: i ? 13 : 8 }));
   if (p === 90) {
     const answer = path[path.length - 2]?.pick;
     return list.map((c, i) => ({ ...c, off: answer !== (i ? 13 : 8) }));
@@ -124,7 +123,7 @@ export function choices(path) {
   }
   // 148페이지: "부두의 오두막 창고를 들렀는가? 그렇다면 여기서 162페이지로 직행하라."
   if (p === 148 && path.some((e) => e.p === SHED)) {
-    return [{ label: '창고의 군복으로 갈아입는다', to: 162, slot: -1 }, ...list.map((c) => ({ ...c, off: true }))];
+    return [{ label: '창고의 군복으로 갈아입는다', to: 162 }, ...list.map((c) => ({ ...c, off: true }))];
   }
   return list;
 }
