@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>지옥섬 대탈출: 새 이야기</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#071d35">
+<link rel="icon" href="images/hell/bad.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Nanum+Gothic+Coding&family=Gothic+A1:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="css/style.css?v=4">
+<link rel="stylesheet" href="css/play.css">
+</head>
+<body>
+<main id="play" class="play">
+  <header class="hud">
+    <div id="alert" class="alert" role="meter" aria-label="경계도" aria-valuemin="0" aria-valuemax="100"><span>경계도</span><i><b></b></i></div>
+    <div id="wound" class="wound" role="img"></div>
+    <button id="mute" class="link" aria-pressed="false">소리 끄기</button>
+  </header>
+  <section id="stage" class="stage"></section>
+  <canvas id="rain" class="rain" aria-hidden="true"></canvas>
+  <footer id="ui" class="ui"></footer>
+  <p id="say" class="sr" aria-live="polite"></p>
+</main>
+<noscript>자바스크립트가 필요합니다.</noscript>
+<script type="module" src="js/play.js"></script>
+</body>
+</html>
