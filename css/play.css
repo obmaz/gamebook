@@ -128,8 +128,21 @@ html, body { height: 100%; overflow: hidden; background: var(--night-deep); }
 .opts.four { grid-template-columns: repeat(4, 1fr); } .opts.four .act { font-size: 18px; padding: 0 4px; }
 .gauge em { position: absolute; inset: 0; display: grid; place-items: center; font: 400 17px var(--head); color: var(--ink); }
 
+/* 여덟 밤: 달력, 할 일, 종이 열쇠 */
+.days { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; }
+.days i { display: grid; place-items: center; height: 30px; border: 2px solid var(--paper); font: 400 16px var(--head); }
+.days .gone { opacity: .45; text-decoration: line-through; } .days .now { background: var(--beam); border-color: var(--beam); color: var(--ink); } .days .last { border-color: #ff5340; color: #ff9c8f; }
+.jobs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.jobs .line { display: grid; align-content: center; padding: 5px 10px; line-height: 1.25; font-size: 15px; }
+.jobs .line:disabled { text-decoration: none; } .jobs small { font-size: 13px; font-weight: 500; }
+@media (max-height: 500px) { .jobs { grid-template-columns: repeat(4, 1fr); } .jobs .line { padding: 4px 8px; font-size: 14px; } .days i { height: 22px; font-size: 14px; } }
+.gauge.thin { height: 18px; }
+.opts.five { grid-template-columns: repeat(5, 1fr); }
+.keyart path { stroke: #0c0c0c; stroke-width: 5; stroke-linejoin: round; fill: #fbee6b; } .keyart .print { fill: #c9a58c; stroke: #6b4534; } .keyart .faint { opacity: .28; }
+.lots svg text { font: 400 20px var(--head); text-anchor: middle; fill: #0c0c0c; }
+
 /* 시작과 끝 */
-.card { position: absolute; inset: 0; z-index: 8; display: grid; place-content: center; justify-items: start; gap: 16px; padding: 24px; background: linear-gradient(100deg, rgb(7 29 53 / .96) 30%, rgb(7 29 53 / .5)); overflow: auto; }
+.card { position: absolute; inset: 0; z-index: 8; display: grid; place-content: safe center center; justify-items: start; gap: 16px; padding: 24px; background: linear-gradient(100deg, rgb(7 29 53 / .96) 30%, rgb(7 29 53 / .5)); overflow: auto; }
 .card > * { width: min(440px, calc(100vw - 48px)); }
 .card h1 { margin: 0; font: 400 clamp(46px, 11vw, 88px)/1 var(--head); color: var(--beam); }
 .card p { margin: 0; font-size: 17px; }
