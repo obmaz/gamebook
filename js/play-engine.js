@@ -1,14 +1,17 @@
 // 새 이야기의 놀이판: 칸 연출, 소리, 갈림길, 상태와 저장. 장면은 play-ch*.js에 있다.
 // 줄거리와 규칙은 docs/story-plan.md에 있다.
 // 잘못 골라도 끝나지 않는다: 다른 길로 이어지고 상처와 경계도가 남는다.
-import { imageOf } from './book.js?v=4';
+import { imageOf as bookImage } from './book.js?v=4';
+
+/** 201쪽부터는 책에 없는, 새 이야기를 위해 그린 쪽이다. */
+const imageOf = (p) => (p > 200 ? `images/play/${p}.webp` : bookImage(p, false));
 
 const json = (f) => fetch(`text/${f}.json?v=4`).then((r) => { if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); });
 const [layout, ko] = await Promise.all([json('layout'), json('ko')]);
 
 // 원작은 독자를 '당신'이라 부르지만 새 이야기는 이사무가 직접 말한다. 남의 대사에 나오는 '당신'은 그대로 둔다.
 const mine = (t) => t.replace(/당신이라면/g, '나라면').replace(/당신은/g, '난').replace(/당신이/g, '내가').replace(/당신의/g, '나의').replace(/당신을/g, '나를').replace(/당신/g, '나');
-for (const p of [17, 18, 19, 20, 23, 26, 27, 28, 32, 33, 39, 40, 41, 42, 44, 45, 46, 48, 51, 54, 56, 57, 61]) {
+for (const p of [17, 18, 19, 20, 23, 26, 27, 28, 32, 33, 39, 40, 41, 42, 44, 45, 46, 48, 51, 54, 56, 57, 61, 77, 78, 88, 89, 95, 97, 99, 100, 111, 112]) {
   ko.pages[p] = ko.pages[p].map(mine);
   if (ko.questions[p]) ko.questions[p] = mine(ko.questions[p]);
 }
@@ -68,6 +71,21 @@ export const PANELS = {
   48: { A: [66, 65, 587, 259], B: [66, 280, 332, 598], C: [340, 280, 587, 598], D: [65, 622, 209, 867], E: [219, 622, 587, 867] },
   56: { A: [65, 69, 380, 360], B: [388, 69, 586, 360], C: [65, 384, 586, 534], D: [65, 558, 274, 788], E: [284, 558, 586, 788] },
   61: { A: [61, 67, 583, 378], B: [62, 403, 279, 866], C: [289, 403, 583, 659], D: [289, 681, 583, 866] },
+  77: { A: [52, 68, 305, 296], B: [314, 68, 576, 296], C: [52, 319, 360, 491], E: [52, 512, 266, 809], F: [275, 512, 579, 809] },
+  78: { A: [54, 68, 578, 272], B: [54, 329, 578, 495], C: [54, 516, 271, 867], D: [277, 516, 580, 867] },
+  88: { A: [55, 53, 579, 350], B: [55, 371, 579, 562], C: [55, 583, 330, 874], D: [339, 583, 579, 874] },
+  89: { A: [262, 66, 478, 204], B: [62, 226, 586, 400], C: [112, 421, 586, 595], D: [112, 617, 586, 787] },
+  95: { A: [61, 104, 581, 311], B: [58, 332, 328, 631], C: [336, 332, 581, 631], D: [58, 653, 583, 868] },
+  97: { A: [52, 69, 576, 366], B: [52, 387, 350, 540], C: [52, 561, 350, 771], D: [359, 387, 578, 771] },
+  99: { A: [54, 71, 321, 402], C: [329, 262, 577, 402], D: [54, 425, 250, 811], E: [259, 425, 578, 811] },
+  100: { A: [60, 69, 579, 257], B: [60, 279, 243, 532], C: [251, 279, 581, 532], D: [60, 555, 306, 869], E: [315, 555, 584, 869] },
+  107: { C: [416, 600, 584, 808] },
+  111: { A: [58, 70, 322, 430], B: [329, 70, 580, 430], C: [57, 451, 250, 772], D: [259, 451, 581, 772] },
+  112: { A: [62, 68, 362, 419], B: [372, 68, 583, 419], C: [62, 443, 260, 867], D: [270, 443, 584, 867] },
+  // 새로 그린 쪽: 위아래로 그림이 하나씩 있다
+  201: { A: [20, 20, 620, 420], B: [20, 440, 620, 840] },
+  202: { A: [20, 20, 620, 420], B: [20, 440, 620, 840] },
+  203: { A: [20, 20, 620, 420], B: [20, 440, 620, 840] },
 };
 
 const $ = (id) => document.getElementById(id);
@@ -83,6 +101,7 @@ export const run = { ...structuredClone(FRESH), time: 0, timed: true, back: '', 
 export const CLUES = {
   lady: '형사가 말한 "그 부인"', envelope: '호머 미술관 문장이 찍힌 돈봉투',
   photo: '청부업자가 지닌 내 사진', ledger: '병동 장부의 "섬으로 이송, 8호"',
+  confess: '가브리엘의 고백: 아버지는 비행기에 타지 않았다',
 };
 /** 여러 번 하며 찾아낸 길과 단서 */
 const KEY = 'hell-play-v1';
@@ -287,7 +306,7 @@ export function show(p, k, { from = 'slam', tint = 'day' } = {}) {
   }
   const el = make('div', `shot push in-${from}`);
   const leaf = make('div', 'leafin'), img = new Image();
-  img.src = imageOf(p, false); img.alt = '';
+  img.src = imageOf(p); img.alt = '';
   const words = make('div', 'words halo'), dye = make('div', `tint ${tint}`);
   leaf.append(img, words); el.append(leaf, dye);
   stage.append(el);
@@ -386,7 +405,7 @@ export async function ask({ text, names: labels, late = 0, doors, calmly }) {
     const row = make('div', 'doors');
     doors.forEach(([dp, dk], i) => {
       const b = make('button', 'door'), leaf = make('div', 'leafin'), img = new Image();
-      img.src = imageOf(dp, false); img.alt = '';
+      img.src = imageOf(dp); img.alt = '';
       leaf.append(img); b.append(leaf, make('div', 'tint'), make('span', '', `${'ABC'[i]}. ${labels[i]}`));
       b.rect = PANELS[dp][dk]; b.onclick = () => { pick = i; };
       row.append(b);
@@ -473,5 +492,5 @@ export async function report(title, rows, lines, routes, clues, buttons) {
 }
 
 /** 앞으로 나올 쪽의 그림을 미리 받아 둔다. */
-export const preload = (pages) => { for (const p of pages) new Image().src = imageOf(p, false); };
+export const preload = (pages) => { for (const p of pages) new Image().src = imageOf(p); };
 alertBy(0); drawWound();

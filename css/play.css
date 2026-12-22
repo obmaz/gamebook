@@ -124,6 +124,10 @@ html, body { height: 100%; overflow: hidden; background: var(--night-deep); }
 .gaze { position: absolute; left: 50%; top: 50%; translate: -50% -50%; border: 4px solid var(--ink); outline: 5px solid var(--paper); }
 .gaze.near { outline-color: var(--beam); } .gaze.lit { outline-color: #ff5340; }
 
+/* 화물칸의 네 자리와 열차 속도 */
+.opts.four { grid-template-columns: repeat(4, 1fr); } .opts.four .act { font-size: 18px; padding: 0 4px; }
+.gauge em { position: absolute; inset: 0; display: grid; place-items: center; font: 400 17px var(--head); color: var(--ink); }
+
 /* 시작과 끝 */
 .card { position: absolute; inset: 0; z-index: 8; display: grid; place-content: center; justify-items: start; gap: 16px; padding: 24px; background: linear-gradient(100deg, rgb(7 29 53 / .96) 30%, rgb(7 29 53 / .5)); overflow: auto; }
 .card > * { width: min(440px, calc(100vw - 48px)); }

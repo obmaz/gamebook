@@ -1,7 +1,7 @@
 // 3장 「폭동의 밤」. 어디로 가든 비 내리는 담 앞에 선다. 어떤 몸으로, 누구와, 무엇을 알고 서는지가 다르다.
 import {
   run, stage, ui, shot, wait, make, clamp, loop, play, hiss, rain, again, flash, alertBy, hurt, mark, clear,
-  show, speak, beat, ask, choose, hint, pic, keep, report, startOver, startFresh, resume,
+  show, speak, beat, ask, choose, hint, pic, keep, report, start, startOver, startFresh, resume,
 } from './play-engine.js';
 
 /* ---------- 미니게임 ---------- */
@@ -368,10 +368,12 @@ export const scenes = {
     await beat(43, 'A', { ...NIGHT, from: 'left', say: [[0, '담 너머는 미로 같은 빈민가였다.\n날이 밝으면 끝장이다.']] });
     if (run.ally) await beat(43, 'B', { ...NIGHT, say: [1], tell: '어둠 속에서 목소리가 들렸다. “이쪽이야, 형제. 새벽에 화물열차가 지나가. 그 전에 네 아버지 얘기를 해 줘야겠어.”' });
     else await beat(43, 'D', { ...NIGHT, from: 'right', sound: 'siren', say: [3], tell: '사이렌이 골목 끝까지 따라왔다. 담 안쪽에서는 아직도 가브리엘의 이름을 부르는 고함이 들린다.' });
+    // 장이 끝날 때마다 상처가 하나씩 아문다. 4A장은 아직 만들지 않았다
+    const next = () => { run.wound = Math.max(0, run.wound - 1); return start('d1'); };
     return report(run.ally ? '둘이 넘었다' : '혼자 넘었다', [
       ['가브리엘', run.ally ? '함께 담을 넘었다' : '나를 보내고 남았다'],
       ['지나온 길', ROUTES[run.path]],
-    ], [run.ally ? '다음 장: 도망자. 가브리엘은 아버지의 비행기에 대해 무언가를 알고 있다.' : '다음 장: 여덟 밤. 혼자서는 멀리 갈 수 없었다.'],
-    Object.keys(ROUTES), ['photo', 'ledger'], [['다른 길로 다시 한다', startOver], ['마지막 갈림길로', resume], ['1장부터 다시', () => startFresh('c1')]]);
+    ], [run.ally ? '다음 장: 도망자. 가브리엘은 아버지의 비행기에 대해 무언가를 알고 있다.' : '다음 장: 여덟 밤. 혼자서는 멀리 갈 수 없었다. 이 길의 다음 장은 아직 만드는 중이다.'],
+    Object.keys(ROUTES), ['photo', 'ledger'], [...(run.ally ? [['4장으로 이어간다', next]] : []), ['다른 길로 다시 한다', startOver], ['마지막 갈림길로', resume], ['1장부터 다시', () => startFresh('c1')]]);
   },
 };
