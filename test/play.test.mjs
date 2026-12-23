@@ -78,3 +78,9 @@ test('말풍선이 서로, 그리고 얼굴과 떨어진다', () => {
   assert.ok(spread([{ x: 50, y: 50, w: 45, h: 45 }], [[0, 0, 100, 100]], 100, 100) > 0, '자리가 없으면 알려 준다');
   assert.match(outline('say', 50, 30, [0, 60]), /0\.0 60\.0/);
 });
+
+test('종이 인형극 시험판이 쓰는 부품 그림이 모두 있다', () => {
+  const code = readFileSync(new URL('../js/puppet.js', import.meta.url), 'utf8');
+  const names = [...code.match(/const PAD=\{(.*?)\}/)[1].matchAll(/(\w+):/g)].map((m) => m[1]).sort();
+  assert.deepEqual(readdirSync(new URL('../images/puppet/', import.meta.url)).map((f) => f.replace('.webp', '')).sort(), names);
+});
