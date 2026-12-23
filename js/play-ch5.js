@@ -151,7 +151,7 @@ export const scenes = {
     if (spot) { // 4B장에서 세탁선을 타고 왔다
       await beat(120, 'A', { ...DUSK, from: 'left', sound: 'swish', tell: '새벽. 세탁선이 섬의 부두에 닿았다. 자루가 하나씩 내려진다.' });
       await beat(134, 'C', { ...DUSK, from: 'right', say: [[1, '자루를\n전부 열어라.']], tell: '점호는 생각보다 철저했다. 발소리가 내 자루 앞에서 멈췄다.' });
-      await beat(134, 'D', { ...DUSK, sound: 'crash', shake: true, flash: true, tell: pair
+      await beat(291, 'A', { ...DUSK, sound: 'swish', sound2: 'crash', shake: true, flash: true, hit: 6, tell: pair
         ? '들켰다. 끌려 나오는 내 눈에, 작업복을 걸친 가브리엘이 인부들 틈으로 섞여 드는 것이 보였다. 그거면 됐다.'
         : '들켰다. 그래도 괜찮다. 이 섬 안쪽으로 들어가는 가장 빠른 길은 죄수가 되는 것이다.' });
     } else {
@@ -195,7 +195,7 @@ export const scenes = {
       await beat(140, 'F', { ...DUSK, sound: 'win', say: [[1, '풀렸다!']], tell: '낮에는 채운 척하고 밤에만 푼다. 이제 두 손으로 벽을 두드릴 수 있다.' });
     } else {
       hurt();
-      await beat(129, 'E', { ...DUSK, sound: 'crash', shake: true, tell: '철사가 부러지며 손목을 깊게 긁었다. 그래도 마지막 순간에 걸쇠가 튕겨 나갔다.' });
+      await beat(287, 'A', { ...DUSK, sound: 'keys', sound2: 'crash', shake: true, hit: 8, tell: '철사가 부러지며 손목을 깊게 긁었다. 그래도 마지막 순간에 걸쇠가 튕겨 나갔다.' });
     }
     return 'f4';
   },
@@ -249,7 +249,7 @@ export const scenes = {
     const hold = await ask({ text: '셋을 세면 루이스가 죽는다.', names: ['루이스를 놓는다', '끝까지 버틴다'], late: 0 });
     if (hold) {
       luis(-3); hurt(); hurt();
-      await beat(122, 'A', { ...NIGHT, sound: 'gun', shake: true, flash: true, tell: '총알이 루이스의 어깨를 스치고 내 팔에 박혔다. 그가 쓰러지며 나를 보았다. 원망도 못 하는 눈이었다.' });
+      await beat(290, 'A', { ...NIGHT, sound: 'beat', sound2: 'gun', shake: true, flash: true, hit: 4, tell: '총알이 루이스의 어깨를 스치고 내 팔에 박혔다. 그가 쓰러지며 나를 보았다. 원망도 못 하는 눈이었다.' });
     } else {
       luis(2); hurt();
       await beat(122, 'C', { ...NIGHT, sound: 'swish', tell: '나는 루이스를 밀쳐 총구에서 떼어 놓았다. 그가 믿을 수 없다는 듯 돌아보았다.' });
@@ -271,7 +271,7 @@ export const scenes = {
     }
     const caught = await rust();
     await beat(250, 'A', { ...DUSK, sound: 'keys', sound2: 'crash', shake: true, hit: 6, tell: caught ? '들킬 때마다 처음부터 다시 했다. 그래도 볼트는 삭았다. 수갑이 두 쪽으로 갈라졌다.' : '어느 아침, 볼트가 가루처럼 부서졌다. 수갑이 두 쪽으로 갈라졌다.' });
-    await beat(169, 'D', { ...NIGHT, from: 'left', sound: 'crash', shake: true, tell: '감시창의 쇠틀이 통째로 빠졌다. 머리가 나가면 몸도 나간다.' });
+    await beat(288, 'A', { ...NIGHT, from: 'left', sound: 'keys', sound2: 'crash', shake: true, hit: 7, tell: '감시창의 쇠틀이 통째로 빠졌다. 머리가 나가면 몸도 나간다.' });
     await beat(169, 'E', { ...NIGHT, from: 'right', sound: 'swish', say: [[1, '복도는 비어 있다.']], tell: luis() >= 2 ? '당직 책상 위에 열쇠 꾸러미가 놓여 있다. 누군가 일부러 두고 간 것처럼. 8이라고 적힌 열쇠가 맨 위에 있었다.' : '당직 간수는 술에 취해 자고 있다. 허리에서 8이라고 적힌 열쇠를 떼어 냈다.' });
     return 'f7';
   },
@@ -281,7 +281,7 @@ export const scenes = {
   },
   async f6stone() {
     await beat(139, 'E', { ...NIGHT, from: 'left', sound: 'keys', tell: '옆방이 벽 아래쪽을 두드렸다. 거기만 소리가 다르다. 돌 하나가 흔들린다. 노인이 몇 달을 긁어 둔 돌이다.' });
-    await beat(149, 'A', { ...NIGHT, from: 'right', sound: 'crash', shake: true, tell: '이쪽에서도 사흘을 긁었다. 손톱이 다 닳았을 때, 돌이 빠지고 사람 하나 지나갈 구멍이 뚫렸다.' });
+    await beat(289, 'A', { ...NIGHT, from: 'right', sound: 'swish', sound2: 'crash', shake: true, hit: 6, tell: '이쪽에서도 사흘을 긁었다. 손톱이 다 닳았을 때 돌이 빠졌다. 구멍 너머에서 앙상한 손이 내 손을 붙들었다. 남은 돌은 둘이서 들어냈다.' });
     return 'f7';
   },
   async f7() {

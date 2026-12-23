@@ -173,12 +173,12 @@ export const scenes = {
     await beat(157, 'F', { ...NIGHT, from: 'left', sound: 'swish', tell: '마루판을 잘라 냈다. 아래는 흙이다. 그리고 건물을 받치는 호박돌이 군데군데 박혀 있다.' });
     const ok = await dig();
     if (ok) await beat(254, 'A', { ...NIGHT, from: 'up', sound: 'thud', sound2: 'win', hit: 9, tell: '머리 위로 흙이 무너지고 별이 보였다. 나는 뒤돌아 아버지의 손을 잡아끌었다.' });
-    else { hurt(); await beat(133, 'D', { ...NIGHT, sound: 'siren', shake: true, tell: '담요를 들춘 간수가 소리를 질렀다. 맨손으로 마지막 흙을 헤쳤다. 손가락 끝이 다 벗겨졌다.', alert: 20 }); }
+    else { hurt(); await beat(293, 'A', { ...NIGHT, sound: 'siren', sound2: 'thud', hit: 8, tell: '담요를 들춘 간수가 소리를 질렀다. 맨손으로 마지막 흙을 헤쳤다. 손가락 끝이 다 벗겨졌다.', alert: 20 }); }
     return after(ok);
   },
   async g3roof() {
     route('roof'); keep('g3roof');
-    await beat(156, 'B', { ...NIGHT, from: 'left', sound: 'thud', tell: '들창으로 올라 아버지를 끌어 올렸다. 놀랄 만큼 가벼웠다. 그것이 더 마음 아팠다.' });
+    await beat(292, 'A', { ...NIGHT, from: 'left', sound: 'thud', tell: '들창으로 올라 아버지를 끌어 올렸다. 놀랄 만큼 가벼웠다. 그것이 더 마음 아팠다.' });
     const ok = await carry();
     if (ok) await beat(256, 'A', { ...NIGHT, from: 'right', sound: 'steps', tell: '벽을 타고 내려와 아버지를 업고 달렸다. 등 뒤에서 작은 목소리가 들렸다. “네가 어릴 때는 내가 업었는데.”' });
     else { hurt(); await beat(205, 'A', { ...NIGHT, sound: 'siren', shake: true, flash: true, tell: '탐조등이 우리 위에서 멈췄다. 나는 아버지를 업은 채 마당으로 뛰어내려 달렸다.', alert: 20 }); }

@@ -2,7 +2,7 @@
 // 줄거리와 규칙은 docs/story-plan.md에 있다.
 // 잘못 골라도 끝나지 않는다: 다른 길로 이어지고 상처와 경계도가 남는다.
 import { PANELS, imageOf } from './play-pages.js';
-import { bring, warm } from './play-motion.js';
+import { bring, lifeOf, warm } from './play-motion.js';
 
 const json = (f) => fetch(`text/${f}.json?v=4`).then((r) => { if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); });
 const [layout, ko] = await Promise.all([json('layout'), json('ko')]);
@@ -207,6 +207,19 @@ function frame(el, [x0, y0, x1, y1], s) {
   leaf.style.setProperty('--ox', `${((x0 + x1) / 2) * s}px`);
   leaf.style.setProperty('--oy', `${((y0 + y1) / 2) * s}px`);
 }
+/** 화면보다 넓은 칸의 자리. 글이 있으면 글이 모두 보이면서 가까운 얼굴도 되도록 보이는 자리에 멈추고, 없으면 천천히 옆으로 훑는다. */
+function settle(s, W) {
+  const { leaf, over, scale, rect: [x0], text } = s;
+  s.sweep?.cancel();
+  let x = 0;
+  if (over && text) {
+    const mid = (text[0] + text[1]) / 2, wide = (W - 8) / scale;
+    const face = (lifeOf(s.view[0] + s.view[1])?.eyes ?? []).map(([a, , b]) => x0 + (a + b) / 4).sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid))[0] ?? mid;
+    x = clamp((x0 - clamp(face - wide / 2, text[1] + 6 - wide, text[0] - 6)) * scale, over, 0);
+  }
+  leaf.style.translate = x ? `${x}px` : '';
+  s.sweep = over && !text ? leaf.animate([0, over, 0].map((to) => ({ translate: `${to}px`, easing: 'ease-in-out' })), { duration: 11000, delay: 700, iterations: Infinity }) : null;
+}
 function fit() {
   const W = stage.clientWidth - 34, H = stage.clientHeight - 26;
   if (shot) {
@@ -214,13 +227,15 @@ function fit() {
     const [x0, y0, x1, y1] = shot.rect;
     const w = x1 - x0, h = y1 - y0;
     shot.scale = Math.min(W / w, H / h);
-    // 세로 화면에서 납작한 칸은 크게 보여주며 옆으로 훑는다
-    const pan = !calm.matches && h * shot.scale < H * 0.45;
-    if (pan) shot.scale = Math.min((H * 0.55) / h, shot.scale * 1.8);
+    // 세로 화면에서 납작한 칸은 크게 보여준다. 글이 있으면 글이 잘리지 않는 데까지만 키운다
+    const big = Math.min((H * 0.55) / h, shot.scale * 1.8, shot.text ? (W - 8) / (shot.text[1] - shot.text[0] + 12) : Infinity);
+    const pan = !calm.matches && h * shot.scale < H * 0.45 && big > shot.scale * 1.05;
+    if (pan) shot.scale = big;
     frame(shot.el, shot.rect, shot.scale);
-    if (pan) { shot.el.style.width = `${W}px`; shot.el.style.setProperty('--pan', `${W - w * shot.scale}px`); }
+    if (pan) shot.el.style.width = `${W}px`;
     shot.el.classList.toggle('pan', pan);
     shot.seen = { W, H, scale: shot.scale };
+    if (!was || was.W !== W || was.scale !== shot.scale) { shot.over = pan ? W - w * shot.scale : 0; settle(shot, W); }
     // 아래 칸의 높이가 달라지면 그림이 튀지 않고 미끄러지듯 자리를 옮긴다
     if (was && was.W === W && was.H !== H && !calm.matches) {
       shot.el.animate([{ translate: `-50% calc(-50% + ${(was.H - H) / 2}px)`, scale: was.scale / shot.scale }, { translate: '-50% -50%', scale: 1 }], { duration: 280, easing: 'ease-out' });
@@ -240,7 +255,7 @@ function fit() {
 }
 new ResizeObserver(fit).observe(stage);
 
-export function show(p, k, { from = 'slam', tint = 'day' } = {}, onFrame) {
+export function show(p, k, { from = 'slam', tint = 'day', say } = {}, onFrame) {
   const all = [...stage.querySelectorAll('.shot')];
   all.slice(0, -1).forEach((e) => e.remove());
   if (shot) {
@@ -254,40 +269,77 @@ export function show(p, k, { from = 'slam', tint = 'day' } = {}, onFrame) {
   const words = make('div', 'words halo'), dye = make('div', `tint ${tint}`);
   leaf.append(img, words); el.append(leaf, dye);
   stage.append(el);
-  shot = { el, words, p, rect: PANELS[p][k], view: [p, k, tint], talk: false };
+  shot = { el, leaf, words, p, rect: PANELS[p][k], view: [p, k, tint], talk: -1 };
   fit();
-  const me = shot, move = calm.matches ? null : bring(p, k, leaf, img, (i) => { if (shot === me) onFrame?.(i); });
+  if (say) write(say);
+  const me = shot, move = calm.matches ? null : bring(p, k, leaf, img, (i) => {
+    if (shot !== me) return;
+    onFrame?.(i);
+    if (i === Infinity && move?.again) el.append(replay(move.again));
+  });
   if (!move) onFrame?.(Infinity);
   if (move) loop((dt) => { if (shot !== me) return true; move(dt, me.talk); return false; });
+}
+
+/** 동작이 끝난 칸에 놓는 단추. 누르면 사라지고 같은 동작이 처음부터 다시 나온다. */
+function replay(again) {
+  const b = make('button', 'replay', '다시 보기'); b.type = 'button';
+  b.onclick = () => { b.remove(); again(); };
+  return b;
 }
 
 /** 화면을 누르거나 스페이스, 엔터, → 를 누를 때까지 */
 const press = () => new Promise((done) => {
   const off = () => { $('play').removeEventListener('click', tap); removeEventListener('keydown', key); };
-  const tap = (e) => { if (!run.paused && !e.target.closest('.hud, .menu')) { off(); done(); } };
-  const key = (e) => { if (!run.paused && !e.repeat && [' ', 'Enter', 'ArrowRight'].includes(e.key) && !e.target.closest?.('.hud')) { e.preventDefault(); off(); done(); } };
+  const tap = (e) => { if (!run.paused && !e.target.closest('.hud, .menu, .replay')) { off(); done(); } };
+  const key = (e) => { if (!run.paused && !e.repeat && [' ', 'Enter', 'ArrowRight'].includes(e.key) && !e.target.closest?.('.hud, .replay')) { e.preventDefault(); off(); done(); } };
   $('play').addEventListener('click', tap); addEventListener('keydown', key);
 });
 
-/** 말풍선 글을 한 자씩 찍는다. 도중에 누르면 한꺼번에 나온다.
- *  says: 원문 순번, 또는 그 자리에 새 글을 넣을 때 [순번, 글] */
-export async function speak(p, says) {
-  const ids = says.map((x) => (Array.isArray(x) ? x[0] : x));
+const LEAST = 12; // 말풍선 글씨가 이보다 작아 보이면 키운다. 화면 화소
+/** 말풍선 글을 자리에 놓고(아직 비어 있다) 칸을 글에 맞춘다. 글이 칸 밖으로 나가 잘리지 않게 안쪽으로 당긴다.
+ *  says: 원문 순번, 또는 그 자리에 새 글을 넣을 때 [순번, 글]. 단위는 640×938 기준 */
+function write(says) {
+  const { p, words, rect: [x0, y0, x1, y1] } = shot, gap = 9;
+  shot.lines = says.map((x) => {
+    const [i, text] = Array.isArray(x) ? x : [x, ko.pages[p][x]], o = layout[p][i], e = make('p', `${o.inv ? 'inv ' : ''}${o.b ? 'big' : ''}`, text);
+    words.append(e);
+    return { i, o, e, text };
+  });
+  const place = (grow) => {
+    shot.text = [Infinity, -Infinity]; // 글이 놓인 자리의 왼쪽 끝과 오른쪽 끝
+    for (const { o, e } of shot.lines) {
+      const size = (by) => { Object.assign(e.style, { fontSize: `${(o.s * by) / 6.4}cqw`, lineHeight: `${(o.l * by) / 6.4}cqw` }); const k = 640 / words.clientWidth; return [e.offsetWidth * k, e.offsetHeight * k]; };
+      let [w, h] = size(grow);
+      const by = Math.min(1, (x1 - x0 - gap * 2) / w, (y1 - y0 - gap * 2) / h), off = (1 - 1 / grow) / 2;
+      if (by < 1) [w, h] = size(grow * by);
+      const left = clamp(o.x - w * off, x0 + gap, x1 - gap - w);
+      e.style.left = `${left / 6.4}%`; e.style.top = `${clamp(o.y - h * off, y0 + gap, y1 - gap - h) / 9.38}%`;
+      shot.text = [Math.min(shot.text[0], left), Math.max(shot.text[1], left + w)];
+    }
+    shot.seen = null; // 칸을 처음 놓는 것처럼 다시 맞춘다
+    fit();
+  };
+  place(1);
+  const least = Math.min(...shot.lines.map((l) => l.o.s)) * shot.scale;
+  if (least < LEAST) place(Math.min(1.25, LEAST / least));
+  for (const l of shot.lines) l.e.textContent = '';
+}
+
+/** 말풍선 글을 한 자씩 찍는다. 도중에 누르면 한꺼번에 나온다. show에 say를 넘기지 않은 칸이면 여기서 자리를 잡는다. */
+export async function speak(says) {
+  if (!shot.lines) write(says);
   let hurry = false;
-  const text = says.map((x) => (Array.isArray(x) ? x[1] : ko.pages[p][x]));
-  $('say').textContent = text.join(' ');
   const skip = press().then(() => { hurry = true; }), me = shot;
-  me.talk = true;
-  for (const [n, i] of ids.entries()) {
-    const o = layout[p][i], e = make('p', `${o.inv ? 'inv ' : ''}${o.b ? 'big' : ''}`);
-    Object.assign(e.style, { left: `${o.x / 6.4}%`, top: `${o.y / 9.38}%`, fontSize: `${o.s / 6.4}cqw`, lineHeight: `${o.l / 6.4}cqw` });
-    shot.words.append(e);
-    for (let c = 1; c <= text[n].length; c++) {
+  $('say').textContent = me.lines.map((l) => l.text).join(' ');
+  for (const { i, e, text } of me.lines) {
+    me.talk = i;
+    for (let c = 1; c <= text.length; c++) {
       if (!hurry && set.speed) await wait(30 / set.speed);
-      e.textContent = text[n].slice(0, c);
+      e.textContent = text.slice(0, c);
     }
   }
-  me.talk = false;
+  me.talk = -1;
   return { skip, hurry };
 }
 
@@ -317,7 +369,7 @@ export async function beat(p, k, o = {}) {
   foot.append(...[box?.el, first].filter(Boolean)); ui.replaceChildren(foot);
   const burst = () => { if (o.flash) flash(o.flash === 'red'); if (o.shake) again(stage, 'shake'); };
   let struck = false;
-  show(p, k, o, (i) => { if (o.hit && !struck && i >= o.hit) { struck = true; if (o.sound2) play(o.sound2); burst(); } });
+  show(p, k, o, (i) => { if (i === 0) struck = false; if (o.hit && !struck && i >= o.hit) { struck = true; if (o.sound2) play(o.sound2); burst(); } });
   play(o.sound ?? 'swish');
   if (!o.hit) burst();
   if (o.alert) alertBy(o.alert);
@@ -326,7 +378,7 @@ export async function beat(p, k, o = {}) {
   // 글을 다 읽기 전에 누르지 않았다면 speak와 narrate가 기다리던 누름을 그대로 쓴다
   const read = async (next, said) => { next.classList.remove('veil'); await (said && !said.hurry ? said.skip : press()); };
   if (first) {
-    await read(first, o.say && await speak(p, o.say));
+    await read(first, o.say && await speak(o.say));
     first.remove();
   }
   if (box) { // 말풍선이 없는 칸은 곧바로 이야기가 나온다

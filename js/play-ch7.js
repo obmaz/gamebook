@@ -185,10 +185,10 @@ export const scenes = {
       await beat(124, 'C', { ...SUN, from: 'right', say: [[2, '못 보던\n얼굴인데.'], [3, '성당으로\n돌아가는\n길이오.']] });
       const right = await ask({ text: '“그 성당 새벽 미사가 몇 시요?” 군인이 물었다.', names: ['다섯 시', '여섯 시', '일곱 시'], late: 0 });
       if (right === 1) await beat(259, 'A', { ...SUN, sound: 'beat', tell: '나는 성호를 그었다. “늦으시겠습니다, 신부님.” 군인이 총을 내렸다. 나는 천천히 걸었다. 뛰지 않으려고 온 힘을 다했다.' });
-      else { hurt(); await beat(124, 'D', { ...SUN, sound: 'crash', shake: true, flash: true, tell: '총구가 올라왔다. 나는 군인을 밀치고 골목으로 뛰었다. 담 세 개를 넘고서야 발소리가 멎었다.', alert: 20 }); }
+      else { hurt(); await beat(294, 'A', { ...SUN, sound: 'beat', sound2: 'crash', shake: true, flash: true, hit: 4, tell: '총구가 올라왔다. 나는 군인을 밀치고 골목으로 뛰었다. 담 세 개를 넘고서야 발소리가 멎었다.', alert: 20 }); }
     } else {
       await beat(162, 'A', { ...SUN, from: 'left', sound: 'swish', tell: '단추를 끝까지 채우고 모자를 눌러썼다. 큰길에는 이미 비상선이 쳐져 있다.' });
-      await beat(163, 'B', { ...SUN, from: 'right', sound: 'steps', tell: '군인이 차렷하고 경례를 했다. 나는 걸음을 늦추지 않았다.' });
+      await beat(295, 'A', { ...SUN, from: 'right', sound: 'steps', sound2: 'swish', hit: 6, tell: '군인이 차렷하고 경례를 했다. 나는 걸음을 늦추지 않았다.' });
       await beat(163, 'D', { ...SUN, say: [2, 3] });
     }
     return 'h6';
@@ -198,7 +198,7 @@ export const scenes = {
     await beat(147, 'A', { ...SUN, from: 'left', sound: 'swish', tell: crew() === 1 ? '역 앞이다. 혼자 걷는 길이 이렇게 길 줄 몰랐다.' : `역 앞이다. ${[pair && '가브리엘', !left && '아버지'].filter(Boolean).join('과 ')}${left ? '은' : '는'} 짐수레의 짚더미 속에 누워 있다.` });
     await beat(147, 'B', { ...SUN, from: 'right', tell: watched ? '긴 의자에 낯익은 사람이 앉아 있다. 추방당한 앨리스가 다른 이름의 여권으로 돌아와 있었다.' : proof ? '긴 의자에 앨리스가 앉아 있다. 무릎 위에 장부 사본이 든 가방을 꼭 안고 있다.' : spot ? '긴 의자에 앨리스가 앉아 있다. 사흘마다 배가 들어오는 날이면 여기 나와 기다렸다고 했다.' : '긴 의자에 앨리스가 앉아 있다. 탈옥 소식을 듣고 첫차로 달려왔다고 했다.' });
     await beat(260, 'A', { ...SUN, sound: 'steps', sound2: 'win', hit: 8, tell: '둘 다 한참 동안 말을 하지 못했다.' });
-    await beat(132, 'B', { ...DUSK, from: 'up', sound: 'steps', tell: '열차가 움직이자 앨리스가 신문을 펼쳤다. “오늘 밤 미술관에서 경매가 열려요. 다이애나가 소장품을 모두 팔고 떠나려는 거예요.”' });
+    await beat(297, 'A', { ...DUSK, from: 'up', sound: 'swish', tell: '열차가 움직이자 앨리스가 신문을 펼쳤다. “오늘 밤 미술관에서 경매가 열려요. 다이애나가 소장품을 모두 팔고 떠나려는 거예요.”' });
     return ending();
   },
 };

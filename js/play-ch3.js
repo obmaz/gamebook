@@ -135,7 +135,7 @@ async function climb(from) {
 /** 두 단추를 번갈아 눌러 창살을 자른다. 순찰이 다가오면 멈춰야 한다. */
 async function saw() {
   show(56, 'C', { from: 'left', tint: 'dusk' });
-  await speak(56, [0]);
+  await speak([0]);
   const g = make('div', 'gauge'), row = make('div', 'opts');
   g.innerHTML = '<i style="left:0"></i>';
   const L = button('민다', () => rub(0)), R = button('당긴다', () => rub(1));
@@ -177,7 +177,7 @@ async function saw() {
 /** 빠르게 눌러 동료를 끌어올린다. */
 async function pull() {
   show(27, 'D', { from: 'right', tint: 'night' });
-  await speak(27, [2]);
+  await speak([2]);
   const g = make('div', 'gauge'), b = button('당긴다', () => tug());
   g.innerHTML = '<i style="left:0"></i>';
   const fuse = make('div', 'fuse'); fuse.innerHTML = '<b></b>';
@@ -273,7 +273,7 @@ export const scenes = {
   async s26() {
     await beat(26, 'A', { from: 'left', say: [0] });
     await beat(26, 'B', { sound: 'beat', say: [1] });
-    await beat(26, 'D', { sound: 'slap', flash: true, shake: true });
+    await beat(273, 'A', { sound: 'steps', sound2: 'slap', flash: true, shake: true, hit: 8, tell: '몸을 비틀었지만 늦었다. 쇠붙이가 어깨를 긋고 지나갔다.' });
     hurt();
     await beat(26, 'E', { tint: 'blood', sound: 'thud', say: [2] });
     await beat(26, 'F', { sound: 'crash', from: 'up', say: [3] });
@@ -291,7 +291,7 @@ export const scenes = {
     await beat(56, 'A', { ...DUSK, from: 'left', tell: '밤. 모두 잠들기를 기다렸다.' });
     await beat(56, 'B', { ...DUSK, from: 'right', sound: 'steps' });
     await saw();
-    await beat(56, 'D', { ...DUSK, sound: 'crash', shake: true });
+    await beat(275, 'A', { ...DUSK, sound: 'swish', sound2: 'beat', hit: 4, tell: '어깨 위에 손 하나가 얹혔다. 심장이 멎는 줄 알았다.' });
     await beat(56, 'E', { ...DUSK, from: 'right', say: [1], tell: '가브리엘이었다. “찾느라 온 병동을 뒤졌다고, 형제.”' });
     return 's23';
   },
@@ -345,7 +345,8 @@ export const scenes = {
   // 가브리엘이 시간을 벌어 준다
   async s27b() {
     run.ally = false;
-    await beat(23, 'D', { ...NIGHT, sound: 'siren', shake: true, say: [[3, '먼저 가, 형제!\n내가 시간을 벌지!']], tell: '가브리엘이 불빛 속으로 뛰어들었다. 간수들의 고함이 모두 그쪽으로 몰려갔다.' });
+    await beat(23, 'D', { ...NIGHT, shake: true, say: [[3, '먼저 가, 형제!\n내가 시간을 벌지!']] });
+    await beat(274, 'A', { ...NIGHT, sound: 'steps', sound2: 'siren', hit: 7, tell: '가브리엘이 불빛 속으로 뛰어들었다. 간수들의 고함이 모두 그쪽으로 몰려갔다.' });
     await beat(27, 'E', { ...NIGHT, from: 'left', sound: 'thud', sound2: 'thunder', flash: true });
     return 's43';
   },

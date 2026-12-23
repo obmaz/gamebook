@@ -262,7 +262,7 @@ export const scenes = {
     const way = await ask({ text: '맨몸으로 어떻게 올라갈까?', names: ['모서리에 등을 대고', '두 벽 사이에 엎드려'], late: 0, doors: [[76, 'C'], [76, 'D']] });
     if (way === 1) {
       await beat(98, 'A', { ...NIGHT, from: 'left', sound: 'swish', tell: '방이 너무 넓다. 팔다리를 끝까지 뻗어야 겨우 닿는다.' });
-      await beat(98, 'F', { ...NIGHT, sound: 'crash', shake: true, flash: true, alert: 10, tell: '등부터 떨어졌다. 다른 길은 없다. 모서리에 등을 대고 다리로 버틴다.' });
+      await beat(276, 'A', { ...NIGHT, sound: 'swish', sound2: 'crash', shake: true, flash: true, hit: 8, alert: 10, tell: '등부터 떨어졌다. 다른 길은 없다. 모서리에 등을 대고 다리로 버틴다.' });
     }
     if (!(await chimney())) return 'e8moved';
     await beat(110, 'D', { ...NIGHT, sound: 'thud', tell: '들창에 손이 닿았다. 쇠망을 넣은 유리다. 밀어도 두드려도 꿈쩍하지 않는다.' });
@@ -275,14 +275,14 @@ export const scenes = {
     if (tool === 0) {
       await beat(81, 'B', { ...NIGHT, sound: 'slap', tell: '끼이익. 소름 끼치는 소리가 탑 안에 울려 퍼졌다.' });
       await beat(81, 'C', { ...NIGHT, sound: 'siren', shake: true, say: [1], alert: 18 });
-      await beat(81, 'E', { ...NIGHT, from: 'right', sound: 'steps', tell: '바닥에 웅크리고 자는 척했다. 간수가 돌아갈 때까지 식은땀이 흘렀다. 이번에는 창틀이다.' });
+      await beat(277, 'A', { ...NIGHT, from: 'right', sound: 'steps', tell: '바닥에 웅크리고 자는 척했다. 간수가 돌아갈 때까지 식은땀이 흘렀다. 이번에는 창틀이다.' });
     }
     await beat(108, 'A', { ...NIGHT, from: 'left', sound: 'keys', tell: '양철판에 못으로 구멍을 줄지어 뚫고 반으로 접었다. 접힌 자리가 톱날이 된다.' });
     await beat(108, 'C', { ...NIGHT, sound: 'swish', tell: '나무 창틀의 네 귀퉁이를 켰다. 그래도 창은 떨어지지 않는다. 오래된 칠이 붙들고 있다.' });
     const last = await ask({ text: '곧 순찰이 돈다. 시간이 얼마 없다.', names: ['창틀을 지렛대로 쓴다', '머리로 들이받는다'], late: 1 });
     if (last === 0) {
       await beat(101, 'A', { ...NIGHT, sound: 'swish', tell: '조금씩 벌어지기는 한다. 하지만 너무 느리다.' });
-      await beat(101, 'C', { ...NIGHT, from: 'left', sound: 'steps', alert: 15, tell: '문이 열렸다. 나는 들창 바로 밑 모서리에 매달려 숨을 멈췄다. 간수는 위를 올려다보지 않았다.' });
+      await beat(278, 'A', { ...NIGHT, from: 'left', sound: 'keys', alert: 15, tell: '문이 열렸다. 나는 들창 바로 밑 모서리에 매달려 숨을 멈췄다. 간수는 위를 올려다보지 않았다.' });
     }
     await beat(92, 'A', { ...NIGHT, sound: 'crash', shake: true, flash: true });
     await beat(92, 'B', { ...NIGHT, from: 'right', sound: 'crash', shake: true, tell: '한 번, 두 번, 다섯 번. 눈앞이 번쩍거렸다.' });
@@ -309,7 +309,7 @@ export const scenes = {
     if (way === 0) await beat(97, 'D', { ...NIGHT, sound: 'thud', say: [1], tell: '늪을 헤치고 돌아 나왔다. 산에서 내려다보니 동쪽에 선로가 희미하게 빛난다.' });
     if (way === 2) await beat(95, 'A', { ...NIGHT, from: 'left', sound: 'swish', tell: '배는 한 척도 없다. 바다 건너 검은 섬만 보인다. 물가를 따라 동쪽 선로까지 되돌아왔다.' });
     if (way !== 1) { hurt(); s.lost = true; }
-    await beat(111, 'B', { ...NIGHT, from: 'right', sound: 'steps', tell: way === 1 ? '떠오르는 해는 동쪽, 나란한 두 줄은 선로다. 숨이 턱에 닿도록 달렸다.' : '발이 엉망이 되었지만 선로에 닿았다.' });
+    await beat(281, 'A', { ...NIGHT, from: 'right', sound: 'steps', tell: way === 1 ? '떠오르는 해는 동쪽, 나란한 두 줄은 선로다. 숨이 턱에 닿도록 달렸다.' : '발이 엉망이 되었지만 선로에 닿았다.' });
     if (!s.paper || s.letter !== 8) {
       await beat(111, 'C', { ...NIGHT, sound: 'beat', say: [[1, '아무도 없다.']], tell: s.paper ? '앨리스는 오늘이 여덟째 밤이라고 적었다. 나는 열셋으로 읽었고, 오겠다는 답을 보내지 못했다.' : '바깥에서 기다려 줄 사람을 만들어 두지 못했다. 면회를 온 사람이 누구였는지도 끝내 알지 못했다.' });
       await beat(100, 'E', { ...NIGHT, sound: 'siren', shake: true, tell: '선로 끝에서 손전등 불빛이 하나둘 켜졌다. 그날 밤 나는 십 리도 가지 못했다.' });
@@ -355,7 +355,7 @@ const JOB = {
     const got = await press();
     s.mold = Math.max(s.mold, got);
     if (!got) return lose('힘을 주기도 전에 간수가 돌아보았다. 손바닥에는 아무 자국도 남지 않았다.');
-    return beat(80, 'F', { ...DUSK, sound: 'thud', tell: got === 2 ? '손바닥 한가운데 열쇠 구멍의 이가 또렷하게 박혔다. 방으로 돌아와 벽에 긁어 옮겨 두었다.' : '자국이 남기는 했지만 가장자리가 뭉개졌다. 이대로도 만들 수는 있을 것이다.' });
+    return beat(280, 'A', { ...DUSK, sound: 'swish', sound2: 'thud', hit: 4, tell: got === 2 ? '손바닥 한가운데 열쇠 구멍의 이가 또렷하게 박혔다. 방으로 돌아와 벽에 긁어 옮겨 두었다.' : '자국이 남기는 했지만 가장자리가 뭉개졌다. 이대로도 만들 수는 있을 것이다.' });
   },
   async visit(s) {
     await beat(82, 'A', { ...LAMP, from: 'left', sound: 'steps', say: [0], tell: '나에게는 약혼자가 없다. 누구일까?' });
@@ -408,7 +408,7 @@ const JOB = {
     await beat(79, 'D', { ...NIGHT, sound: 'steps', shake: true, alert: 10, tell: '발소리! 예정에 없던 순찰이다. 열쇠를 숨겨야 한다.' });
     const spot = await ask({ text: '간수가 문 앞까지 왔다. 어디에 숨길까?', names: ['입 속', '신발 속', '베개 밑'], late: 0 });
     if (spot === 1) {
-      await beat(94, 'D', { ...NIGHT, from: 'left', sound: 'thud', say: [[3, '간수가 신발 두 짝을\n툭툭 부딪쳤다.']] });
+      await beat(279, 'A', { ...NIGHT, from: 'left', sound: 'swish', sound2: 'thud', hit: 4, tell: '간수가 신발 두 짝을 툭툭 부딪쳐 보았다. 내 심장 소리가 더 컸다.' });
       return beat(94, 'E', { ...NIGHT, from: 'right', sound: 'swish', say: [[2, '열쇠는 밑창 틈에 끼어\n떨어지지 않았다.']] });
     }
     s.key = 0; s.tested = false; hurt();

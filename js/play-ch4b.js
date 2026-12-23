@@ -177,7 +177,7 @@ export const scenes = {
     keep('d1'); rain(false);
     await beat(242, 'A', { ...NIGHT, from: 'left', sound: 'steps', tell: '비가 그쳤다. 가브리엘은 이 빈민가를 제 손바닥처럼 알았다. 나는 그의 등만 보고 달렸다.' });
     await beat(43, 'D', { ...NIGHT, from: 'right', sound: 'siren', say: [3], alert: 10 });
-    await beat(43, 'E', { ...NIGHT, sound: 'steps', shake: true, tell: '“담벼락을 봐, 형제! 저거 네 얘기 아니야?” 달리던 그가 벽보 한 장을 가리켰다.' });
+    await beat(282, 'A', { ...NIGHT, sound: 'steps', tell: '“담벼락을 봐, 형제! 저거 네 얘기 아니야?” 달리던 그가 벽보 한 장을 가리켰다.' });
     await beat(107, 'C', { ...NIGHT, sound: 'beat', tell: '막대 하나에 점 셋. 마야 숫자 8. 그 아래에 전화번호가 적혀 있다. 이런 식으로 나를 부를 사람은 하나뿐이다.' });
     await beat(37, 'B', { ...NIGHT, from: 'left', sound: 'keys', say: [[2, '앨리스?\n나야!']], tell: run.flags.alice
       ? '“살아 있었군요! 전화가 끊긴 그날부터 찾았어요.” 앨리스는 벌써 몇 주째 이 나라에 와 있었다.'
@@ -209,7 +209,7 @@ export const scenes = {
       await beat(243, 'A', { ...NIGHT, sound: 'steps', sound2: 'thud', shake: true, hit: 4, tell: '가브리엘의 손이 내 손목을 움켜쥐었다. 발이 땅에서 떨어지고, 쇠사다리가 손바닥에 감겼다.' });
     } else {
       hurt();
-      await beat(88, 'C', { ...NIGHT, sound: 'crash', shake: true, flash: true, tell: '마지막 칸에 매달린 채 침목에 무릎을 찧었다. 손이 풀리려는 순간 가브리엘이 내 손목을 낚아챘다.' });
+      await beat(283, 'A', { ...NIGHT, sound: 'thud', sound2: 'swish', shake: true, hit: 8, tell: '마지막 칸에 매달린 채 침목에 무릎을 찧었다. 손이 풀리려는 순간 가브리엘이 내 손목을 낚아챘다.' });
     }
     await beat(88, 'D', { ...NIGHT, from: 'right', sound: 'thud', say: [1] });
     return 'd3';
@@ -224,7 +224,7 @@ export const scenes = {
       return 'd3';
     }
     hurt(); run.flags.late = true;
-    await beat(77, 'E', { ...NIGHT, sound: 'crash', shake: true, flash: true, tell: '쇠붙이가 손에서 미끄러졌다.' });
+    await beat(284, 'A', { ...NIGHT, sound: 'steps', sound2: 'crash', shake: true, flash: true, hit: 8, tell: '쇠붙이가 손에서 미끄러졌다.' });
     await beat(77, 'F', { ...NIGHT, from: 'up', tell: '열차는 멀어졌다. 앞 칸에 탔던 가브리엘이 되돌아 뛰어내려 나를 일으켰다. “다음 열차는 산에서 타자고.”' });
     await beat(97, 'A', { ...NIGHT, from: 'left', sound: 'swish', say: [[0, '산 쪽으로 방향을 돌렸지만\n어두운 밤이라 길을 잘못 들어...']] });
     await beat(97, 'C', { ...NIGHT, sound: 'thud', tell: '늪이다. 한 발 디딜 때마다 무릎까지 빠진다. 앨리스가 기다리는데 시간만 흘러간다.' });
@@ -270,7 +270,7 @@ export const scenes = {
     } else {
       hurt(); run.flags.alarm = true;
       await beat(100, 'D', { ...NIGHT, sound: 'crash', shake: true, flash: true, say: [3] });
-      await beat(25, 'D', { ...NIGHT, from: 'left', sound: 'slap', shake: true, tell: '가브리엘이 군인을 문밖으로 밀어냈다. 때마침 열차가 움직였다. 하지만 이제 우리가 어디 있는지 모두가 안다.', alert: 15 });
+      await beat(285, 'A', { ...NIGHT, from: 'left', sound: 'steps', sound2: 'slap', shake: true, hit: 5, tell: '가브리엘이 군인을 문밖으로 밀어냈다. 때마침 열차가 움직였다. 하지만 이제 우리가 어디 있는지 모두가 안다.', alert: 15 });
     }
     return 'd5';
   },
@@ -335,7 +335,7 @@ export const scenes = {
     const pick = await ask({ text: '앨리스도 혼자서는 위험하다. 가브리엘에게 뭐라고 할까?', names: ['앨리스를 지켜 달라고 한다', '함께 가자고 한다'], calmly: true });
     route(pick ? 'pair' : 'alone');
     run.flags.pair = pick === 1; run.ally = pick === 1;
-    if (pick) await beat(23, 'C', { ...DUSK, from: 'left', sound: 'slap', tell: '가브리엘이 내 어깨를 쳤다. “그 말을 기다렸어, 형제.” 앨리스는 혼자 미술관으로 돌아가 다이애나를 지켜보기로 했다.' });
+    if (pick) await beat(286, 'A', { ...DUSK, from: 'left', sound: 'beat', sound2: 'slap', hit: 6, tell: '가브리엘이 내 어깨를 쳤다. “그 말을 기다렸어, 형제.” 앨리스는 혼자 미술관으로 돌아가 다이애나를 지켜보기로 했다.' });
     else await beat(202, 'B', { ...DUSK, from: 'left', tell: '“반드시 데리고 나와.” 가브리엘은 앨리스와 함께 남기로 했다. 바깥에서 배를 구해 줄 사람이 생긴 셈이다.' });
     await beat(95, 'A', { ...NIGHT, from: 'left', sound: 'swish', tell: '이틀 뒤 밤, 해안. 멀리 등대 불빛이 섬의 절벽을 훑고 지나간다.' });
     await beat(203, 'B', { ...DUSK, from: 'up', sound: 'thunder', tell: `세탁 자루 사이에 몸을 묻었다.${pick ? ' 옆 자루 속에서 가브리엘이 낮게 기침했다.' : ''} 모두가 빠져나오려는 섬으로, 나는 내 발로 들어간다.` });

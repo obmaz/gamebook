@@ -192,7 +192,7 @@ export const scenes = {
     await beat(9, 'D', { sound: 'crash', shake: true, flash: true, say: [5, 4] });
     await beat(221, 'A', { sound2: 'keys', shake: true, hit: 8, tell: '차가운 쇠가 손목을 물었다. “기다려! 난 아무 짓도 안 했어!”' });
     await beat(10, 'D', { from: 'right', say: [2, 1, 3] });
-    await beat(10, 'E', { from: 'up', sound: 'steps', tell: '이렇게 난 체포되었다. 흙인형은 증거물 봉투에 담겨 어디론가 사라졌다.' });
+    await beat(268, 'A', { from: 'up', sound: 'steps', sound2: 'thud', hit: 8, tell: '이렇게 난 체포되었다. 흙인형은 증거물 봉투에 담겨 어디론가 사라졌다.' });
     return 'c1police';
   },
   async c1police() {
@@ -227,7 +227,7 @@ export const scenes = {
   },
   async c1hold() {
     route('hold'); run.flags.signed = false;
-    await beat(38, 'C', { ...LAMP, sound: 'slap', shake: true, flash: true });
+    await beat(267, 'A', { ...LAMP, sound: 'swish', sound2: 'slap', shake: true, flash: true, hit: 6, tell: '솥뚜껑 같은 손이 날아왔다. 의자째 바닥에 나뒹굴었다.' });
     hurt();
     await beat(47, 'E', { ...LAMP, from: 'right', say: [3] });
     if (await stayAwake()) {

@@ -180,7 +180,7 @@ export const scenes = {
     await beat(51, 'E', { ...DUSK, from: 'right', tell: '콧수염의 사내가 이 방의 두목이다. 그의 눈짓 한 번에 내가 앉을 자리가 사라졌다.' });
     await beat(17, 'A', { ...DUSK, from: 'left', say: [0], tell: '잠은 교대로 잔다. 자리가 없는 사람은 서서 벽에 기댄다.' });
     await beat(17, 'D', { from: 'left', say: [1] });
-    await beat(17, 'E', { from: 'right', sound: 'thud', tell: '두목의 부하가 옆자리 사내의 빵을 빼앗아 갔다. 사내는 화도 내지 않고 빈 그릇만 내려다본다.' });
+    await beat(269, 'A', { from: 'right', sound: 'swish', tell: '두목의 부하가 옆자리 사내의 빵을 빼앗아 갔다. 사내는 화도 내지 않고 빈 그릇만 내려다본다.' });
     const pick = await ask({ text: '하루에 한 번 나오는 빵이다. 내 몫은 아직 손에 있다.', names: ['반을 나눠 준다', '모른 척 먹는다'], calmly: true });
     if (pick === 0) {
       run.flags.bread = true; bond(1);
@@ -243,12 +243,12 @@ export const scenes = {
     await beat(24, 'C', { ...RIOT, from: 'left', sound: 'beat', say: [[2, '제비를\n보여라!']], tell: `${whose} 손에 들린 것은 흰 제비였다. 방 안이 조용해졌다.` });
     await beat(60, 'B', { ...RIOT, sound: 'crash', shake: true, say: [0] });
     await beat(60, 'C', { ...RIOT, from: 'right', say: [1], tell: (run.flags.mine ? `${run.flags.bread ? '가브리엘도' : '옆자리 사내도'} 흰 제비를 뽑았다. ` : '이번에는 아무도 손을 내밀지 않았다. ') + '통에 남은 제비는 하나. 아직 뽑지 않은 사람은 두목뿐이다.' });
-    await beat(51, 'D', { ...RIOT, sound: 'thud', say: [[3, '……'], [2, '이런 장난은\n집어치워!']], tell: '내가 통에 도로 넣은 검은 제비였다. 마흔 명이 한꺼번에 웃음을 터뜨렸다. 두목이 의자를 걷어찼다.' });
+    await beat(272, 'A', { ...RIOT, sound: 'beat', sound2: 'crash', shake: true, hit: 6, tell: '내가 통에 도로 넣은 검은 제비였다. 마흔 명이 한꺼번에 웃음을 터뜨렸다. “이런 장난은 집어치워!” 두목이 의자를 걷어찼다.' });
     await beat(25, 'E', { ...RIOT, from: 'up', sound: 'siren', say: [4, 6], alert: 5 });
     return 'c2talk';
   },
   async c2caught() {
-    await beat(60, 'A', { ...RIOT, sound: 'crash', shake: true, flash: true, tell: '두목이 내 손목을 움켜쥐었다. 소매 속에서 제비가 떨어졌다. 이제는 몸으로 막는 수밖에 없다.' });
+    await beat(270, 'A', { ...RIOT, sound: 'steps', sound2: 'crash', shake: true, flash: true, hit: 4, tell: '두목이 내 손목을 움켜쥐었다. 소매 속에서 제비가 떨어졌다. 이제는 몸으로 막는 수밖에 없다.' });
     return 'c2stand';
   },
   async c2stand() {
@@ -275,7 +275,7 @@ export const scenes = {
     route('silent');
     if (run.flags.mine) {
       await beat(54, 'C', { ...RIOT, sound: 'crash', shake: true, say: [[1, '간수!\n간수!!']] });
-      await beat(25, 'B', { ...RIOT, from: 'left', sound: 'slap', shake: true, tell: `간수는 좀처럼 오지 않았다. 그동안 문 앞을 막고 대신 맞은 것은 ${him() === '가브리엘' ? '가브리엘이었다' : '옆자리 사내였다'}.` });
+      await beat(271, 'A', { ...RIOT, from: 'left', sound: 'steps', sound2: 'slap', shake: true, hit: 4, tell: `간수는 좀처럼 오지 않았다. 그동안 문 앞을 막고 대신 맞은 것은 ${him() === '가브리엘' ? '가브리엘이었다' : '옆자리 사내였다'}.` });
       await beat(54, 'F', { ...RIOT, from: 'up', sound: 'siren', say: [4], tell: '두목은 끌려가면서 나를 손가락질했다. 이 방에서 간수를 부른 사람은 내가 처음이라고 한다.', alert: 10 });
     } else {
       bond(-1); run.flags.turned = true;
