@@ -1,0 +1,9 @@
+/* 종이 인형극(puppet.html)에만 쓴다 */
+.play { background: radial-gradient(circle at 50% 42%, #2c4468, #0d1a30 75%); }
+.theatre { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.tags { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.tags .spot { pointer-events: auto; touch-action: none; min-height: 44px; box-shadow: 3px 4px 0 rgb(20 14 6 / .35); }
+/* 손짓 대신 쓰는 단추: 글쇠로 짚었을 때만 보인다 */
+.aids { position: absolute; right: 16px; top: -56px; display: flex; gap: 8px; pointer-events: none; }
+.aid { min-height: 44px; padding: 0 14px; opacity: 0; border: 3px solid var(--ink); background: var(--beam); color: var(--ink); font-weight: 700; font-size: 16px; }
+.aid:focus-visible { opacity: 1; pointer-events: auto; }

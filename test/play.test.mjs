@@ -5,6 +5,8 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { PANELS, PAGES, imageOf } from '../js/play-pages.js';
 import { MOTION } from '../js/play-motion.js';
 import { FACES } from '../js/play-faces.js';
+import { RIG, PART, POSE, FACE } from '../js/paper-parts.js';
+import { PAD } from '../js/paper-pads.js';
 import { BUBBLES, outline, spread } from '../js/play-bubbles.js';
 
 const js = new URL('../js/', import.meta.url);
@@ -79,8 +81,16 @@ test('말풍선이 서로, 그리고 얼굴과 떨어진다', () => {
   assert.match(outline('say', 50, 30, [0, 60]), /0\.0 60\.0/);
 });
 
-test('종이 인형극 시험판이 쓰는 부품 그림이 모두 있다', () => {
-  const code = readFileSync(new URL('../js/puppet.js', import.meta.url), 'utf8');
-  const names = [...code.match(/const PAD=\{(.*?)\}/)[1].matchAll(/(\w+):/g)].map((m) => m[1]).sort();
-  assert.deepEqual(readdirSync(new URL('../images/puppet/', import.meta.url)).map((f) => f.replace('.webp', '')).sort(), names);
+test('종이 인형의 부품, 자세, 표정, 물건이 모두 있다', () => {
+  assert.deepEqual(readdirSync(new URL('../images/puppet/', import.meta.url)).map((f) => f.replace('.webp', '')).sort(), Object.keys(PAD).sort());
+  for (const who of Object.keys(RIG)) for (const n of [...Object.values(PART), ...Object.values(FACE[who]).map((x) => `0${x}`)]) assert.ok(`${who}${n}` in PAD, `${who}${n} 부품이 없다`);
+  const code = ['paper-ch2.js', 'paper-games.js', 'paper.js'].map((f) => readFileSync(new URL(f, js), 'utf8')).join('\n'), names = (re) => [...code.matchAll(re)].flatMap((m) => m.slice(1).filter(Boolean));
+  for (const n of names(/pose: (?:\w+ \? )?'(\w+)'(?: : '(\w+)')?/g)) assert.ok(POSE[n], `${n} 자세가 없다`);
+  for (const [, who, rest] of code.matchAll(/\b(isamu|boss|gab|guard|warden|thug): \{([^{}]*)\}/g)) { const face = rest.match(/face: '(\w+)'/)?.[1]; if (face) assert.ok(FACE[who][face], `${who}에게 ${face} 표정이 없다`); }
+  for (const n of names(/(\w+): \{[^{}]*k: 0\.\d+/g)) assert.ok(n in PAD, `${n} 종이가 없다`);
+});
+
+test('종이 인형극 2장은 인터랙티브 2장과 같은 갈림길과 값을 쓴다', () => {
+  const [old, now] = [['play-ch2.js'], ['paper-ch2.js', 'paper-games.js']].map((l) => l.map((f) => readFileSync(new URL(f, js), 'utf8')).join('\n'));
+  for (const re of [/^  async (\w+)\(\)/gm, /keep\('(\w+)'\)/g, /route\('(\w+)'\)/g, /run\.flags\.(\w+) = /g, /return '(c2\w+)'/g, /await ask\((\{ text: .*)/g, /(names: .*|names\.push.*)/g]) assert.deepEqual([...now.matchAll(re)].map((m) => m[1]).sort(), [...old.matchAll(re)].map((m) => m[1]).sort());
 });

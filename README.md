@@ -43,9 +43,14 @@
 
 그림을 휘지 않고, 액자 속 초상화와 조각상은 움직이지 않는다. 그림 생성에는 `codex` 명령이 있어야 하고, 같은 글로 다시 그려도 그림은 조금씩 다르게 나온다.
 
-### 종이 인형극 시험판
+### 종이 인형극
 
-`puppet.html`은 주먹다짐 장면을 관절 있는 종이 인형으로 바꿔, 손으로 당겨 피하고 때리게 한 시험판이다. 아직 책이나 인터랙티브에서 이어지지 않고 주소로만 연다. 코드는 `js/puppet.js`, 부품 그림은 `images/puppet/`에 있고 `tools/cuts/puppet.py`가 만든다. 전체를 이 방식으로 바꾸는 계획은 `docs/puppet-plan.md`에 있다.
+`puppet.html`은 인터랙티브 모드를 관절 있는 종이 인형극으로 옮기고 있는 새 판이다. 지금은 2장만 있고, 책이나 인터랙티브에서 이어지지 않아 주소로만 연다. 저장도 따로 한다. 전체 계획은 `docs/puppet-plan.md`에 있다.
+
+- `js/paper-stage.js`: 무대, 깊이와 그림자, 인형, 말풍선, 손 조작. `js/paper-games.js`: 손으로 하는 놀이. `js/paper-ch2.js`: 장면
+- `js/paper-parts.js`: 인물마다 관절 자리와 표정, 자세 표
+- 부품 그림은 `images/puppet/`에 있다. `tools/cuts/puppet.py`의 `draw`가 그리고 `cut`이 오린다
+- `node tools/cuts/paper-check.mjs`: 일곱 갈래를 끝까지 놀아 보며 오류, 멈춤, 가려진 얼굴, 끝난 값을 살핀다
 
 ## 글자 층과 번역
 

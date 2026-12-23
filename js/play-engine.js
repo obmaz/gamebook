@@ -36,7 +36,9 @@ export const ENDINGS = {
   1: '여덟 번째 아침', 2: '상속자', 3: '바다 위의 세 사람', 4: '이름 없는 발굴자', 5: '열린 문', 6: '다이애나의 제안', 7: '자리를 바꾼 사람',
 };
 /** 여러 번 하며 찾아낸 길과 단서 */
-const KEY = 'hell-play-v1';
+/** 종이 인형극(puppet.html)은 저장과 기록을 따로 둔다 */
+const SLOT = document.documentElement.dataset.slot ?? '';
+const KEY = `hell-play-v1${SLOT}`;
 export const found = (() => { try { const f = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(f?.routes) && Array.isArray(f?.clues)) return f; } catch { /* 기록이 없으면 새로 */ } return { routes: [], clues: [] }; })();
 export function mark(kind, id) {
   if (!found[kind].includes(id)) found[kind].push(id);
@@ -67,7 +69,7 @@ export function change(v) {
 }
 
 /* ---------- 저장 ---------- */
-const SAVE = 'hell-play-save-v1';
+const SAVE = `hell-play-save-v1${SLOT}`;
 const copy = () => structuredClone(Object.fromEntries(Object.keys(FRESH).map((k) => [k, run[k]])));
 const put = (state) => { Object.assign(run, structuredClone({ ...FRESH, ...state })); alertBy(0); drawWound(); };
 /** 갈림길 앞의 상태와 보던 칸을 적어 둔다. '마지막 갈림길로'와 '이어서 한다'가 여기로 돌아온다. */
@@ -292,7 +294,7 @@ function replay(again) {
 }
 
 /** 화면을 누르거나 스페이스, 엔터, → 를 누를 때까지 */
-const press = () => new Promise((done) => {
+export const press = () => new Promise((done) => {
   const off = () => { $('play').removeEventListener('click', tap); removeEventListener('keydown', key); };
   const tap = (e) => { if (!run.paused && !e.target.closest('.hud, .menu, .replay')) { off(); done(); } };
   const key = (e) => { if (!run.paused && !e.repeat && [' ', 'Enter', 'ArrowRight'].includes(e.key) && !e.target.closest?.('.hud, .replay')) { e.preventDefault(); off(); done(); } };
@@ -351,13 +353,36 @@ async function narrate({ el, ink, ghost, text }) {
   return { skip, hurry };
 }
 
-/** 한 칸: 그림이 들어오고, 소리와 흔들림이 터지고, 글이 찍힌 뒤 누르면 넘어간다.
- *  hit: 움직이는 칸에서 몇 번째 동작 그림(0부터)에 sound2, 번쩍임, 흔들림을 맞출지 */
-export async function beat(p, k, o = {}) {
+/** 말과 이야기를 차례로 보여 주고 누르기를 기다린다. enter: 글보다 먼저 할 일. speak: 말풍선을 찍는 일. */
+export async function talk({ say, tell, clue }, speak, enter) {
   document.querySelector('.toast')?.remove(); // 지난 단서 알림이 새 칸의 글을 가리지 않게
-  const box = o.tell && tellBox(o.tell), first = o.say || !box ? nextButton() : null;
+  const box = tell && tellBox(tell), first = say || !box ? nextButton() : null;
   const foot = make('div', 'foot');
   foot.append(...[box?.el, first].filter(Boolean)); ui.replaceChildren(foot);
+  await enter?.();
+  // 글을 다 읽기 전에 누르지 않았다면 speak와 narrate가 기다리던 누름을 그대로 쓴다
+  const read = async (next, said) => { next.classList.remove('veil'); await (said && !said.hurry ? said.skip : press()); };
+  if (first) {
+    await read(first, say && await speak());
+    first.remove();
+  }
+  if (box) { // 말풍선이 없는 칸은 곧바로 이야기가 나온다
+    const said = await narrate(box);
+    if (clue) gain(clue);
+    await read(box.next, said);
+  }
+}
+/** 글을 한 자씩 찍는다. put(몇 자)를 부른다. 도중에 누르면 한꺼번에 나온다. */
+export async function typing(length, put) {
+  let hurry = false;
+  const skip = press().then(() => { hurry = true; });
+  for (let c = 1; c <= length; c++) { if (!hurry && set.speed) await wait(30 / set.speed); put(c); }
+  return { skip, hurry };
+}
+
+/** 한 칸: 그림이 들어오고, 소리와 흔들림이 터지고, 글이 찍힌 뒤 누르면 넘어간다.
+ *  hit: 움직이는 칸에서 몇 번째 동작 그림(0부터)에 sound2, 번쩍임, 흔들림을 맞출지 */
+export const beat = (p, k, o = {}) => talk(o, () => speak(o.say), async () => {
   const burst = () => { if (o.flash) flash(o.flash === 'red'); if (o.shake) again(stage, 'shake'); };
   let struck = false;
   show(p, k, o, (i) => { if (i === 0) struck = false; if (o.hit && !struck && i >= o.hit) { struck = true; if (o.sound2) play(o.sound2); burst(); } });
@@ -366,18 +391,7 @@ export async function beat(p, k, o = {}) {
   if (o.alert) alertBy(o.alert);
   await wait(o.from === 'slam' || !o.from ? 260 : 380);
   if (o.sound2 && !o.hit) play(o.sound2);
-  // 글을 다 읽기 전에 누르지 않았다면 speak와 narrate가 기다리던 누름을 그대로 쓴다
-  const read = async (next, said) => { next.classList.remove('veil'); await (said && !said.hurry ? said.skip : press()); };
-  if (first) {
-    await read(first, o.say && await speak(o.say));
-    first.remove();
-  }
-  if (box) { // 말풍선이 없는 칸은 곧바로 이야기가 나온다
-    const said = await narrate(box);
-    if (o.clue) gain(o.clue);
-    await read(box.next, said);
-  }
-}
+});
 
 /* ---------- 갈림길 ---------- */
 const FUSE = 10; // 초
@@ -386,7 +400,7 @@ const ARROW = '<svg viewBox="0 0 20 16" aria-hidden="true"><path d="M1 5h9V0l9 8
  *  calmly: 서두를 까닭이 없는 갈림길은 시간을 재지 않는다. */
 export async function ask({ text, names: labels, late = 0, doors, calmly }) {
   if (!shot && run.view && PANELS[run.view[0]]?.[run.view[1]]) show(run.view[0], run.view[1], { tint: run.view[2] }); // 갈림길에서 바로 이어 할 때
-  let pick = -1;
+  let pick = -1, past = 0; // 앞의 단추를 누른 손가락이 떨어지면서 새 보기를 누르지 않게, 나온 직후의 누름은 받지 않는다
   const timed = run.timed && !calmly;
   const ask = make('p', 'sub', text);
   const fuse = make('div', 'fuse'); fuse.innerHTML = '<b></b>';
@@ -399,7 +413,7 @@ export async function ask({ text, names: labels, late = 0, doors, calmly }) {
       const b = make('button', 'door'), leaf = make('div', 'leafin'), img = new Image();
       img.src = imageOf(dp, dk); img.alt = '';
       leaf.append(img); b.append(leaf, make('div', 'tint'), make('span', '', `${'ABC'[i]}. ${labels[i]}`));
-      b.rect = PANELS[dp][dk]; b.onclick = () => { pick = i; };
+      b.rect = PANELS[dp][dk]; b.onclick = () => { if (past > 0.25) pick = i; };
       row.append(b);
     });
     stage.append(row); fit();
@@ -408,7 +422,7 @@ export async function ask({ text, names: labels, late = 0, doors, calmly }) {
     labels.forEach((t, i) => {
       const b = make('button', 'ribbon');
       b.innerHTML = `<span class="rb-key">${'ABC'[i]}</span><span class="rb-text">${t}</span><span class="rb-arrow">${ARROW}</span>`;
-      b.onclick = () => { pick = i; };
+      b.onclick = () => { if (past > 0.25) pick = i; };
       row.append(b);
     });
     ui.append(row);
@@ -416,19 +430,19 @@ export async function ask({ text, names: labels, late = 0, doors, calmly }) {
   $('say').textContent = `${ask.textContent} ${labels.map((t, i) => `${'ABC'[i]} ${t}`).join(', ')}`;
   const key = (e) => { if (run.paused) return; const i = 'abc'.indexOf(e.key.toLowerCase()); if (e.key.length === 1 && i >= 0 && i < labels.length) pick = i; };
   addEventListener('keydown', key);
-  let t = 0, sec = 0;
+  let sec = 0;
   await loop((dt) => {
-    t += dt;
+    past += dt;
     if (timed) {
-      fuse.firstChild.style.transform = `scaleX(${clamp(1 - t / FUSE, 0, 1)})`;
-      fuse.classList.toggle('hot', t > FUSE * 0.65);
-      if (Math.floor(t) > sec) { sec = Math.floor(t); play(t > FUSE * 0.65 ? 'beat' : 'tick'); }
-      if (pick < 0 && t >= FUSE) pick = late;
+      fuse.firstChild.style.transform = `scaleX(${clamp(1 - past / FUSE, 0, 1)})`;
+      fuse.classList.toggle('hot', past > FUSE * 0.65);
+      if (Math.floor(past) > sec) { sec = Math.floor(past); play(past > FUSE * 0.65 ? 'beat' : 'tick'); }
+      if (pick < 0 && past >= FUSE) pick = late;
     }
     return pick >= 0;
   });
   removeEventListener('keydown', key);
-  if (timed) alertBy(Math.min(t, FUSE)); // 망설인 시간만큼 경계가 오른다
+  if (timed) alertBy(Math.min(past, FUSE)); // 망설인 시간만큼 경계가 오른다
   stage.querySelector('.doors')?.remove();
   play('thud');
   return pick;
