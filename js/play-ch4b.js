@@ -144,15 +144,15 @@ async function dodge() {
 
 /* ---------- 뛰어내릴 곳 고르기 ---------- */
 const PLACESBY = [
-  ['junction', 'D', DUSK, 0.92, '선로가 여러 갈래로 갈라진다. 바퀴가 요란하게 울리고 자갈이 줄처럼 흘러간다.'],
-  ['dark', 'C', NIGHT, 0.6, '굴이 다가온다. 몇 초 뒤면 앞이 캄캄해질 것이다. 벽과의 틈은 한 뼘뿐이다.'],
-  ['exit', 'C', SUN, 0.22, '굴을 빠져나왔다. 오르막이 시작되면서 바퀴 소리가 느려진다. 선로 옆은 풀숲이다.'],
+  ['junction', [89, 'D'], DUSK, 0.92, '선로가 여러 갈래로 갈라진다. 바퀴가 요란하게 울리고 자갈이 줄처럼 흘러간다.'],
+  ['dark', [89, 'C'], NIGHT, 0.6, '굴이 다가온다. 몇 초 뒤면 앞이 캄캄해질 것이다. 벽과의 틈은 한 뼘뿐이다.'],
+  ['exit', [89, 'C'], SUN, 0.22, '굴을 빠져나왔다. 오르막이 시작되면서 바퀴 소리가 느려진다. 선로 옆은 풀숲이다.'],
 ];
 /** 풍경이 차례로 지나간다. 뛰어내린 곳의 이름을, 끝까지 타면 'yard'를 돌려준다. */
 async function leap() {
   const HOLD = run.flags.alarm ? 6.5 : 9;
-  for (const [id, k, look, speed, text] of PLACESBY) {
-    show(89, k, { from: 'right', ...look });
+  for (const [id, at, look, speed, text] of PLACESBY) {
+    show(...at, { from: 'right', ...look });
     let pick = 0, t = 0, clack = 0;
     const msg = hint(text), row = make('div', 'opts'), bar = make('div', 'gauge'), fuse = make('div', 'fuse');
     fuse.innerHTML = '<b></b>'; bar.innerHTML = `<i style="left:0;width:${speed * 100}%"></i><em>열차 속도</em>`;

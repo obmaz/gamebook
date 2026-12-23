@@ -257,7 +257,7 @@ export const scenes = {
   async s42() {
     keep('s42');
     await beat(42, 'A', { from: 'left', say: [0] });
-    await beat(42, 'B', { say: [1] });
+    await beat(42, 'B', { say: [[1, '남에게\n원한 산 기억은\n없는데...']] });
     await beat(42, 'D', { from: 'right', say: [2] });
     return (await choose(42, 3, 0, [[42, 'X'], [42, 'Y']], ['마른 남자', '덩치 큰 남자'])) ? 's44' : 's26';
   },
@@ -308,7 +308,7 @@ export const scenes = {
     keep('s46'); rain(true);
     await beat(235, 'A', { ...NIGHT, from: 'left', sound: 'thud', tell: '두 손을 밟고, 어깨를 밟고 올라섰다. 손끝에서 담 꼭대기까지 아직 한 뼘이 모자란다.' });
     await beat(46, 'B', { ...NIGHT, from: 'up' });
-    await beat(46, 'C', { ...NIGHT, say: [0] });
+    await beat(46, 'C', { ...NIGHT, say: [[0, '서둘러\n달라고,\n형제!']] });
     await beat(46, 'D', { ...NIGHT, from: 'right', say: [1] });
     await beat(46, 'E', { ...NIGHT, sound: 'thunder', flash: true, tell: '발밑의 가브리엘은 이미 떨고 있다. 비에 젖은 죄수복이 벽에 착 달라붙는다.' });
     return (await choose(46, 2, 1)) ? 's40' : 's27';

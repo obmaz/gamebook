@@ -24,13 +24,13 @@
 
 ## 인터랙티브 칸 만들기
 
-새 칸은 **말풍선 없이** 그린다. 말풍선과 해설 상자는 `js/play-bubbles.js`에 적은 자리에 코드가 글 길이에 맞춰 그리고, 얼굴이나 다른 말풍선을 가리면 스스로 비켜난다. 대사는 장면 파일(`js/play-ch*.js`)에서 글만 고치면 된다. 1장은 모두 이 방식이고, 나머지 장에는 말풍선이 그림에 박힌 옛 칸이 섞여 있다.
+칸은 하나마다 `images/play/칸.webp` 한 장이고 **말풍선 없이** 그린다. 말풍선과 해설 상자는 `js/play-bubbles.js`에 적은 자리에 코드가 글 길이에 맞춰 그리고, 얼굴이나 다른 말풍선을 가리면 스스로 비켜난다. 대사는 장면 파일(`js/play-ch*.js`)에서 글만 고치면 된다.
 
-옛 칸을 바꾸는 순서:
+책의 칸을 새로 더하는 순서:
 
-1. `js/play-bubbles.js`에 칸을 더한다. 글마다 `at`(자리)과 `tail`(말하는 입)을 적는다
+1. `js/play-pages.js`의 `PANELS`에 칸의 자리를, `js/play-bubbles.js`에 말풍선을 적는다. 글마다 `at`(자리)과 `tail`(말하는 입)을 둔다
 2. `python3 tools/cuts/cuts.py prep 24C`, 이어서 `draw`, `fit`. `.cuts/24Cr.png`를 눈으로 본다
-3. `install`을 돌리고 `js/play-pages.js`의 `REDRAWN`에 칸을 더한다. `PLACES`에 있던 줄은 지운다
+3. `install`을 돌린다
 4. `node tools/cuts/check.mjs`와 `npm test`. 앞의 것은 진짜 크롬으로 화면 다섯 가지에서 잘림, 겹침, 얼굴 가림, 작은 글씨, 빈 말풍선을 찾는다
 
 ## 글자 층과 번역

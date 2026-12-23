@@ -380,7 +380,7 @@ const JOB = {
     await beat(107, 'G', { sound: 'beat', tell: '글자는 하나도 없고 마야 숫자뿐이다. 막대 하나에 점 셋. 뒤의 기호는 ‘날’을 뜻한다.' });
     const pick = await ask({ text: '앨리스는 언제 바깥에서 기다리겠다는 것일까?', names: ['8일째 밤', '13일째 밤'], calmly: true });
     s.letter = pick ? 13 : 8;
-    if (pick) await beat(70, 'C', { ...DUSK, from: 'right', say: [[1, '열사흘째라.\n그 전에 내가\n섬에 가 있겠군.']], tell: '어딘가 이상했지만, 간수의 발소리에 편지를 접었다.' });
+    if (pick) await beat(70, 'C', { ...DUSK, from: 'right', say: [[1, '열사흘째라.\n그 전에\n내가 섬에\n가 있겠군.']], tell: '어딘가 이상했지만, 간수의 발소리에 편지를 접었다.' });
     else await beat(90, 'C', { from: 'up', sound: 'win', tell: '막대는 5, 점은 1. 여덟째 밤이다. 배가 오는 바로 그날, 앨리스는 배가 오는 것까지 알고 있었다.' });
   },
   async glue(s) {
@@ -409,7 +409,7 @@ const JOB = {
     const spot = await ask({ text: '간수가 문 앞까지 왔다. 어디에 숨길까?', names: ['입 속', '신발 속', '베개 밑'], late: 0 });
     if (spot === 1) {
       await beat(279, 'A', { ...NIGHT, from: 'left', sound: 'swish', sound2: 'thud', hit: 4, tell: '간수가 신발 두 짝을 툭툭 부딪쳐 보았다. 내 심장 소리가 더 컸다.' });
-      return beat(94, 'E', { ...NIGHT, from: 'right', sound: 'swish', say: [[2, '열쇠는 밑창 틈에 끼어\n떨어지지 않았다.']] });
+      return beat(94, 'E', { ...NIGHT, from: 'right', sound: 'swish', say: [[3, '자!'], [2, '열쇠는 밑창 틈에 끼어\n떨어지지 않았다.']] });
     }
     s.key = 0; s.tested = false; hurt();
     if (spot === 0) {

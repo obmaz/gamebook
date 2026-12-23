@@ -2,13 +2,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { PANELS, PAGES, PLACES, REDRAWN, imageOf } from '../js/play-pages.js';
+import { PANELS, PAGES, imageOf } from '../js/play-pages.js';
 import { MOTION } from '../js/play-motion.js';
 import { FACES } from '../js/play-faces.js';
 import { BUBBLES, outline, spread } from '../js/play-bubbles.js';
 
 const js = new URL('../js/', import.meta.url);
-const layout = JSON.parse(readFileSync(new URL('../text/layout.json', import.meta.url), 'utf8'));
 const files = readdirSync(js).filter((f) => /^play-ch.*\.js$/.test(f));
 const source = files.map((f) => [f, readFileSync(new URL(f, js), 'utf8')]);
 
@@ -19,15 +18,25 @@ test('쓰는 칸과 그림이 모두 있다', () => {
   }
 });
 
-test('말풍선 글이 보이는 칸 안에서 시작한다', () => {
+test('쓰는 칸만 적혀 있고, 그림도 그만큼만 있다', () => {
+  const used = new Set(source.flatMap(([, s]) => [...s.matchAll(/(?<!\d)(\d{1,3}), '([A-Z])'/g)].map((m) => m[1] + m[2]))), listed = Object.entries(PANELS).flatMap(([p, o]) => Object.keys(o).map((k) => p + k));
+  assert.deepEqual(new Set(listed), used);
+  assert.deepEqual(new Set(readdirSync(new URL('../images/play/', import.meta.url)).filter((f) => /^\d+[A-Z]\.webp$/.test(f)).map((f) => f.slice(0, -5))), used);
+});
+
+test('칸에 나오는 글마다 말풍선 자리가 있다', () => {
   const lost = [];
-  for (const [f, s] of source) for (const [, p, k, rest] of s.matchAll(/beat\((\d+), '([A-Z]\w*)', \{([^\n]*)/g)) {
-    const at = rest.indexOf('say: ['); if (at < 0) continue;
+  for (const [f, s] of source) for (const [, p, k, rest] of s.matchAll(/(?:beat|show)\((\d+), '([A-Z]\w*)', \{([^\n]*)/g)) {
+    const at = rest.search(/\bsay(: |[,} ])/); if (at < 0) continue;
+    const spots = BUBBLES[p + k]; if (!spots) { lost.push(`${f} ${p}${k}`); continue; }
+    if (!rest.startsWith('say: [', at)) continue;
     let depth = 0, end = at + 5; do { const c = rest[end++]; if (c === '[') depth++; if (c === ']') depth--; } while (depth && end < rest.length);
-    const list = rest.slice(at + 5, end), ids = [...list.matchAll(/(?:^\[|, )(\d+)(?=[,\]])|\[(\d+), /g)].map((m) => +(m[1] ?? m[2]));
-    const [x0, y0, x1, y1] = PANELS[p][k], spots = BUBBLES[p + k];
-    if (spots) { for (const i of ids) if (!spots[i]) lost.push(`${f} ${p}${k} ${i}번 말풍선 자리가 없음`); continue; }
-    for (const i of ids) { const o = layout[p]?.[i] && { ...layout[p][i], ...PLACES[p + k]?.[i] }; if (!o || o.x < x0 - 6 || o.x > x1 - 20 || o.y < y0 - 12 || o.y > y1 - 8) lost.push(`${f} ${p}${k} ${i}번 ${o ? `(${o.x}, ${o.y})` : '없음'} 칸 [${PANELS[p][k]}]`); }
+    for (const m of rest.slice(at + 5, end).matchAll(/(?:^\[|, )(\d+)(?=[,\]])|\[(\d+), /g)) if (!spots[m[1] ?? m[2]]) lost.push(`${f} ${p}${k} ${m[1] ?? m[2]}번`);
+  }
+  // 칸을 먼저 보여 주고 나중에 글을 찍는 곳
+  for (const [f, s] of source) for (const m of s.matchAll(/await speak\((\[.*\])\);/g)) {
+    const [, p, k] = [...s.slice(0, m.index).matchAll(/(?:beat|show)\((\d+), '([A-Z])'/g)].at(-1);
+    for (const x of Function(`return ${m[1]}`)()) { const i = [x].flat()[0]; if (!BUBBLES[p + k]?.[i]) lost.push(`${f} ${p}${k} ${i}번`); }
   }
   assert.deepEqual(lost, []);
 });
@@ -53,18 +62,11 @@ test('움직이는 칸의 눈과 입이 칸 안에 있고 얼굴 그림이 있�
   }
 });
 
-test('코드로 그리는 말풍선의 자리와 꼬리가 칸 안에 있고, 옛 자리표에는 남아 있지 않다', () => {
+test('코드로 그리는 말풍선의 자리와 꼬리가 칸 안에 있다', () => {
   for (const [id, spots] of Object.entries(BUBBLES)) {
     const [x0, y0, x1, y1] = PANELS[parseInt(id, 10)][id.at(-1)], inside = ([x, y]) => x >= 0 && y >= 0 && x <= (x1 - x0) * 2 && y <= (y1 - y0) * 2;
     for (const [i, o] of Object.entries(spots)) assert.ok(inside(o.at) && (!o.tail || inside(o.tail)), `${id} ${i}번`);
-    assert.ok(!PLACES[id], `${id}: PLACES에도 적혀 있다`);
   }
-  assert.ok(REDRAWN.every((id) => existsSync(new URL(`../images/play/${id}.webp`, import.meta.url))));
-});
-
-test('1장의 말풍선은 모두 코드로 그린다', () => {
-  const s = source.find(([f]) => f === 'play-ch1.js')[1];
-  for (const [, p, k] of s.matchAll(/(?:beat|show)\((\d+), '([A-Z])', \{[^\n]*?say: /g)) assert.ok(BUBBLES[p + k], `${p}${k}`);
 });
 
 test('말풍선이 서로, 그리고 얼굴과 떨어진다', () => {

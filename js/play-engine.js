@@ -1,12 +1,12 @@
 // 새 이야기의 놀이판: 칸 연출, 소리, 갈림길, 상태와 저장. 장면은 play-ch*.js에 있다.
 // 줄거리와 규칙은 docs/story-plan.md에 있다.
 // 잘못 골라도 끝나지 않는다: 다른 길로 이어지고 상처와 경계도가 남는다.
-import { PANELS, PLACES, imageOf, imagesOf } from './play-pages.js';
+import { PANELS, imageOf, imagesOf } from './play-pages.js';
 import { bring, lifeOf, warm } from './play-motion.js';
-import { bubblesOf, hang, place } from './play-bubbles.js';
+import { hang, place } from './play-bubbles.js';
 
 const json = (f) => fetch(`text/${f}.json?v=4`).then((r) => { if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); });
-const [layout, ko] = await Promise.all([json('layout'), json('ko')]);
+const ko = await json('ko');
 
 // 원작은 독자를 '당신'이라 부르지만 새 이야기는 이사무가 직접 말한다. 남의 대사에 나오는 '당신'은 그대로 둔다.
 const mine = (t) => t.replace(/당신이라면/g, '나라면').replace(/당신은/g, '난').replace(/당신이/g, '내가').replace(/당신의/g, '나의').replace(/당신을/g, '나를').replace(/당신/g, '나');
@@ -238,7 +238,7 @@ function fit() {
     shot.el.classList.toggle('pan', pan);
     shot.seen = { W, H, scale: shot.scale };
     if (!was || was.W !== W || was.scale !== shot.scale) { shot.over = pan ? W - w * shot.scale : 0; settle(shot, W); }
-    if (shot.hung) place(shot.lines, { W: shot.el.clientWidth, H: shot.el.clientHeight, scale: shot.scale, dx: shot.dx - 4, faces: facesOf(shot.view) });
+    if (shot.lines) place(shot.lines, { W: shot.el.clientWidth, H: shot.el.clientHeight, scale: shot.scale, dx: shot.dx - 4, faces: facesOf(shot.view) });
     // 아래 칸의 높이가 달라지면 그림이 튀지 않고 미끄러지듯 자리를 옮긴다
     if (was && was.W === W && was.H !== H && !calm.matches) {
       shot.el.animate([{ translate: `-50% calc(-50% + ${(was.H - H) / 2}px)`, scale: was.scale / shot.scale }, { translate: '-50% -50%', scale: 1 }], { duration: 280, easing: 'ease-out' });
@@ -269,7 +269,7 @@ export function show(p, k, { from = 'slam', tint = 'day', say } = {}, onFrame) {
   const el = make('div', `shot push in-${from}`);
   const leaf = make('div', 'leafin'), img = new Image(), over = make('div', 'bubbles');
   img.src = imageOf(p, k); img.alt = '';
-  const words = make('div', 'words halo'), dye = make('div', `tint ${tint}`);
+  const words = make('div', 'words'), dye = make('div', `tint ${tint}`); // words: 놀이가 그림 위에 단추를 놓는 자리
   leaf.append(img, words); el.append(leaf, over, dye);
   stage.append(el);
   shot = { el, leaf, words, over: 0, layer: over, p, rect: PANELS[p][k], view: [p, k, tint], talk: -1 };
@@ -302,46 +302,19 @@ const press = () => new Promise((done) => {
 /** 말풍선이 가리면 안 되는 눈과 입의 자리 */
 const facesOf = ([p, k]) => { const m = lifeOf(p + k); return [...(m?.eyes ?? []), ...(m?.mouths ?? []).map((o) => o.at)]; };
 
-const LEAST = 12; // 말풍선 글씨가 이보다 작아 보이면 키운다. 화면 화소
-/** 말풍선 글을 자리에 놓고(아직 비어 있다) 칸을 글에 맞춘다. 글이 칸 밖으로 나가 잘리지 않게 안쪽으로 당긴다.
- *  says: 원문 순번, 또는 그 자리에 새 글을 넣을 때 [순번, 글]. 단위는 640×938 기준 */
+/** 말풍선을 달고(글은 아직 비어 있다) 칸을 글에 맞춘다.
+ *  says: 원문 순번, 또는 그 자리에 새 글을 넣을 때 [순번, 글] */
 function write(says) {
-  const { p, words, layer, rect: [x0, y0, x1, y1] } = shot, id = p + shot.view[1], spots = bubblesOf(id);
-  if (spots) {
-    shot.lines = hang(layer, id, says.map((x) => (Array.isArray(x) ? { i: x[0], text: x[1] } : { i: x, text: ko.pages[p][x] })));
-    // 넓은 칸에서는 말하는 사람과, 폭을 정해 둔 해설 자리가 모두 보여야 한다
-    const need = shot.lines.flatMap((l) => (l.tail ? [[l.tail[0], 60]] : l.wide < Infinity ? [[l.at[0], l.wide / 2 + 20]] : []));
-    if (!need.length) need.push([x1 - x0, 0]);
-    shot.text = [Math.min(...need.map(([x, r]) => x - r)), Math.max(...need.map(([x, r]) => x + r))].map((v) => x0 + v / 2);
-    shot.hung = true; shot.seen = null;
-    fit();
-    return;
-  }
-  const gap = 7, moved = PLACES[id];
-  shot.el.classList.remove('push'); // 천천히 커지는 동안 가장자리의 글이 밀려 잘리지 않게
-  shot.lines = says.map((x) => {
-    const [i, text] = Array.isArray(x) ? x : [x, ko.pages[p][x]], o = { ...layout[p][i], ...moved?.[i] }, e = make('p', `${o.inv ? 'inv ' : ''}${o.b ? 'big' : ''}`, text);
-    words.append(e);
-    return { i, o, e, text, put: (n) => { e.textContent = text.slice(0, n); } };
-  });
-  const place = (grow) => {
-    shot.text = [Infinity, -Infinity]; // 글이 놓인 자리의 왼쪽 끝과 오른쪽 끝
-    for (const { o, e } of shot.lines) {
-      const size = (by) => { Object.assign(e.style, { fontSize: `${(o.s * by) / 6.4}cqw`, lineHeight: `${(o.l * by) / 6.4}cqw` }); const k = 640 / words.clientWidth; return [e.offsetWidth * k, e.offsetHeight * k]; };
-      let [w, h] = size(grow);
-      const by = Math.min(1, (x1 - x0 - gap * 2) / w, (y1 - y0 - gap * 2) / h), off = (1 - 1 / grow) / 2;
-      if (by < 1) [w, h] = size(grow * by);
-      const left = clamp(o.x - w * off, x0 + gap, x1 - gap - w), lead = ((o.l - o.s) * grow * by) / 2; // 글자 위아래에 남는 줄 간격
-      e.style.left = `${left / 6.4}%`; e.style.top = `${clamp(o.y - h * off, y0 + gap - lead, y1 - gap - h + lead) / 9.38}%`;
-      shot.text = [Math.min(shot.text[0], left), Math.max(shot.text[1], left + w)];
-    }
-    shot.seen = null; // 칸을 처음 놓는 것처럼 다시 맞춘다
-    fit();
-  };
-  place(1);
-  const least = Math.min(...shot.lines.map((l) => l.o.s)) * shot.scale;
-  if (least < LEAST) place(Math.min(1.25, LEAST / least));
-  for (const l of shot.lines) l.put(0);
+  const { p, layer, rect: [x0, , x1] } = shot, id = p + shot.view[1];
+  shot.lines = hang(layer, id, says.map((x) => (Array.isArray(x) ? { i: x[0], text: x[1] } : { i: x, text: ko.pages[p][x] })));
+  // 넓은 칸에서는 말하는 사람과, 폭을 정해 둔 해설 자리가 모두 보여야 한다
+  const need = shot.lines.flatMap((l) => (l.tail ? [[l.tail[0], 60]] : l.wide < Infinity ? [[l.at[0], l.wide / 2 + 20]] : []));
+  if (!need.length) need.push([x1 - x0, 0]);
+  shot.text = [Math.min(...need.map(([x, r]) => x - r)), Math.max(...need.map(([x, r]) => x + r))].map((v) => x0 + v / 2);
+  shot.seen = null;
+  fit();
+  const me = shot;
+  if (document.fonts.status !== 'loaded') document.fonts.ready.then(() => { if (shot === me) fit(); }); // 글꼴이 늦게 오면 글의 크기가 달라진다
 }
 
 /** 말풍선 글을 한 자씩 찍는다. 도중에 누르면 한꺼번에 나온다. show에 say를 넘기지 않은 칸이면 여기서 자리를 잡는다. */

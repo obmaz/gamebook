@@ -6,8 +6,8 @@
   python3 tools/cuts/cuts.py install 24C 28A  images/play/에 넣는다
 
 작업 파일은 .cuts/에 생긴다(저장소에는 올리지 않는다). fit이 만든 칸r.png를 눈으로 보고 나서 install한다.
-먼저 js/play-bubbles.js에 그 칸의 말풍선 자리(at)를 적어 두어야 fit이 옛 말풍선을 찾는다.
-install한 뒤에는 js/play-pages.js의 REDRAWN에 칸을 더하고 tools/cuts/check.mjs와 npm test를 돌린다.
+먼저 js/play-pages.js의 PANELS에 칸의 자리를, js/play-bubbles.js에 그 칸의 말풍선 자리(at)를 적어 두어야 fit이 옛 말풍선을 찾는다.
+install한 뒤에는 tools/cuts/check.mjs와 npm test를 돌린다.
 필요한 것: pip install opencv-python-headless pillow numpy, 그리고 node
 """
 import json, os, subprocess, sys
@@ -37,10 +37,11 @@ def frame(cut):
 
 
 def prep(cuts):
-    panels, redrawn = js('play-pages.js', 'PANELS'), js('play-pages.js', 'REDRAWN')
+    panels = js('play-pages.js', 'PANELS')
     for cut in cuts:
         x0, y0, x1, y1 = (round(v * 2) for v in panels[cut[:-1]][cut[-1]])
-        page = Image.open(ROOT / f"images/play/{cut if cut in redrawn else cut[:-1]}.webp").convert('L').resize((1280, 1876))
+        made = ROOT / f'images/play/{cut}.webp'  # 아직 없는 칸은 책의 쪽에서 자른다
+        page = Image.open(made if made.exists() else ROOT / f'images/modern/{int(cut[:-1]):03}.webp').convert('L').resize((1280, 1876))
         old = np.array(page)[y0:y1, x0:x1]
         cv2.imwrite(str(WORK / f'{cut}s.png'), old)
         x, y, a, b, W, H = frame(cut)
@@ -53,15 +54,17 @@ def draw(cuts):
     prompt = 'Use the built-in image_gen tool exactly once, with the attached image as the reference. Do not use shell commands, do not edit any files. After the image is generated, reply only DONE.\n\n' + (Path(__file__).parent / 'prompt.txt').read_text()
 
     def one(cut):
+        if (WORK / f'{cut}o.png').exists():  # 이미 그린 칸은 넘어간다. 다시 그리려면 이 파일을 지운다
+            return
         for _ in range(2):
-            log = subprocess.run(['codex', 'exec', '--skip-git-repo-check', '-s', 'read-only', '--json', '-i', str(WORK / f'{cut}i.png'), '-'], input=prompt, capture_output=True, text=True).stdout
+            log = subprocess.run(['codex', 'exec', '-c', 'model_reasoning_effort="low"', '--skip-git-repo-check', '-s', 'read-only', '--json', '-i', str(WORK / f'{cut}i.png'), '-'], input=prompt, capture_output=True, text=True).stdout
             thread = next((json.loads(l)['thread_id'] for l in log.splitlines() if '"thread_id"' in l), None)
             made = [p for p in (Path.home() / '.codex/generated_images' / thread).glob('**/*') if p.is_file()] if thread else []
             if made:
                 (WORK / f'{cut}o.png').write_bytes(made[0].read_bytes())
-                return print(cut, '그렸다')
+                return print(cut, '그렸다', flush=True)
         print(cut, '그리지 못했다')
-    with ThreadPoolExecutor(6) as pool:
+    with ThreadPoolExecutor(8) as pool:
         list(pool.map(one, cuts))
 
 
@@ -105,7 +108,7 @@ def install(cuts):
         x0, y0, x1, y1 = (round(v * 2) for v in panels[cut[:-1]][cut[-1]])
         page = np.full((1876, 1280), 255, np.uint8)
         page[y0:y1, x0:x1] = cv2.imread(str(WORK / f'{cut}r.png'), 0)
-        Image.fromarray(page).convert('RGB').save(ROOT / f'images/play/{cut}.webp', quality=84, method=6)
+        Image.fromarray(page).convert('RGB').save(ROOT / f'images/play/{cut}.webp', quality=80, method=6)
 
 
 if __name__ == '__main__':

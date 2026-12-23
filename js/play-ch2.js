@@ -316,7 +316,7 @@ export const scenes = {
       await beat(18, 'B', { ...OFFICE, from: 'left', say: [[3, '현명하군. 특히 그자가\n비행기 얘기를 꺼내거든\n곧장 알려 주게.']], tell: '비행기? 정비사가 비행기 얘기를 하는 게 왜 소장에게 중요할까.' });
     } else {
       run.flags.paid = true;
-      await beat(18, 'A', { ...OFFICE, from: 'left', say: [0, 1] });
+      await beat(18, 'A', { ...OFFICE, from: 'left', say: [0, 1, [9, '어떻게든\n나가고 싶다면...']] });
       await beat(18, 'C', { ...OFFICE, from: 'right', say: [2] });
       await beat(18, 'D', { ...OFFICE, say: [4] });
       await beat(57, 'B', { ...OFFICE, from: 'left', say: [1, [2, '그런 돈이\n있을 리가…']] });

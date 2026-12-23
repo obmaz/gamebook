@@ -37,7 +37,8 @@ function lists(s) {
     if (`'"\``.includes(c)) quote = c;
     else if (c === '[') { if (!depth++) from = i; } else if (c === ']') { if (!--depth) { try { out.push(Function(`return ${s.slice(from, i + 1)}`)()); } catch { out.push(...branches(s.slice(from, i + 1))); } } } else if (!depth && (c === ',' || c === '}')) break;
   }
-  return out.filter((l) => l.length);
+  const text = (v) => (typeof v === 'string' ? v : '글이 장면에서\n정해지는 자리'); // 변수로 넘기는 글은 견본으로 잰다
+  return out.filter((l) => l.length).map((l) => l.map((v) => (Array.isArray(v) ? [v[0], text(v[1])] : v)));
 }
 /** 배열 안에 갈림(a ? 'x' : 'y')이 있으면 두 가지로 푼다. */
 function branches(s) {
@@ -54,26 +55,31 @@ await new Promise((done) => server.listen(0, '127.0.0.1', done));
 const home = `http://127.0.0.1:${server.address().port}/play.html`;
 
 const profile = mkdtempSync(join(tmpdir(), 'cuts-'));
-const chrome = spawn(process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--mute-audio', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
-const base = await new Promise((done, fail) => { let s = ''; chrome.on('error', fail); chrome.stderr.on('data', (d) => { s += d; const m = s.match(/ws:\/\/([^/]+)\//); if (m) done(m[1]); }); });
+const chrome = spawn(process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--mute-audio', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+const root = await new Promise((done, fail) => { let s = ''; chrome.on('error', fail); chrome.stderr.on('data', (d) => { s += d; const m = s.match(/ws:\/\/\S+/); if (m) done(m[0]); }); });
+const base = new URL(root).host, main = new WebSocket(root), made = [];
+await new Promise((r) => { main.onopen = r; });
+main.onmessage = (m) => made.shift()(JSON.parse(m.data).result.targetId);
+/** 창을 따로 띄운다. 같은 창의 뒤에 숨은 탭은 화면을 그리지 않고 시계도 느리다. */
+const open = () => new Promise((r) => { made.push(r); main.send(JSON.stringify({ id: made.length, method: 'Target.createTarget', params: { url: 'about:blank', newWindow: true } })); });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function tab(w, h) {
-  const t = await (await fetch(`http://${base}/json/new?about:blank`, { method: 'PUT' })).json(), ws = new WebSocket(t.webSocketDebuggerUrl), wait = {};
+  const ws = new WebSocket(`ws://${base}/devtools/page/${await open()}`), wait = {};
   await new Promise((r) => { ws.onopen = r; });
   let id = 0;
   ws.onmessage = (m) => { const d = JSON.parse(m.data); wait[d.id]?.(d.result ?? d); };
   const send = (method, params = {}) => new Promise((r) => { wait[++id] = r; ws.send(JSON.stringify({ id, method, params })); });
   await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: false });
-  await send('Page.navigate', { url: home }); await sleep(1200);
-  await send('Runtime.evaluate', { expression: "document.querySelector('.card')?.remove()" });
-  return { send, run: async (f, ...a) => { const r = await send('Runtime.evaluate', { expression: `(${f})(${a.map((v) => JSON.stringify(v)).join(',')})`, awaitPromise: true, returnByValue: true }); return r.result?.value ?? { no: [`오류 ${r.exceptionDetails?.exception?.description ?? ''}`] }; } };
+  await send('Page.navigate', { url: home }); // 첫 화면이 뜨기를 기다렸다가 치운다
+  for (let i = 0; i < 100; i++) { await sleep(150); const r = await send('Runtime.evaluate', { expression: "(() => { const c = document.querySelector('.card'); c?.remove(); return !!c; })()", returnByValue: true }); if (r.result?.value) break; }
+  return { send, run: async (f, ...a) => { const r = await send('Runtime.evaluate', { expression: `(${f})(${a.map((v) => JSON.stringify(v)).join(',')})`, awaitPromise: true, returnByValue: true }); return r.result?.value?.no ? r.result.value : { no: [`오류 ${r.exceptionDetails?.exception?.description ?? ''}`] }; } };
 }
 
 /** 브라우저 안에서 도는 부분: 칸 하나를 띄우고 잰다. */
 async function measure(p, k, say, least) {
   const e = await import('/js/play-engine.js'), { lifeOf } = await import('/js/play-motion.js');
-  e.set.speed = 0; e.show(p, k, { say }); await e.speak(say);
+  e.set.speed = 0; e.show(p, k, { say }); await e.speak(say); await document.fonts.ready; await new Promise(requestAnimationFrame);
   for (const a of document.getAnimations()) { try { a.finish(); } catch { /* 끝없이 도는 움직임 */ } }
   const el = [...document.querySelectorAll('.shot')].at(-1), box = el.querySelector('.bubbles').getBoundingClientRect(), u = e.shot.scale / 2, dx = e.shot.dx - 4, m = lifeOf(p + k), no = [];
   const faces = [...(m?.eyes ?? []), ...(m?.mouths ?? []).map((o) => o.at)].map(([a, b, c, d]) => [a * u + dx, b * u - 4, c * u + dx, d * u - 4]);
@@ -90,19 +96,21 @@ async function measure(p, k, say, least) {
   return { no };
 }
 
-const jobs = lines().filter(([p, k]) => BUBBLES[p + k] && (!args.length || args.includes(p + k)));
+const jobs = lines().filter(([p, k]) => !args.length || args.includes(p + k));
 const missed = Object.keys(BUBBLES).filter((id) => (!args.length || args.includes(id)) && !jobs.some(([p, k]) => p + k === id));
 let bad = 0;
-await Promise.all(SIZES.map(async ([w, h]) => {
+const sizes = dir ? [SIZES[1]] : SIZES, HANDS = dir ? 4 : 1; // 사진은 휴대폰 크기 하나로만, 여럿이 나누어 찍는다
+await Promise.all(sizes.flatMap((size) => Array.from({ length: HANDS }, (_, i) => [size, i])).map(async ([[w, h], hand]) => {
   const t = await tab(w, h);
   for (const [n, [p, k, say]] of jobs.entries()) {
+    if (n % HANDS !== hand) continue;
     const { no } = await t.run(measure, p, k, say, LEAST);
     if (no.length) { bad++; console.log(`${w}×${h} ${p}${k}  ${no.join(' / ').replaceAll('\n', ' ')}`); }
     if (dir) { await sleep(80); const s = await t.send('Page.captureScreenshot', { format: 'jpeg', quality: 85 }); writeFileSync(join(dir, `${w}_${String(n).padStart(3, '0')}_${p}${k}.jpg`), Buffer.from(s.data, 'base64')); }
   }
 }));
 if (missed.length) console.log('장면에서 찾지 못해 재지 않은 칸:', missed.join(' '));
-console.log(`말풍선 ${jobs.length}가지를 화면 ${SIZES.length}가지에서 쟀다. 걸린 것 ${bad}개`);
+console.log(`말풍선 ${jobs.length}가지를 화면 ${sizes.length}가지에서 쟀다. 걸린 것 ${bad}개`);
 const gone = new Promise((r) => { chrome.on('exit', r); }); chrome.kill(); server.close(); server.closeAllConnections();
 await gone; rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
 process.exit(bad ? 1 : 0);
