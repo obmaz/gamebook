@@ -50,22 +50,29 @@ def prep(cuts):
         cv2.imwrite(str(WORK / f'{cut}i.png'), sheet)
 
 
-def draw(cuts):
-    prompt = 'Use the built-in image_gen tool exactly once, with the attached image as the reference. Do not use shell commands, do not edit any files. After the image is generated, reply only DONE.\n\n' + (Path(__file__).parent / 'prompt.txt').read_text()
+def paint(out, prompt, refs):
+    """그림 한 장을 codex의 그림 생성기로 그린다. 이미 있으면 그대로 둔다. 다시 그리려면 그 파일을 지운다."""
+    if out.exists():
+        return True
+    ask = 'Use the built-in image_gen tool exactly once, with the attached images as references. Do not use shell commands, do not edit any files. After the image is generated, reply only DONE.\n\n' + prompt
+    for _ in range(2):
+        try:
+            log = subprocess.run(['codex', 'exec', '-c', 'model_reasoning_effort="low"', '--skip-git-repo-check', '-s', 'read-only', '--json', *(a for r in refs for a in ('-i', str(r))), '-'], input=ask, capture_output=True, text=True, timeout=420).stdout
+        except subprocess.TimeoutExpired:
+            continue
+        thread = next((json.loads(l)['thread_id'] for l in log.splitlines() if '"thread_id"' in l), None)
+        made = [p for p in (Path.home() / '.codex/generated_images' / thread).glob('**/*') if p.is_file()] if thread else []
+        if made:
+            out.write_bytes(made[0].read_bytes())
+            return True
+    return False
 
-    def one(cut):
-        if (WORK / f'{cut}o.png').exists():  # 이미 그린 칸은 넘어간다. 다시 그리려면 이 파일을 지운다
-            return
-        for _ in range(2):
-            log = subprocess.run(['codex', 'exec', '-c', 'model_reasoning_effort="low"', '--skip-git-repo-check', '-s', 'read-only', '--json', '-i', str(WORK / f'{cut}i.png'), '-'], input=prompt, capture_output=True, text=True).stdout
-            thread = next((json.loads(l)['thread_id'] for l in log.splitlines() if '"thread_id"' in l), None)
-            made = [p for p in (Path.home() / '.codex/generated_images' / thread).glob('**/*') if p.is_file()] if thread else []
-            if made:
-                (WORK / f'{cut}o.png').write_bytes(made[0].read_bytes())
-                return print(cut, '그렸다', flush=True)
-        print(cut, '그리지 못했다')
+
+def draw(cuts):
+    prompt = (Path(__file__).parent / 'prompt.txt').read_text()
     with ThreadPoolExecutor(8) as pool:
-        list(pool.map(one, cuts))
+        for cut, done in zip(cuts, pool.map(lambda c: paint(WORK / f'{c}o.png', prompt, [WORK / f'{c}i.png']), cuts)):
+            print(cut, '그렸다' if done else '그리지 못했다', flush=True)
 
 
 def fit(cuts, whole):

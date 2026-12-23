@@ -33,6 +33,16 @@
 3. `install`을 돌린다
 4. `node tools/cuts/check.mjs`와 `npm test`. 앞의 것은 진짜 크롬으로 화면 다섯 가지에서 잘림, 겹침, 얼굴 가림, 작은 글씨, 빈 말풍선을 찾는다
 
+### 움직이는 컷과 눈·입
+
+`tools/cuts/motion.py`가 만든다. 쓰는 차례는 파일 맨 위에 적혀 있다.
+
+- **사람이 움직이는 컷**: `tools/cuts/scenes.json`에 여섯 자세를 적고 `act`, `build`, `look`, 필요하면 `blink`, 마지막에 `install`. 지금 쓰는 컷의 장면 글도 모두 이 파일에 있다. 사람 얼굴은 같은 파일의 `cast`에 적은 칸을 본떠 그린다
+- **가만히 있는 컷**: `face`로 눈 감은 얼굴과 바뀐 입을 만들고 `look`으로 살핀 뒤 `face-install`
+- `install`이 보여 주는 줄을 `js/play-pages.js`의 `PANELS`, `js/play-motion.js`의 `MOTION`, `js/play-faces.js`의 `FACES`에 옮겨 적는다. 새 쪽이면 `PAGES`에도 더한다
+
+그림을 휘지 않고, 액자 속 초상화와 조각상은 움직이지 않는다. 그림 생성에는 `codex` 명령이 있어야 하고, 같은 글로 다시 그려도 그림은 조금씩 다르게 나온다.
+
 ## 글자 층과 번역
 
 페이지는 글자를 지우고 인물을 새로 그린 그림(`images/modern/`) 위에 진짜 텍스트를 얹어 보여준다. 새로 그리지 않은 20쪽(`js/book.js`의 `CLASSIC`)과 본문 앞 안내·프롤로그 3쪽은 글자만 지운 그림(`images/clean/`)을 쓴다. 화면 아래 **원본 그림** 버튼을 누르면 글자가 인쇄된 원래 그림(`images/hell/`)으로 바뀌고, 다시 누르면 돌아온다.

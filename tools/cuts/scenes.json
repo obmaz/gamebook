@@ -1,0 +1,567 @@
+{
+ "cast": {
+  "isamu": "41B",
+  "c_ally": "23D",
+  "c_alice": "83E",
+  "c_diana": "261A",
+  "c_father": "251A",
+  "c_korte": "141B",
+  "c_warden_R": "18D",
+  "c_cell_boss": "51D",
+  "1A": "1A",
+  "7C": "7C",
+  "c_police_chief": "220A",
+  "c_det_mustache": "222A",
+  "c_fake_embassy": "224A",
+  "c_guard_S": "226A",
+  "c_riot_leader": "232A",
+  "c_assassin": "234A",
+  "c_hostage": "249A",
+  "c_soldier_goatee": "259A"
+ },
+ "scenes": {
+  "218A": {
+   "refs": [
+    "isamu",
+    "1A",
+    "7C"
+   ],
+   "text": "A sunny Latin American market stall crowded with cheap clay souvenirs. Isamu (black wavy hair, slim young man, mid-grey suit, white shirt, striped tie) seen waist-up behind the counter from the vendor's side. 1 he looks over the figurines on the counter, 2 his hand reaches towards one small squat clay figurine, 3 he picks it up, 4 he holds it at chest height, 5 he tips it over with both hands to look at its underside, 6 he brings it close to his face, eyebrows raised with interest."
+  },
+  "219A": {
+   "refs": [
+    "isamu",
+    "1A",
+    "7C"
+   ],
+   "text": "The same sunny market stall seen from the side: on the left the vendor (reference: curly dark hair, big shadowed eyes, broad toothy grin, open collar shirt), on the right Isamu (black wavy hair, slim young man, mid-grey suit, white shirt, striped tie), both waist-up with the counter between them. 1 the vendor holds up a small squat clay figurine and two fingers of the other hand, 2 he pushes the figurine forward, 3 Isamu takes two banknotes from his jacket, 4 Isamu holds the notes out, 5 the notes and the figurine change hands, 6 Isamu holds the figurine, the vendor clutches the notes, grinning widely."
+  },
+  "220A": {
+   "refs": [
+    "isamu",
+    "c_police_chief"
+   ],
+   "text": "A small clean hotel room, camera facing the closed wooden door. 1 the door is shut, 2 the door bulges and splinters at the lock, 3 the door flies half open, 4 the door is wide open and the fat police chief (reference: wide-brimmed hat, big black moustache, khaki shirt, black tie) charges through the doorway, 5 he is inside the room, one arm thrust forward, two policemen behind him, 6 he stands in the middle of the room pointing straight at the viewer, shouting."
+  },
+  "221A": {
+   "refs": [
+    "isamu",
+    "1A",
+    "c_police_chief"
+   ],
+   "text": "Hotel room. Isamu (black wavy hair, slim young man, mid-grey suit, white shirt, striped tie) seen waist-up from the front, a policeman in khaki with a cap behind him. 1 Isamu raises both open hands, protesting, 2 the policeman grips his shoulder, 3 the policeman turns him sideways, 4 his arms are pulled behind his back, 5 handcuffs snap onto his wrists behind him, seen in three-quarter back view, 6 Isamu looks back over his shoulder, angry and shocked."
+  },
+  "222A": {
+   "refs": [
+    "isamu",
+    "c_det_mustache"
+   ],
+   "text": "A bare police interrogation room, one hanging lamp, a table. Left: Isamu (black wavy hair, slim young man, mid-grey suit, white shirt, striped tie) without jacket, sitting, tie loosened. Right: the detective (reference: black hair, moustache, white shirt, dotted tie) standing. 1 the detective stands with arms crossed, 2 he unfolds his arms and leans in, 3 he raises his right fist high, 4 the fist is coming down, 5 the fist slams on the table, papers jump, Isamu flinches back, 6 the detective leans over the table on both fists, face close to Isamu, who stares back."
+  },
+  "223A": {
+   "refs": [
+    "isamu",
+    "1A"
+   ],
+   "text": "A dim police station corridor with a wall telephone. Isamu (black wavy hair, slim young man, mid-grey suit, white shirt, striped tie), tie loosened, waist-up in three-quarter view. 1 he holds the receiver to his ear, listening, 2 his eyes widen, 3 the receiver sinks away from his ear, 4 it hangs at his chest in a loose hand, 5 his hand opens and the receiver drops, swinging on its cord, 6 he stands with bowed head, stunned, the receiver dangling beside him."
+  },
+  "224A": {
+   "refs": [
+    "isamu",
+    "c_fake_embassy"
+   ],
+   "text": "A bare holding cell at night with a barred door on the left and a small table. The fake embassy man (reference: black wavy hair, tinted glasses, moustache, grey suit, dark tie) seen knee-up. 1 he stands outside the barred door, 2 he pushes it open and steps in, 3 he walks towards the table carrying a briefcase, 4 he sets the briefcase on the table, 5 he sits down, 6 he leans forward with folded hands and a sly smile."
+  },
+  "225A": {
+   "refs": [
+    "isamu"
+   ],
+   "text": "A fortress prison yard, towering stone walls, a huge double iron gate in the background standing open with bright daylight and a street outside. In the foreground, seen from behind and waist-up, Isamu (black wavy hair, plain grey prison shirt) walks in between two guards and looks back. 1 gate wide open, Isamu facing us walking in, 2 the two gate leaves begin to close, 3 half closed, Isamu turns his head back towards the gate, 4 three-quarters closed, 5 only a thin strip of daylight left on his face, 6 gate shut, he stands in shadow, his back to us, looking at the closed gate."
+  },
+  "226A": {
+   "refs": [
+    "isamu",
+    "c_guard_S",
+    "c_cell_boss"
+   ],
+   "text": "A crowded group prison cell: many prisoners in grey shirts sitting along both walls, a barred door in the back centre. Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers) and a guard in a cap at the door. 1 the guard unlocks the barred door with Isamu beside him, 2 the door swings open, 3 the guard shoves Isamu in the back, 4 Isamu stumbles forward into the cell, 5 he catches his balance as the guard slams the door shut, 6 he straightens up facing us while all the prisoners turn their heads to stare at him."
+  },
+  "227A": {
+   "refs": [
+    "isamu",
+    "c_ally"
+   ],
+   "text": "Prison cell at evening, plain wall. Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers) on the left and Gabriel (dark-skinned young man, short curly hair, plain grey prison shirt) on the right sit side by side on the floor, waist-up. 1 Isamu holds a small round bread, Gabriel looks at his own empty bowl, 2 Isamu begins to break the bread, 3 the bread is torn in two halves, 4 Isamu holds one half out to Gabriel, 5 Gabriel looks up surprised and takes it, 6 both hold their halves, Gabriel smiles gratefully at Isamu."
+  },
+  "228A": {
+   "refs": [
+    "isamu",
+    "c_cell_boss"
+   ],
+   "text": "Prison cell, tense ring of prisoners behind. Right: the cell boss (reference: shaggy black hair, moustache, grey shirt) holds a tin can with three thin straws sticking out. Left: Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers). Waist-up side view. 1 the boss thrusts the can forward, 2 Isamu raises his hand, 3 his fingers hover over the straws, 4 he pinches one straw, 5 he pulls it halfway out, 6 he holds the long pale straw up between them, staring at it."
+  },
+  "229A": {
+   "refs": [
+    "isamu",
+    "c_cell_boss"
+   ],
+   "text": "Prison cell, prisoners backing away behind. The cell boss (reference: shaggy black hair, moustache) on the right and Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers) on the left, knee-up side view. 1 the boss draws back his right fist, 2 he swings, 3 Isamu ducks under the swing, 4 the boss stumbles past off balance, 5 Isamu grabs his arm and pushes, 6 the boss crashes against the wall, Isamu stands in a guarded stance."
+  },
+  "230A": {
+   "refs": [
+    "isamu",
+    "c_ally",
+    "c_cell_boss"
+   ],
+   "text": "Prison cell. The cell boss (shaggy black hair, moustache) holds Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers) by the collar against the left wall, on the right Gabriel (dark-skinned young man, short curly hair, plain grey prison shirt) rushes in. Knee-up side view. 1 the boss grips Isamu, Gabriel far right starts to run, 2 Gabriel mid-stride, 3 Gabriel leaps with his shoulder forward, 4 his shoulder hits the boss in the side, 5 the boss loses his grip and topples, 6 the boss is on the floor, Gabriel stands between him and Isamu with fists raised."
+  },
+  "231A": {
+   "refs": [
+    "isamu",
+    "c_warden_R"
+   ],
+   "text": "A rich prison warden office, big desk, bookshelf, clean lines. The warden (reference: slicked receding black hair, long at the back, moustache, dotted jacket, striped tie) sits behind the desk facing us, waist-up, a cigar in his right hand. 1 the cigar is on its way to his mouth, 2 he puts it between his lips, 3 he draws, the tip glows, 4 he takes it from his mouth, 5 he blows a long stream of smoke, 6 he leans back with a sly smile, smoke curling above him."
+  },
+  "232A": {
+   "refs": [
+    "c_riot_leader",
+    "isamu"
+   ],
+   "text": "A long prison cell block corridor with barred doors on both sides, in one-point perspective. 1 all doors shut, the bald riot leader (reference: bald top, black beard, shouting, grey shirt) holds up a ring of keys in the centre, 2 the first two doors swing open, 3 more doors open and prisoners step out, 4 prisoners pour into the corridor, 5 the crowd surges towards us with raised fists, 6 the corridor is full of shouting prisoners, the leader in front with keys held high."
+  },
+  "233A": {
+   "refs": [
+    "isamu"
+   ],
+   "text": "A dark prison corridor in one-point perspective with emergency lights. Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers) runs straight towards the camera, a correct run cycle with ALTERNATING legs and arms, growing larger each cell: 1 far away, left knee up, right arm forward, 2 both feet off the ground, 3 closer, right knee up, left arm forward, 4 both feet off the ground, closer, 5 left knee up, knee-up framing, 6 waist-up close to us, glancing back over his shoulder."
+  },
+  "234A": {
+   "refs": [
+    "isamu",
+    "c_assassin"
+   ],
+   "text": "Prison mess hall, clean background of tables. Left: Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers). Right: the assassin (reference: big, shaved short hair, black chin beard, grey shirt) with a small knife. Waist-up side view. 1 the assassin steps in with the knife low, 2 he lunges, 3 Isamu snatches a metal tray from the table, 4 he swings the tray up in front of him, 5 the knife strikes the tray with a burst of sparks, 6 the knife flies out of his hand and Isamu holds the tray up as a shield, glaring."
+  },
+  "235A": {
+   "refs": [
+    "isamu",
+    "c_ally"
+   ],
+   "text": "Night, rain, a tall smooth stone prison wall. Gabriel (dark-skinned young man, short curly hair, plain grey prison shirt) stands with his back against the wall and Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers) climbs him, full figures, side view. 1 Gabriel laces his hands low, Isamu runs up, 2 Isamu puts one foot in Gabriel's hands, 3 Gabriel lifts him, 4 Isamu steps onto Gabriel's shoulder, 5 Isamu stands on both shoulders, hands flat on the wall, 6 Isamu stretches one arm up towards the top edge, fingers just short of it."
+  },
+  "236A": {
+   "refs": [
+    "isamu",
+    "c_ally"
+   ],
+   "text": "Night, rain, outside a tall stone prison wall with a searchlight beam behind it. Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers) and Gabriel (dark-skinned young man, short curly hair, plain grey prison shirt), full figures. 1 both crouch on top of the wall, 2 they jump off, arms spread, 3 falling halfway down, 4 falling lower, knees bending, 5 they land in a crouch, water splashing, 6 they rise and look back up at the wall, breathing hard."
+  },
+  "237A": {
+   "refs": [
+    "isamu"
+   ],
+   "text": "Close-up on hands over a wooden plank in a dim prison cell, a young man in a grey prison shirt seen from the chest down. 1 two hands hold a long strip of paper, 2 the fingers begin to twist it, 3 it becomes a tight cord, 4 the cord is wound around itself into a thick stick, 5 the fingers press rice paste along the stick, 6 a finished paper key with a round bow and three teeth lies on the open palm. Correct hands with five fingers."
+  },
+  "238A": {
+   "refs": [
+    "isamu"
+   ],
+   "text": "Night, a barred cell door seen from the corridor. Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers) stands behind the bars, waist-up. 1 he looks left and right behind the bars, 2 he slides one arm out between the bars holding a pale key, 3 the hand bends back towards the lock plate, 4 the key goes into the keyhole, 5 the hand turns the key, 6 the lock springs open and he looks up, holding his breath."
+  },
+  "239A": {
+   "refs": [
+    "isamu"
+   ],
+   "text": "A tall narrow bare stone tower room at night seen from below, a small square skylight at the top. Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers) braced high in the corner under it. 1 he braces his back and legs in the corner under the closed skylight, 2 he draws his shoulder back, 3 he rams his shoulder against the skylight frame, 4 the frame cracks, 5 the frame bursts outward, wood and glass fly, 6 the opening shows stars and he grips its edge with both hands."
+  },
+  "240A": {
+   "refs": [
+    "isamu",
+    "c_alice"
+   ],
+   "text": "Night, a railway siding beside a wooden warehouse. Alice (light hair in a low ponytail, round glasses, white jacket over a striped shirt) on the right, Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers) on the left, knee-up side view. 1 Alice comes out of the warehouse door holding a briefcase, 2 she sees him and starts to run, 3 she runs, ponytail flying, 4 she is close, arms opening, 5 she throws her arms around him, 6 they hold each other tightly, her face on his shoulder."
+  },
+  "241A": {
+   "refs": [
+    "isamu"
+   ],
+   "text": "Night, railway tracks in one-point perspective with bright truck headlights far behind. Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers), full figure. 1 he crouches beside the rails, 2 he stands up, 3 he runs onto the tracks, 4 he stops in the middle of the tracks, 5 he turns to face the headlights, waving both arms over his head, 6 he is a dark silhouette with arms spread, flooded by the light."
+  },
+  "242A": {
+   "refs": [
+    "isamu",
+    "c_ally"
+   ],
+   "text": "Night, a narrow slum alley with clean simple houses. Gabriel (dark-skinned young man, short curly hair, plain grey prison shirt) runs ahead and Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers) follows, full figures in side view running from left to right with correct ALTERNATING legs. 1 Gabriel left knee up, Isamu behind right knee up, 2 both in mid-air, 3 legs swapped: Gabriel right knee up, Isamu left knee up, 4 both in mid-air, further right, 5 Gabriel reaches a corner and presses his back to the wall, 6 Isamu presses beside him, Gabriel holds a finger to his lips and peers round the corner."
+  },
+  "243A": {
+   "refs": [
+    "isamu",
+    "c_ally"
+   ],
+   "text": "Night, a moving freight train boxcar with an iron ladder at its end. Gabriel (dark-skinned young man, short curly hair, plain grey prison shirt) hangs on the ladder reaching back, Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers) runs alongside, full figures, side view, motion lines on the ground. 1 Isamu runs behind the ladder, Gabriel stretches out his arm, 2 Isamu stretches his arm, a gap between their hands, 3 their hands clasp, 4 Isamu's feet leave the ground, 5 Gabriel swings him to the ladder, 6 both cling to the ladder, Isamu looks up at Gabriel, laughing with relief."
+  },
+  "244A": {
+   "refs": [
+    "c_ally"
+   ],
+   "text": "Inside a dark freight boxcar at night, moonlight through the slats, wooden crates. Gabriel (dark-skinned young man, short curly hair, plain grey prison shirt) sits on the floor against a crate, facing us, waist-up. 1 he stares down at his open hands, 2 he slowly closes his hands, 3 he covers his face with one hand, 4 he lowers the hand, 5 he lifts his head, 6 he looks straight at us with sad, serious eyes."
+  },
+  "245A": {
+   "refs": [
+    "isamu",
+    "c_alice"
+   ],
+   "text": "A sunny abandoned mountain railway station, clean background. Alice (light hair in a low ponytail, round glasses, white jacket over a striped shirt) on the right and Isamu (black wavy hair, plain white shirt) on the left, waist-up. 1 Alice reaches into her jacket, 2 she takes out a small passport booklet, 3 she holds it out, 4 she takes his hand and turns up the palm, 5 she places the booklet in his palm, 6 she closes his fingers over it with both hands and looks into his eyes."
+  },
+  "246A": {
+   "refs": [
+    "isamu"
+   ],
+   "text": "Daylight, a freight train passing a grassy slope. Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers), full figure, side view. 1 he crouches in the open boxcar door, 2 he leaps out, 3 in mid-air, arms spread, 4 his feet touch the grass, 5 he rolls down the slope through the grass, 6 he comes up on one knee, grass flying, watching the train go."
+  },
+  "247A": {
+   "refs": [
+    "isamu",
+    "c_korte"
+   ],
+   "text": "A bare stone prison reception room. Right: Cortero (very fat chief guard, short black hair, small moustache, khaki uniform shirt, black tie) holding a wooden baton. Left: Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers) in handcuffs. Waist-up. 1 Cortero taps the baton in his palm, 2 he steps closer, 3 he lifts the baton, 4 he raises Isamu's chin with the tip of the baton, 5 he bends down to read the name tag on Isamu's chest, 6 he straightens with a narrow, cruel smile."
+  },
+  "248A": {
+   "refs": [
+    "isamu"
+   ],
+   "text": "A dark stone solitary cell at night, moonlight from a tiny barred window. Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers) waist-up beside the left wall. 1 he sits with his head on his knees, 2 he lifts his head, listening, 3 he turns to the wall, 4 he puts his ear and palm against the stones, 5 he raises his knuckles, 6 he knocks on the wall, ear still pressed to it, eyes wide."
+  },
+  "249A": {
+   "refs": [
+    "c_hostage"
+   ],
+   "text": "A heavy iron cell door seen from inside the dark cell, with a small rectangular peephole hatch in the middle at eye level. 1 the hatch is closed, 2 the hatch slides open a crack, light spills in, 3 it is half open, 4 it is fully open, showing the eyes and face of Luis (young guard, tousled curly black hair, guard uniform with epaulettes and black tie), 5 he glances nervously to the side, 6 he leans close to the opening and whispers, one hand beside his mouth."
+  },
+  "250A": {
+   "refs": [
+    "isamu"
+   ],
+   "text": "A dark underground stone punishment cell. Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers), stubble on his chin, waist-up facing us, wearing a heavy iron handcuff bar joined with a rusty bolt. 1 he holds his cuffed wrists in front of him, 2 he pulls outward with clenched teeth, 3 the rusty bolt cracks, 4 the bolt crumbles into dust, 5 the cuffs split in two and his hands fly apart, 6 he looks at his two free hands, broken iron on the floor."
+  },
+  "251A": {
+   "refs": [
+    "c_father",
+    "isamu"
+   ],
+   "text": "A dark stone cell with moonlight, wall covered with rows of small scratched marks. the old father Samuel (gaunt, about 60, long unkempt light hair, stubble beard, ragged grey prison shirt; same face bones as the reference), waist-up. 1 his back is to us, forehead against the wall, knuckles knocking, 2 the knocking hand stops, 3 he raises his head, 4 he turns his head, profile, 5 three-quarter view, eyes widening, 6 he faces us, one trembling hand reaching out, tears in his eyes."
+  },
+  "252A": {
+   "refs": [
+    "c_father",
+    "isamu"
+   ],
+   "text": "A dark stone cell with moonlight. the old father Samuel (gaunt, about 60, long unkempt light hair, stubble beard, ragged grey prison shirt; same face bones as the reference) on the right and Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers) on the left, both kneeling, waist-up side view. 1 they face each other a step apart, 2 the father lifts a thin hand, 3 his fingers touch Isamu's cheek, 4 Isamu covers that hand with his own, 5 they lean together, 6 they embrace tightly, Isamu's face on his father's shoulder."
+  },
+  "253A": {
+   "refs": [
+    "isamu"
+   ],
+   "text": "Close-up on two hands over a desk lit by a lamp, holding a small squat clay figurine with one bar and three dots engraved on its round base. 1 one hand holds the body, the other the base, 2 the base is turned a little, 3 turned further, 4 the base comes loose, 5 the base is pulled off, showing a hollow inside, 6 a tightly rolled little notebook slides out of the figurine into the fingers. Correct hands with five fingers."
+  },
+  "254A": {
+   "refs": [
+    "isamu",
+    "c_father"
+   ],
+   "text": "Night under the stars outside a prison wall, a ragged hole in the ground. Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers) and the old father Samuel (gaunt, about 60, long unkempt light hair, stubble beard, ragged grey prison shirt; same face bones as the reference). 1 a hand breaks up through the soil, 2 Isamu's head and shoulders come out of the hole, 3 he climbs out on his knees, 4 he turns and reaches down into the hole, 5 he pulls his father up by the hand, 6 both sit on the grass looking up at the stars."
+  },
+  "255A": {
+   "refs": [
+    "isamu",
+    "c_father"
+   ],
+   "text": "Night, a massive iron portcullis plate gate coming down in a stone gateway, seen from outside. Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers) and the old father Samuel (gaunt, about 60, long unkempt light hair, stubble beard, ragged grey prison shirt; same face bones as the reference). 1 the gate is halfway down, Isamu runs under it, 2 he puts his shoulder under the edge, 3 he strains, the gate pushes him lower, 4 he holds it on his back, knees bent, teeth clenched, 5 he stretches one hand to his father inside, 6 his father crawls out under the gate holding that hand."
+  },
+  "256A": {
+   "refs": [
+    "isamu",
+    "c_father"
+   ],
+   "text": "Night, a prison yard with searchlight beams, clean background. Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers) carries the old father Samuel (gaunt, about 60, long unkempt light hair, stubble beard, ragged grey prison shirt; same face bones as the reference) on his back, full figures in side view running from left to right with correct ALTERNATING legs: 1 left leg forward contact, 2 passing pose, right knee lifting, 3 right leg forward contact, 4 passing pose, left knee lifting, 5 left leg forward contact, 6 he drops behind a low wall with his father, a searchlight beam passing over them."
+  },
+  "257A": {
+   "refs": [
+    "isamu",
+    "c_korte"
+   ],
+   "text": "Night sea, a small raft in the foreground, a patrol boat with a searchlight behind. Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers) stands on the raft, knee-up. 1 he takes a wrapped notebook from his shirt, 2 he looks at it, 3 he draws his arm far back, 4 he throws, 5 the notebook flies away high to the right, the searchlight turning after it, 6 he drops to his knees and grabs the paddle in the dark."
+  },
+  "258A": {
+   "refs": [
+    "isamu",
+    "c_father"
+   ],
+   "text": "Dawn on a wide clean beach, calm waves, wreckage of a raft. Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers) and the old father Samuel (gaunt, about 60, long unkempt light hair, stubble beard, ragged grey prison shirt; same face bones as the reference), both wet. 1 they stagger out of the shallow water holding each other, 2 the father sinks to his knees, 3 Isamu drops beside him, 4 both fall onto their backs on the sand, 5 they turn their heads to look at each other, 6 both laugh, faces to the sky."
+  },
+  "259A": {
+   "refs": [
+    "isamu",
+    "c_soldier_goatee"
+   ],
+   "text": "A sunny village street with a roadblock. Left: Isamu (black wavy hair) dressed as a priest in a black cassock with white collar. Right: the soldier (reference: steel helmet, goatee, rifle). Waist-up. 1 the soldier points the rifle at him, 2 Isamu lifts his right hand calmly, 3 his fingers touch his forehead, 4 they touch his chest, 5 they touch his shoulder, completing the sign of the cross, 6 the soldier has lowered the rifle and bows his head, Isamu nods."
+  },
+  "260A": {
+   "refs": [
+    "isamu",
+    "c_alice"
+   ],
+   "text": "A clean railway station waiting hall with a long bench. Alice (light hair in a low ponytail, round glasses, white jacket over a striped shirt) on the right, Isamu (black wavy hair, plain dark jacket) on the left, knee-up side view. 1 Alice sits on the bench, head down, 2 she lifts her head, 3 she stands up, the bag sliding from her lap, 4 she takes a step, hands to her mouth, 5 she runs into his arms, 6 they embrace, her eyes closed."
+  },
+  "261A": {
+   "refs": [
+    "c_diana",
+    "isamu"
+   ],
+   "text": "A wood-panelled study. Left: Isamu (black wavy hair, military officer dress uniform without cap) standing. Right: Diana (very long straight black hair, blunt bangs, long pale dress, jewelled pendant) sitting behind the desk. Waist-up. 1 Isamu holds up a sheet of paper by its top edge with both hands, 2 he begins to tear it, 3 it is torn halfway, 4 torn in two halves, 5 he throws the halves in the air, 6 pieces flutter down, he points at Diana, whose smile is gone."
+  },
+  "262A": {
+   "refs": [
+    "isamu"
+   ],
+   "text": "A grand auction hall seen from the stage, rows of well-dressed guests from behind, tall double doors at the far end. 1 doors shut, guests facing us, 2 the doors open a crack, light streams in, 3 the doors fly open, Isamu (black wavy hair, military officer dress uniform) stands in the light, 4 he strides down the aisle, guests begin to turn, 5 closer, more guests turned, 6 he stands in the middle of the aisle, one arm raised, every guest staring at him."
+  },
+  "263A": {
+   "refs": [
+    "c_diana"
+   ],
+   "text": "An auction stage with a wooden lectern, clean curtain behind. Diana (very long straight black hair, blunt bangs, long pale dress, jewelled pendant) behind the lectern holding a small auction gavel, waist-up. 1 she stands proudly with the gavel raised, 2 a camera flash whitens one side, her smile freezes, 3 her eyes widen, 4 the gavel tilts in her loosening fingers, 5 the gavel falls, 6 her hand is empty and trembling, her face is pale with fear."
+  },
+  "264A": {
+   "refs": [
+    "c_father",
+    "c_alice"
+   ],
+   "text": "The back doors of a grand auction hall. Alice (light hair in a low ponytail, round glasses, white jacket over a striped shirt) supports Samuel (reference face, now thin with neat light hair, plain dark coat, walking stick). Knee-up. 1 the door opens, only light, 2 the two appear as silhouettes, 3 they step forward into the hall, 4 another slow step, his stick forward, 5 he stops and straightens his back, 6 he lifts his chin and looks straight at us with a calm stern gaze."
+  },
+  "265A": {
+   "refs": [
+    "isamu",
+    "c_alice",
+    "c_father",
+    "c_ally"
+   ],
+   "text": "A bright clean morning kitchen, a round breakfast table with coffee and bread, big window. From left: Gabriel (dark-skinned, short curly hair, white shirt), Samuel the father (light hair, cardigan) in the centre, Isamu (black wavy hair, white shirt), Alice (light hair in a low ponytail, round glasses, white jacket over a striped shirt). Waist-up facing us. 1 all are eating, 2 the father sets down his cup, 3 he raises his knuckles above the table, 4 he knocks on the table, the others look at him, 5 the others raise their knuckles smiling, 6 everybody knocks on the table together, laughing."
+  },
+  "266A": {
+   "refs": [
+    "isamu"
+   ],
+   "text": "The huge iron gate of an island fortress prison in bright morning light, seen from outside. 1 the gate is shut, 2 it opens a crack from inside, 3 it is half open, thin prisoners in grey clothes appear in the dark, 4 the gate is wide open, the first men step out shielding their eyes, 5 many men walk out into the sunlight, 6 a crowd of freed men, some with raised arms, some embracing."
+  },
+  "267A": {
+   "refs": [
+    "isamu",
+    "c_det_mustache"
+   ],
+   "text": "A bare police interrogation room, one hanging lamp, a table. Isamu (black wavy hair, slim young man, thin striped T-shirt) sits on a chair on the left, the detective (reference: black hair, moustache, white shirt, dotted tie) stands on the right. 1 the detective glares down, sleeves rolled up, 2 he draws his right arm back, 3 he swings his open arm towards Isamu, 4 Isamu is struck, head thrown aside, 5 Isamu topples off the falling chair, 6 Isamu is on the floor on one elbow, glaring back up at him."
+  },
+  "268A": {
+   "refs": [
+    "isamu"
+   ],
+   "text": "Night street in front of a small hotel, a clean police car with its rear door open on the right. Isamu (black wavy hair, slim young man, thin striped T-shirt, hands cuffed behind his back) between two policemen in khaki with caps, knee-up. 1 they lead him from the hotel door on the left, 2 they walk towards the car, 3 a policeman pushes his head down at the car door, 4 he is bending into the back seat, 5 he sits inside, the policeman closes the door, 6 the door is shut, Isamu looks out through the car window."
+  },
+  "269A": {
+   "refs": [
+    "c_ally",
+    "c_cell_boss"
+   ],
+   "text": "Prison mess hall, clean long table, plain wall. Gabriel (dark-skinned young man, short curly hair, plain grey prison shirt) sits on the left with a bowl and a round bread, a mean prisoner (short black hair, grey shirt, NOT Gabriel) comes from the right. Waist-up. 1 Gabriel is about to eat the bread, 2 the mean prisoner reaches over, 3 he grabs the bread, 4 he pulls it out of Gabriel's hand, 5 he turns away with the bread, 6 he walks off biting it, Gabriel looks down silently at his empty bowl."
+  },
+  "270A": {
+   "refs": [
+    "isamu",
+    "c_cell_boss"
+   ],
+   "text": "Prison cell, prisoners watching behind. Right: the cell boss (reference: shaggy black hair, moustache, grey shirt). Left: Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers) with long sleeves. Waist-up side view. 1 Isamu hides his right hand near his sleeve, 2 the boss lunges forward, 3 the boss grabs Isamu's wrist, 4 he yanks the arm up high, 5 a thin black straw slips out of the sleeve, 6 the straw falls between them, the boss grins, Isamu is shocked."
+  },
+  "271A": {
+   "refs": [
+    "c_ally",
+    "isamu"
+   ],
+   "text": "Prison cell with a barred door on the left. Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers) stands at the bars, shouting outward, Gabriel (dark-skinned young man, short curly hair, plain grey prison shirt) stands behind him with arms spread, shielding him from three angry prisoners on the right. Knee-up. 1 Gabriel spreads his arms, 2 one prisoner swings a fist, 3 the blow hits Gabriel in the stomach, he bends, 4 Gabriel straightens up again, 5 a second blow hits his cheek, 6 Gabriel, on one knee, still blocks the way with his arms out."
+  },
+  "272A": {
+   "refs": [
+    "c_cell_boss"
+   ],
+   "text": "Prison cell, a ring of many laughing prisoners in grey shirts behind. The cell boss (reference: shaggy black hair, moustache, grey shirt) stands in the centre with a small wooden stool beside him, full figure. 1 he stares at a thin black straw in his hand, 2 he crushes it in his fist, 3 he draws his right leg back, 4 he kicks the stool, 5 the stool flies away to the left, 6 the stool lies broken at the wall, he shouts with clenched fists while all the others laugh."
+  },
+  "273A": {
+   "refs": [
+    "isamu",
+    "c_assassin"
+   ],
+   "text": "Prison mess hall, plain background. Right, behind: the assassin (reference: big, shaved short hair, black chin beard, grey shirt) with a small knife. Left, in front: Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers). Waist-up. 1 Isamu stands unaware, the assassin comes up behind him, 2 the assassin raises the knife, 3 Isamu turns his head, eyes wide, 4 the knife comes down, Isamu twists aside, 5 the blade grazes his shoulder, cloth tears, 6 Isamu staggers back holding his shoulder. No blood."
+  },
+  "274A": {
+   "refs": [
+    "c_ally"
+   ],
+   "text": "Night, rain, foot of a tall stone prison wall, a round searchlight beam on the ground. Gabriel (dark-skinned young man, short curly hair, plain grey prison shirt), full figure. 1 he stands in the dark looking up and waves goodbye, 2 he turns round, 3 he starts to run towards the light, 4 he runs into the beam, 5 he stands in the middle of the bright beam with both arms raised high, 6 he runs away along the wall to the right with the beam following him."
+  },
+  "275A": {
+   "refs": [
+    "isamu",
+    "c_ally"
+   ],
+   "text": "Night, a dark prison infirmary, a barred window with one bar sawn through. Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers) waist-up in front. 1 Isamu saws at the bar, back half turned to us, 2 a hand comes out of the dark behind him, 3 the hand grips his shoulder, 4 Isamu freezes, eyes wide, 5 he whirls round with raised fist, 6 Gabriel (dark-skinned young man, short curly hair, plain grey prison shirt) stands there with a finger on his lips and a smile, Isamu lowers the fist in relief."
+  },
+  "276A": {
+   "refs": [
+    "isamu"
+   ],
+   "text": "A tall narrow bare stone tower room at night seen from the side. Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers), barefoot, full figure. 1 he is braced high up in the corner, back and feet against the two walls, 2 one foot slips, 3 he loses hold, arms flailing, 4 he falls, 5 he hits the floor on his back, dust rises, 6 he lies on the floor, face twisted with pain, one hand reaching up."
+  },
+  "277A": {
+   "refs": [
+    "isamu",
+    "c_guard_S"
+   ],
+   "text": "A bare stone cell at night, an iron door with a small barred window at eye level. Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers), full figure in the foreground. 1 he stands listening towards the door, 2 he drops down quickly, 3 he curls up on the floor on his side, 4 he shuts his eyes, a guard's cap appears in the door window, 5 a flashlight beam from the window crosses his body, 6 the beam and the guard are gone, he opens one eye."
+  },
+  "278A": {
+   "refs": [
+    "isamu",
+    "c_guard_S"
+   ],
+   "text": "A tall narrow stone tower room at night, seen from high up in the corner looking down. Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers) is braced in the upper corner in the foreground; the iron door is far below. 1 the door below is closed, he looks down, 2 the door opens a crack, light falls in, 3 a guard (reference) steps in with a lantern, 4 the guard looks left, Isamu holds his breath pressed to the wall, 5 the guard looks right, a drop of sweat falls, 6 the guard goes out, the door is closing. Keep both figures clearly visible."
+  },
+  "279A": {
+   "refs": [
+    "isamu",
+    "c_guard_S"
+   ],
+   "text": "A small prison cell. Right: a guard (reference: peaked cap, uniform) waist-up holding a pair of plain cloth shoes. Behind him on the left Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers) watches nervously. 1 the guard picks up two shoes, 2 he holds them apart, 3 he knocks the soles together, small dust puffs, 4 apart again, 5 he knocks them together once more and looks at the floor, 6 he tosses the shoes down and turns away, Isamu breathes out."
+  },
+  "280A": {
+   "refs": [
+    "isamu"
+   ],
+   "text": "Close-up of one hand and an old iron padlock on a barred door, plain dark background, the sleeve of a grey prison shirt. 1 an open palm approaches the keyhole of the big padlock, 2 the palm touches the lock, 3 the palm presses hard against the keyhole, 4 the hand comes away from the lock, 5 the hand turns over towards us, 6 the open palm faces us with a clear small key-shaped dent printed in its centre. Correct hand, five fingers."
+  },
+  "281A": {
+   "refs": [
+    "isamu"
+   ],
+   "text": "Dawn, railway tracks running to a rising sun on a flat horizon, clean landscape. Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers) seen from behind, full figure, running away from the camera along the rails with correct ALTERNATING legs. 1 left leg forward, 2 both feet off the ground, 3 right leg forward, a little farther, 4 both feet off the ground, 5 he slows down, 6 he stands bent over with hands on his knees, then the sun in front of him."
+  },
+  "282A": {
+   "refs": [
+    "isamu",
+    "c_ally"
+   ],
+   "text": "Night, a narrow slum alley with one clean plaster wall on the right that carries a paper poster with ONE HORIZONTAL BAR and THREE DOTS drawn on it. Gabriel (dark-skinned young man, short curly hair, plain grey prison shirt) and Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers), knee-up. 1 both run from left to right, 2 Gabriel turns his head to the wall, 3 Gabriel stops and throws out an arm to halt Isamu, 4 Gabriel points at the poster, 5 Isamu steps up to the poster, 6 Isamu touches the poster with his palm, eyes wide."
+  },
+  "283A": {
+   "refs": [
+    "isamu",
+    "c_ally"
+   ],
+   "text": "Night, the tail end of a moving freight train with an iron ladder, sleepers rushing below. Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers) hangs from the last ladder rung, Gabriel (dark-skinned young man, short curly hair, plain grey prison shirt) is above him on the step. Side view. 1 Isamu hangs by both hands, feet dragging, 2 his knees strike the sleepers, 3 one hand slips off, 4 his other hand is slipping too, 5 Gabriel lunges down and catches his wrist, 6 Gabriel hauls him up, their arms locked."
+  },
+  "284A": {
+   "refs": [
+    "isamu"
+   ],
+   "text": "Night, a fast freight train passing with strong speed lines, side view. Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers), full figure. 1 he runs beside the train, reaching for an iron handle, 2 his fingers touch the handle, 3 he is pulled off his feet, 4 his hand slips off the metal, 5 he falls away from the train, 6 he rolls on the gravel, the train rushing on."
+  },
+  "285A": {
+   "refs": [
+    "c_ally",
+    "c_soldier_goatee"
+   ],
+   "text": "Open sliding door of a freight boxcar in daylight seen from inside. Gabriel (dark-skinned young man, short curly hair, plain grey prison shirt) on the left inside the car, a soldier (reference: steel helmet, goatee) in the doorway on the right. Knee-up. 1 the soldier climbs into the doorway, 2 Gabriel charges with both hands forward, 3 his palms hit the soldier's chest, 4 the soldier tips backwards out of the door, 5 the soldier falls out, arms flailing, 6 Gabriel stands alone in the doorway holding the door frame, the landscape sliding by."
+  },
+  "286A": {
+   "refs": [
+    "isamu",
+    "c_ally"
+   ],
+   "text": "A quiet abandoned railway station platform, clean background. Left: Gabriel (dark-skinned young man, short curly hair, plain grey prison shirt) in a plain work shirt. Right: Isamu (black wavy hair, plain white shirt). Waist-up side view. 1 both face each other seriously, 2 Gabriel begins to smile, 3 he lifts his right hand, 4 he claps Isamu on the shoulder, 5 Isamu smiles back and grips Gabriel's forearm, 6 both hold each other's arms firmly, determined."
+  },
+  "287A": {
+   "refs": [
+    "isamu"
+   ],
+   "text": "A dark cell. Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers), stubble, waist-up facing us, wrists in steel handcuffs, a thin bent wire in his right fingers. 1 he pushes the wire into the lock of the cuff, 2 he turns it carefully, 3 he turns harder, teeth clenched, 4 the wire snaps, 5 his hand jerks away in pain, 6 the cuff springs open and drops from one wrist, he exhales. No blood."
+  },
+  "288A": {
+   "refs": [
+    "isamu"
+   ],
+   "text": "A heavy riveted iron cell door seen from inside, with a small square peephole window in an iron frame. Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers) seen from behind, waist-up, grips the frame. 1 both hands grip the rusty frame, 2 he puts one foot against the door and pulls, 3 the frame comes loose at one corner, 4 the whole frame tilts out, 5 the frame breaks out and he falls back with it, 6 he stands before the open square hole with the frame in his hands, light falling on him."
+  },
+  "289A": {
+   "refs": [
+    "isamu",
+    "c_father"
+   ],
+   "text": "A dark stone cell wall made of big clean blocks. Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers) kneels on the left, waist-up side view. 1 he scratches at the joint around one block, 2 he pushes the block with both palms, 3 the block slides inward, 4 the block falls away on the far side, dust, 5 light comes through the square hole, 6 a thin old hand reaches through the hole and Isamu takes it."
+  },
+  "290A": {
+   "refs": [
+    "isamu",
+    "c_hostage",
+    "c_korte"
+   ],
+   "text": "Night, a prison yard, clean background. Left: Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers) holds Luis (young guard, tousled curly black hair, guard uniform with epaulettes and black tie) in front of him by the shoulders. Right: Cortero (very fat chief guard, short black hair, small moustache, khaki uniform shirt, black tie) aims a revolver. Knee-up side view. 1 Cortero raises the revolver, 2 he aims, 3 a muzzle flash, 4 Luis and Isamu are thrown back by the shot, 5 Luis sinks down holding his shoulder, Isamu clutches his own arm, 6 Luis is on the ground looking up at Isamu, Isamu stands stunned. No blood."
+  },
+  "291A": {
+   "refs": [
+    "isamu",
+    "c_guard_S"
+   ],
+   "text": "A harbour warehouse in the morning, big white laundry sacks on the floor. Two guards in caps and uniforms (reference). 1 a guard stands before one big closed sack, 2 he pulls the string open, 3 he yanks the cloth down, 4 Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers) is revealed crouching inside, 5 both guards seize his arms, 6 they drag him up to his feet, he looks aside with a faint knowing smile."
+  },
+  "292A": {
+   "refs": [
+    "isamu",
+    "c_father"
+   ],
+   "text": "Night, a prison roof seen from the side with an open roof hatch, stars above. Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers) and the old father Samuel (gaunt, about 60, long unkempt light hair, stubble beard, ragged grey prison shirt; same face bones as the reference). 1 Isamu lies on the roof at the edge of the hatch and reaches down, 2 a thin old hand comes up and grips his, 3 he pulls, the father's head comes up, 4 the father's chest is out of the hatch, 5 the father sits on the edge of the hatch, held by Isamu, 6 Isamu holds his exhausted father in his arms."
+  },
+  "293A": {
+   "refs": [
+    "isamu"
+   ],
+   "text": "A low narrow earth tunnel, cross-section side view, a small oil lamp. Isamu (black wavy hair, slim young man, plain grey prison shirt and trousers) lies on his stomach digging to the right. 1 he digs with both hands at the earth wall, 2 he scoops earth back, 3 he digs again, faster, 4 a crack opens in the earth, 5 moonlight and air burst through a small hole, 6 he pushes his arm and face into the moonlight, laughing breathlessly."
+  },
+  "294A": {
+   "refs": [
+    "isamu",
+    "c_soldier_goatee"
+   ],
+   "text": "A sunny village street with an alley on the left. Isamu (black wavy hair) dressed as a priest in a black cassock with white collar, no hat. A soldier (reference: steel helmet, goatee, rifle). Knee-up. 1 the soldier raises the rifle, 2 Isamu grabs the barrel and pushes it aside, 3 he shoves the soldier with his shoulder, 4 the soldier falls on his back, 5 Isamu runs towards the alley, cassock flying, 6 he vanishes round the corner, only the cassock hem still visible, the soldier gets up."
+  },
+  "295A": {
+   "refs": [
+    "isamu",
+    "c_soldier_goatee"
+   ],
+   "text": "A sunny village street with a roadblock. Right: Isamu (black wavy hair) in a military officer uniform with peaked cap. Left: a soldier (reference: steel helmet, goatee). Waist-up. 1 the soldier stands relaxed while Isamu approaches, 2 he notices the uniform, eyes wide, 3 he snaps upright, 4 he salutes sharply, 5 Isamu passes and returns the salute casually, 6 Isamu has walked past towards us with cold sweat on his cheek, the soldier still saluting behind."
+  },
+  "296A": {
+   "refs": [
+    "isamu",
+    "c_diana"
+   ],
+   "text": "An auction hall stage with a clean curtain. Diana (very long straight black hair, blunt bangs, long pale dress, jewelled pendant) stands behind the lectern on the right with a small gavel. Isamu (black wavy hair, military officer dress uniform without cap) stands on the left between two big men in black suits. Knee-up. 1 the men take hold of Isamu's arms, 2 they pull him back, 3 he struggles forward, shouting, 4 they drag him to the left, 5 Diana raises the gavel, 6 the gavel strikes the lectern, Diana smiles coldly, Isamu is at the edge of the picture."
+  },
+  "297A": {
+   "refs": [
+    "isamu",
+    "c_alice"
+   ],
+   "text": "Inside a clean railway compartment, daylight window with passing landscape. Alice (light hair in a low ponytail, round glasses, white jacket over a striped shirt) sits on the right by the window, Isamu (black wavy hair, plain dark jacket) opposite on the left, waist-up. 1 Alice holds a folded newspaper, 2 she unfolds it, 3 it is wide open, 4 she turns it round towards Isamu, 5 she points at a photo in it, 6 Isamu leans forward and stares at the photo, his face hard."
+  }
+ }
+}
