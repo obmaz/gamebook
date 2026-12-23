@@ -11,15 +11,22 @@ const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const args = process.argv.slice(2), dir = args.includes('--shots') ? args.splice(args.indexOf('--shots'), 2)[1] : null;
 if (dir) mkdirSync(dir, { recursive: true });
 /** picks: 갈림길에서 고를 번호를 차례로. lot: 뽑을 제비(0번이 검은 제비다). size: 화면. broke: 돈 없이 시작.
+ *  ch: 시작하는 장(없으면 2). flags: 앞 장에서 가져온 값. drop: 끌어올리기를 못한다. on: 다음 장으로 넘어가는지도 본다.
  *  clumsy: 놀이를 일부러 못한다. straw: 뒤지기에서 제비를 만들지. ends: 끝났을 때 남아야 할 값 */
 const ROUTES = {
-  '나눔-나섬-남음': { size: [390, 844], picks: [0, 1, 0, 1], lot: 1, straw: true, ends: { path: 'stand', bond: 3, hangar: true, wound: 1 } },
+  '나눔-나섬-남음': { size: [390, 844], picks: [0, 1, 0, 1], lot: 1, straw: true, on: true, ends: { next: 's28', path: 'stand', bond: 3, hangar: true, wound: 1 } },
   '나눔-바꿈-옮김': { size: [360, 640], picks: [0, 1, 2, 0], lot: 1, straw: true, ends: { path: 'swap', bond: 2, paid: true, wound: 0 } },
   '모름-지켜봄-밀고': { size: [430, 932], picks: [1, 1, 0], lot: 1, broke: true, ends: { path: 'silent', bond: 0, informer: true, turned: true } },
   '검정-싸움-거절': { size: [844, 390], picks: [1, 0, 1], lot: 0, broke: true, ends: { path: 'stand', bond: 3, mine: true, hangar: true } },
   '검정-간수-남음': { size: [1280, 800], picks: [0, 1, 1], lot: 0, ends: { path: 'silent', bond: 2, mine: true } },
   '검정-들킴-짐': { size: [390, 844], picks: [0, 0, 2, 0], lot: 0, straw: true, clumsy: true, ends: { path: 'stand', wound: 1, mine: true } },
   '검정-바꿈-남음': { size: [390, 700], picks: [1, 1, 2, 1], lot: 0, straw: true, ends: { path: 'swap', bond: 2, mine: true } },
+  '3-담-옷': { ch: 3, size: [390, 844], picks: [0, 1, 1, 0], ends: { path: 'wall', ally: true } },
+  '3-정문-동료': { ch: 3, size: [360, 640], picks: [0, 1, 0, 1], flags: { turned: true }, ends: { path: 'ward', ally: true, wound: 2, clues: 'ledger' } },
+  '3-복도-옷': { ch: 3, size: [844, 390], picks: [0, 0, 0], flags: { informer: true }, ends: { path: 'ward', ally: true, wound: 1, clues: 'ledger' } },
+  '3-머묾-덩치': { ch: 3, size: [1280, 800], picks: [1, 1, 0], flags: { cblock: true }, ends: { path: 'killer', ally: true, clues: 'photo,ledger' } },
+  '3-머묾-마른': { ch: 3, size: [430, 932], picks: [1, 0, 0], drop: true, ends: { path: 'killer', ally: false, wound: 1, clues: 'ledger' } },
+  '3-들킴': { ch: 3, size: [390, 700], picks: [0, 1, 1, 0], clumsy: true, ends: { path: 'wall', ally: false, wound: 1 } },
 };
 /** 쪽 안에서 도는 놀이꾼. 시간을 세 배로 돌린다. */
 const PLAYER = (o) => `(() => {
@@ -44,10 +51,17 @@ const PLAYER = (o) => `(() => {
       const now = (document.getElementById('say').textContent || '') + cue + q('.card h1').map((e) => e.textContent); quiet = now === before ? quiet + 1 : 0; before = now; log.last = now;
       if (quiet > 250 && !log.done) { log.bad.push('멈춤: ' + now); log.done = true; }
       if (log.done) return;
-      if (card) { const title = card.querySelector('h1').textContent; if (title === '우리 속') { log.ends = { ...run.flags, path: run.path, wound: run.wound }; log.done = true; return; } q('.card .ribbon').find((b) => b.textContent.includes(o.broke ? '빈털터리' : '2장을 시작'))?.click(); return; }
+      if (card) { const title = card.querySelector('h1').textContent; if (o.ch ? /넘었다$/.test(title) : title === '우리 속') { log.ends = { ...run.flags, path: run.path, wound: run.wound, ally: run.ally, clues: run.clues.join() }; if (o.on) q('.card .ribbon')[0].click(); else log.done = true; return; } q('.card .ribbon').find((b) => b.textContent.includes(o.broke ? '빈털터리' : (o.ch ?? 2) + '장을 시작'))?.click(); later(() => Object.assign(run.flags, o.flags), 0); return; }
+      if (log.ends && now.includes('폭동이 발생했다')) { log.ends.next = run.first; log.done = true; return; }
       if (cue === 'search') { if (!o.straw) q('.ui .next')[0].click(); else if (quiet > 4 || !log.search) { log.search = true; const n = order.shift(); q('.spot').find((b) => b.textContent === n)?.click(); } return; }
       if (cue === 'lot') { if (quiet > 25) q('.aid')[o.lot]?.click(); return; }
       if (cue === 'slide' || cue === 'still') { holdKey(o.clumsy || cue === 'slide' ? ' ' : ''); if (o.clumsy && cue === 'still' && quiet % 12 === 0) holdKey(''); return; }
+      const aid = (i) => q('.aid')[i]?.click();
+      if (cue === 'charge') { holdKey(' '); return; }
+      if (cue === 'sawL' || cue === 'sawR') { aid(+(cue === 'sawR')); return; }
+      if (cue === 'climbL' || cue === 'climbR') { if (!o.clumsy) aid(+(cue === 'climbR')); return; }
+      if (cue === 'freeze') { if (o.clumsy) { aid(0); aid(1); } return; }
+      if (cue === 'haul') { if (!o.drop) aid(0); return; }
       if (cue === 'duck') { holdKey(o.clumsy ? '' : 'ArrowDown'); return; } if (cue === 'pull') { holdKey('ArrowLeft'); return; }
       holdKey('');
       const cut = q('.ui .act')[0]; if (cut) { cut.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); return; }

@@ -67,8 +67,11 @@ class Doll {
   step(dt) {
     this.clock += dt;
     this.t.way = this.dir * this.rig.d; this.t.look = this.headBack ? -1 : 1;
+    const far = this.t.x - this.p.x, stride = this.pace && Math.abs(far) > this.pace * dt; // pace: 한결같은 빠르기로 걷거나 달린다
+    if (stride) { this.v.x = Math.sign(far) * this.pace; this.p.x += this.v.x * dt; }
     const { p, t, v } = this;
     for (const q in t) {
+      if (q === 'x' && stride) continue;
       const [k, d] = q === 'way' || q === 'look' ? [150, 21] : q === 'x' ? [Math.min(this.k, 60), this.k > 60 ? this.damp : 14] : [this.k, this.damp];
       v[q] = (v[q] ?? 0) + ((t[q] - p[q]) * k - (v[q] ?? 0) * d) * dt; p[q] += v[q] * dt;
     }
@@ -79,7 +82,7 @@ class Doll {
   /** 부품 자리를 셈한다. 그림자와 본 그림이 같은 자리를 쓴다. */
   lay() {
     const { p, rig: r } = this, d = r.d, s = this.s = p.size * r.k, L = [], walk = calm.matches ? 0 : clamp(Math.abs(this.v.x ?? 0) / 500, 0, 1) * (p.lift < 20 ? 1 : 0);
-    const leg = Math.sin(this.clock * 11) * 26 * walk, l1 = p.l1 + leg, m1 = p.m1 - leg, lean = p.lean + (calm.matches ? 0 : Math.sin(this.clock * 2.1) * 0.9);
+    const leg = Math.sin(this.clock * (this.pose === 'run' ? 15 : 11)) * (this.pose === 'run' ? 52 : 26) * walk, l1 = p.l1 + leg, m1 = p.m1 - leg, lean = p.lean + (calm.matches ? 0 : Math.sin(this.clock * 2.1) * 0.9);
     const reach = (a, b) => turn(this.vec('th', r.th[1], r.th[2]), -d * a * RAD)[1] + turn(this.vec('sh', r.sh[1], r.sh[2]), -d * (a + b) * RAD)[1];
     const up = Math.max(40, reach(l1, p.l2), reach(m1, p.m2)), flat = Math.min(1, Math.abs(p.rot) / 90);
     const hip = [p.x, FLOOR - mix(up, 62, flat) - p.lift], T = d * lean * RAD;
@@ -150,8 +153,11 @@ function pin(c, X, Y) {
 
 /* ---------- 한 장짜리 종이: 구경꾼, 가구, 물건 ---------- */
 class Card {
-  constructor(o) { Object.assign(this, { x: 500, y: FLOOR - 10, k: 1, z: 60, flip: 1, up: 0, rot: 0, dx: 0, dy: 0, hop: 0, clock: Math.random() * 6 }, o); }
-  step(dt) { this.clock += dt; this.up = clamp(this.up + (this.gone ? -dt : dt) * 2.6, 0, 1); }
+  constructor(o) { Object.assign(this, { x: 500, y: FLOOR - 10, k: 1, z: 60, flip: 1, up: 0, rot: 0, dx: 0, dy: 0, hop: 0, speed: 7, to: {}, clock: Math.random() * 6 }, o); }
+  step(dt) {
+    for (const q in this.to) this[q] += (this.to[q] - this[q]) * Math.min(1, dt * this.speed);
+    this.clock += dt; this.up = clamp(this.up + (this.gone ? -dt : dt) * 2.6, 0, 1);
+  }
   get top() { return this.y - (art[this.img].height - PAD[this.img]) * this.k; }
   put(c, i, dx = 0, dy = 0) {
     const w = art[this.img].width * this.k, h = art[this.img].height * this.k, hop = calm.matches ? 0 : Math.abs(Math.sin(this.clock * 9)) * this.hop;
@@ -172,7 +178,7 @@ export const dolls = new Map(), cards = new Map();
 /** 놀이가 덧그리는 것. 되돌려준 함수를 부르면 걷는다. */
 const overs = new Set();
 export const over = (f) => { overs.add(f); return () => overs.delete(f); };
-let place = null, light = '', open = 0, goal = 0, puffs = [], quake = 0, now = 0, bubble = null;
+let place = null, light = '', open = 0, goal = 0, puffs = [], quake = 0, now = 0, bubble = null, beam = false;
 const LIGHT = { dusk: ['#cfe3d9', '#86a69f'], riot: ['#ffe9d2', '#ef8a5f'], lamp: ['#fff6cf', '#a8976f'], night: ['#c3d6ec', '#7d97b8'], day: ['#fff', '#f1ead8'] };
 
 export function burst(x, y, txt, r = 110) {
@@ -193,7 +199,9 @@ function direct(who, o) {
     if (!o.from) { Object.assign(d.p, POSE[o.pose ?? 'stand'], { lift: o.lift ?? 0 }); }
   }
   if (o.pose) { d.pose = o.pose; d.to({ ...POSE[o.pose], lift: o.lift ?? POSE[o.pose].lift }, o.fast ? 240 : 90, o.fast ? 18 : 14); }
-  if (o.x != null) d.t.x = o.x;
+  if (o.x != null) { d.t.x = o.x; d.pace = 0; }
+  if (o.pace) d.pace = o.pace;
+  if (o.outside) d.outside = true; // 창밖에 있는 사람: 놀이가 창 안에만 그린다
   if (o.size) d.t.size = o.size;
   if (o.out) { d.t.x = o.out === 'left' ? -320 : 1320; d.dir = o.out === 'left' ? -1 : 1; d.gone = true; }
   if (o.dir) d.dir = o.dir;
@@ -205,10 +213,14 @@ function direct(who, o) {
 function lay(key, o) {
   if (o === null) { const c = cards.get(key); if (c) c.gone = true; return; }
   const c = cards.get(key);
-  if (c && !c.gone) Object.assign(c, o); else cards.set(key, new Card({ img: key, ...o }));
+  if (c && !c.gone) { const { x, y, k, rot, ...now } = o; Object.assign(c, now); for (const [q, v] of Object.entries({ x, y, k, rot })) if (v != null) c.to[q] = v; } else cards.set(key, new Card({ img: key.replace(/_.*/, ''), ...o })); // 'men_2'처럼 같은 그림을 여러 번 세울 수 있다
 }
 const NAMES = Object.keys(RIG);
-function change(o) { for (const n of NAMES) if (n in o) direct(n, o[n]); for (const [k, v] of Object.entries(o.cards ?? {})) lay(k, v); if (o.view !== undefined) cam.to = o.view ?? [500, 620, 1]; }
+/** 인형, 종이(cards), 시점(view), 빛(light), 서치라이트(beam)를 바꾼다 */
+export function change(o) {
+  if (o.light) light = o.light;
+  if ('beam' in o) beam = o.beam;
+  for (const n of NAMES) if (n in o) direct(n, o[n]); for (const [k, v] of Object.entries(o.cards ?? {})) lay(k, v); if (o.view !== undefined) cam.to = o.view ?? [500, 620, 1]; }
 
 /** 무대를 바꾼다. 같은 곳이면 사람과 물건만 바꾼다. where: 벽 그림의 이름 */
 export async function scene(where, o = {}) {
@@ -217,7 +229,7 @@ export async function scene(where, o = {}) {
   if (place && where !== place) { goal = 0; play('swish'); await wait(calm.matches ? 0 : 420); }
   const fresh = where !== place;
   if (fresh) open = calm.matches ? 1 : 0;
-  place = where; light = o.light ?? 'dusk'; goal = 1;
+  place = where; light = o.light ?? 'dusk'; beam = false; goal = 1;
   const keepers = new Set(Object.keys(o)), kept = new Set(Object.keys(o.cards ?? {}));
   for (const [who, d] of dolls) if (fresh || !keepers.has(who)) { if (fresh) dolls.delete(who); else { d.t.x = d.p.x < 500 ? -320 : 1320; d.dir = d.p.x < 500 ? -1 : 1; d.gone = true; } }
   for (const [k, c] of cards) if (fresh || !kept.has(k)) { if (fresh) cards.delete(k); else c.gone = true; }
@@ -230,7 +242,6 @@ export async function scene(where, o = {}) {
 /** 한 마디: 인형이 움직이고, 소리와 흔들림이 터지고, 글이 찍힌 뒤 누르면 넘어간다.
  *  say: [[누가, 글, 'shout'], ...]. 누가: 인형 이름, 종이 이름, 또는 [x, y]. hit: 이만큼(ms) 뒤에 then의 동작과 sound2, 흔들림, 터짐이 나온다. */
 export const cue = (o) => talk(o, () => speak(o.say), async () => {
-  if (o.light) light = o.light;
   change(o); mend();
   play(o.sound ?? 'swish');
   if (o.alert) alertBy(o.alert);
@@ -315,6 +326,7 @@ export function straw(c, x, y, a, len, black, w = 11) {
 const held = (n, k, dy = 0) => (c, d) => { const i = art[n]; c.scale(k, k); c.drawImage(rim(n), -i.width / 2 + 3, -i.height / 2 + dy + 6); c.drawImage(i, -i.width / 2, -i.height / 2 + dy); };
 export const ITEM = {
   bread: held('bread', 0.6), half: held('half', 0.6), bowl: held('bowl', 0.6, 20), can: held('can', 0.42, -40), money: held('money', 0.62), cigars: held('cigars', 0.6), iron: held('iron', 0.55),
+  tray: held('tray', 0.9), knife: held('knife', 0.6, -30), photo: held('photo', 0.6), baton: held('baton', 0.7, -50), shirt: held('shirt', 0.5, 90),
   black: (c, d) => straw(c, 0, 20, 0.25 * Math.sign(d.p.way * d.rig.d), 110, true), white: (c, d) => straw(c, 0, 20, 0.25 * Math.sign(d.p.way * d.rig.d), 110, false),
 };
 
@@ -322,7 +334,7 @@ export const ITEM = {
 const low = make('canvas'); low.width = 250; low.height = 325;
 function cast(z, dx, dy, a) {
   const l = low.getContext('2d'); l.setTransform(1, 0, 0, 1, 0, 0); l.clearRect(0, 0, 250, 325); l.scale(0.25, 0.25);
-  for (const d of dolls.values()) d.flat(l);
+  for (const d of dolls.values()) if (!d.outside) d.flat(l);
   g.save(); g.globalAlpha = a; layer(g, z, (c) => c.drawImage(low, dx, dy, 1000, 1300)); g.restore();
 }
 function sheet(p, f) { g.beginPath(); p.forEach((q) => g.lineTo(q[0], q[1])); g.closePath(); g.fillStyle = f; g.fill(); }
@@ -350,21 +362,32 @@ function render() {
   g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = lamp;
   const top = fy(wall); g.beginPath(); g.moveTo(-60, top); g.lineTo(1060, top); g.lineTo(1110, 1200); g.lineTo(-110, 1200); g.clip(); 
   sheet([[at(34, 34, -30)[0], top], [at(966, 34, -30)[0], top], at(966, 926, -30), base[1], base[2], base[3], base[0], at(34, 926, -30)], lamp); g.restore();
+  if (beam && wall > 0.9) { // 벽을 훑는 서치라이트. beam이 숫자이면 그 자리를 비춘다
+    const x = beam === true ? 500 + (calm.matches ? 200 : Math.sin(now * 0.7) * 380) : beam;
+    layer(g, -20, (c) => { c.save(); c.beginPath(); c.rect(36, 36, 928, 1000); c.clip(); lightAt(c, x, 640, 170, 220); c.restore(); });
+  }
   // 그림자는 벽과 바닥에, 사람과 물건은 뒤에서부터
   if (people > 0.01) {
     for (const d of dolls.values()) d.lay();
     rise(1000, people, () => { cast(-22, 52 - cam.x * 14, 20, 0.36); });
-    for (const d of dolls.values()) layer(g, d.z + 30, (c) => {
+    for (const d of dolls.values()) if (!d.outside) layer(g, d.z + 30, (c) => {
       const q = c.createRadialGradient(d.p.x, 0, 10, d.p.x, 0, 190); q.addColorStop(0, 'rgba(30,20,5,.42)'); q.addColorStop(1, 'rgba(30,20,5,0)');
       c.save(); c.translate(0, 1000); c.scale(1, 0.13); c.fillStyle = q; c.fillRect(d.p.x - 200, -200, 400, 400); c.restore();
     });
     g.save(); g.beginPath(); g.rect(-75, -900, 1150, 2400); g.clip(); // 무대 옆으로 나간 종이는 날개 뒤로 사라진다
-    for (const o of [...dolls.values(), ...cards.values()].sort((a, b) => a.z - b.z)) { if (o instanceof Doll) rise(at(500, 1000, o.z)[1], people, () => o.draw(g)); else if (open > 0.5) o.draw(g); }
+    for (const o of [...dolls.values(), ...cards.values()].sort((a, b) => a.z - b.z)) {
+      if (o.outside) continue;
+      if (o instanceof Doll) rise(at(500, 1000, o.z)[1], people, () => o.draw(g)); else if (open > 0.5) o.draw(g); }
     g.restore();
   }
   for (const f of overs) { g.save(); f(g); g.restore(); }
   puffs.forEach(drawPuff);
   if (bubble && open > 0.8) drawBubble(g);
+}
+/** 노란 종이 같은 불빛: 오른쪽 위에서 내려와 (x, y)를 비춘다 */
+export function lightAt(c, x, y, rx, ry) {
+  c.fillStyle = 'rgba(255,233,92,.2)'; c.beginPath(); c.moveTo(1040, -160); c.lineTo(x - rx, y - ry * 0.3); c.lineTo(x + rx, y + ry * 0.4); c.closePath(); c.fill();
+  c.fillStyle = 'rgba(255,240,140,.42)'; c.beginPath(); c.ellipse(x, y, rx, ry, 0.1, 0, 7); c.fill();
 }
 const fy = (u) => { const a = at(0, 34, -30)[1], b = at(0, 926, -30)[1]; return b + (a - b) * u; };
 function drawPuff(p) {
@@ -425,9 +448,11 @@ function tick(dt) {
   cam.x += (cam.tx + sway - cam.x) * u; cam.y += (cam.ty - cam.y) * u;
   cam.fx += (cam.to[0] - cam.fx) * v; cam.fy += (cam.to[1] - cam.fy) * v; cam.k += (cam.to[2] - cam.k) * v;
 }
-/** 부품 그림을 모두 받고 막을 연다. */
-export async function raise() {
-  await Promise.all(Object.keys(PAD).map((n) => new Promise((ok, no) => { const i = art[n] = new Image(); i.onload = ok; i.onerror = () => no(new Error(n)); i.src = `images/puppet/${n}.webp`; })));
+/** 이름이 적힌 인형과 종이의 그림을 받는다. 인형은 부품과 표정을 모두 받는다. */
+const coming = {};
+export const stock = (names) => Promise.all(names.split(' ').flatMap((who) => Object.keys(PAD).filter((n) => n === who || (RIG[who] && n.startsWith(who) && /^\d/.test(n.slice(who.length)))))
+  .map((n) => coming[n] ??= new Promise((ok, no) => { const i = new Image(); i.onload = () => { art[n] = i; ok(); }; i.onerror = () => { delete coming[n]; no(new Error(`${n} 그림을 받지 못했다`)); }; i.src = `images/puppet/${n}.webp`; })));
+export function raise() {
   stage.replaceChildren(cv); new ResizeObserver(fit).observe(stage); fit();
   loop((dt) => { tick(dt); if (cv.isConnected) render(); return false; });
 }

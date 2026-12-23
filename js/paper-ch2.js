@@ -1,5 +1,5 @@
 // 2장 「우리 속」, 종이 인형극. 줄거리, 갈림길, 저장하는 값은 play-ch2.js와 같다.
-import { run, clamp, rain, hurt, ask, keep, report, heal, leave, route } from './play-engine.js';
+import { run, clamp, rain, hurt, ask, keep, report, heal, onward, route } from './play-engine.js';
 import { scene, cue, dolls } from './paper-stage.js';
 import { search, drawLot, swap, brawl } from './paper-games.js';
 
@@ -17,6 +17,9 @@ const office = (o = {}, cards = {}) => scene('office', {
   light: 'lamp', warden: { x: 735, pose: 'chair', dir: -1, z: 110, lift: 14, face: '' }, isamu: { x: 190, pose: 'stand', dir: 1, z: 190, face: '' }, ...o,
   cards: { chair: { x: 770, y: 985, k: 0.92, z: 40 }, desk: { x: 690, y: 1040, k: 0.66, z: 220 }, cigars: { x: 900, y: 806, k: 0.5, z: 224 }, ...cards },
 });
+
+/** 이 장에서 쓰는 인형과 종이 */
+export const ART = 'isamu gab boss thug guard warden sitL sitR laughL laughR men back front bread half bowl stool can cigars money iron bunk blanket bars chair desk wall office room';
 
 export const scenes = {
   async c2() {
@@ -222,7 +225,7 @@ export const scenes = {
 };
 
 const BOND = ['서먹하다', '이름을 아는 사이', '믿을 만한 사이', '형제'];
-/** 2장을 마친 화면. 3장은 아직 종이 인형으로 만들지 않았다. */
+/** 2장을 마친 화면 */
 function ending() {
   const { informer, paid, hangar, cblock } = run.flags;
   return report('우리 속', [
@@ -230,6 +233,6 @@ function ending() {
     ['소장의 제안', informer ? '밀고자가 되었다' : cblock ? 'C호동으로 옮겼다' : '거절하고 남았다'],
     ['가브리엘', BOND[run.flags.bond ?? 0]],
     ['알게 된 것', hangar ? '가브리엘은 격납고에서 호머라는 이름을 들었다' : paid ? '누군가 나를 가두어 두려고 돈을 낸다' : '소장은 비행기 이야기를 두려워한다'],
-  ], ['종이 인형극은 여기까지 만들었다.'],
-  Object.keys(ROUTES), [], ['첫 화면으로', () => leave('title')]);
+  ], [`다음 장: 폭동의 밤.${run.wound ? ' 그 사이 상처 하나가 아문다.' : ''}`],
+  Object.keys(ROUTES), [], onward(3, 's28'));
 }

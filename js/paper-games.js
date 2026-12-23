@@ -1,7 +1,7 @@
 // 종이 인형극에서 손으로 하는 놀이. 모두 글쇠나 숨은 단추(.aid)로도 할 수 있다.
 // cv.dataset.cue에는 지금 해야 할 손짓이 적힌다. 점검 도구(tools/cuts/paper-check.mjs)가 이것을 보고 논다.
-import { run, stage, ui, wait, make, clamp, loop, play, hiss, calm, alertBy, keys, hold, ask, hint, button } from './play-engine.js';
-import { cv, at, spot, scene, dolls, cards, over, hands, deep, picture, straw, arrow, tab, burst, shake, buzz, mix, COLOR } from './paper-stage.js';
+import { run, stage, ui, wait, make, clamp, loop, play, hiss, calm, flash, alertBy, hurt, keys, hold, ask, hint, button } from './play-engine.js';
+import { cv, at, spot, scene, change, dolls, cards, over, hands, deep, picture, straw, arrow, tab, lightAt, burst, shake, buzz, mix, COLOR } from './paper-stage.js';
 import { POSE } from './paper-parts.js';
 
 const aid = (text) => { const b = make('button', 'aid', text); b.type = 'button'; return b; };
@@ -270,4 +270,197 @@ export async function brawl() {
   await wait(won ? 700 : 300);
   hero.look(''); hero.t.size = boss.t.size = 0.54;
   return { won, torn };
+}
+
+/* ---------- 창살 자르기 (3장) ---------- */
+/** 쇠톱을 옆으로 밀고 당긴다. 창밖으로 간수가 지나가는 동안에는 멈춰야 한다. */
+export async function saw() {
+  await scene('ward', { light: 'night' });
+  const say = '쇠톱을 잡고 좌우로 밀어 창살을 잘라라. 창밖에 간수가 보이면 멈춘다!', msg = hint(say), row = make('div', 'aids'), b1 = aid('민다'), b2 = aid('당긴다'); row.append(b1, b2);
+  ui.replaceChildren(msg, row);
+  let v = 0, x = 0, side = 0, t = 0, near = 0, quiet = 3, foot = 0, held = false, from = 0, sound = 0, bits = 0, push = 0;
+  const X = 500, Y = 560;
+  const undraw = over((c) => {
+    deep(c, 40, () => { c.fillStyle = '#101c33'; c.fillRect(268, 190, 464, 690); c.fillStyle = '#d9e2ef'; c.beginPath(); c.arc(640, 290, 34, 0, 7); c.fill(); });
+    const guard = dolls.get('guard'); if (guard?.parts) { const [x0, y0] = at(268, 190, 40), [x1, y1] = at(732, 880, 40); c.save(); c.beginPath(); c.rect(x0, y0, x1 - x0, y1 - y0); c.clip(); guard.draw(c); c.restore(); }
+    deep(c, 130, () => {
+      const g = picture('grille'), k = 1.12, w = g.width * k, h = g.height * k;
+      c.save(); c.globalAlpha = 0.35; c.drawImage(g, X - w / 2 + 14, 535 - h / 2 + 18, w, h); c.restore(); c.drawImage(g, X - w / 2, 535 - h / 2, w, h);
+      const deepCut = 34 * v; c.fillStyle = COLOR.INK; c.beginPath(); c.moveTo(X - 22, Y - 10); c.lineTo(X - 22 + deepCut + 8, Y); c.lineTo(X - 22, Y + 10); c.closePath(); c.fill();
+    });
+    deep(c, 260, () => {
+      const s = picture('strip'), w = s.width, h = s.height;
+      c.save(); c.translate(X - 30 + x, Y + 6); c.rotate(-0.04);
+      c.save(); c.globalAlpha = 0.35; c.drawImage(s, -w / 2 + 10, -h / 2 + 14); c.restore(); c.drawImage(s, -w / 2, -h / 2);
+      tab(c, w / 2 + 10, 0, 130, 88, '톱', !(near > 0)); c.restore();
+      if (!held && near <= 0) { arrow(c, X + 210 + x, Y - 100, x > 0 ? Math.PI : 0); }
+      c.fillStyle = COLOR.PAPER; c.strokeStyle = COLOR.INK; c.lineWidth = 5; c.beginPath(); c.rect(280, 965, 440, 30); c.fill(); c.stroke(); c.fillStyle = near > 0 ? '#ff5340' : COLOR.BEAM; c.fillRect(284, 969, 432 * Math.min(1, v), 22);
+    });
+  });
+  const rub = (d) => { // d: 이번에 민 거리
+    if (d < 0.5) return;
+    if (near > 0.5 && near < 2.1) {
+      play('siren'); alertBy(14); shake(0.8); near = 0.5; held = false; push = 0; v = Math.max(0, v - 0.08); msg.textContent = '소리를 들은 것 같다! 멈춰라.';
+      if (run.alert >= 100) { hurt(); run.alert = 60; alertBy(0); msg.textContent = '간수의 곤봉이 날아왔다. 그래도 창살은 들키지 않았다.'; }
+      return;
+    }
+    v += (d / 3000) * (1 - run.wound * 0.08); sound -= d; bits += d;
+    if (sound < 0) { sound = 120; hiss({ len: 0.12, vol: 0.4, freq: x > 0 ? 3200 : 2500, type: 'bandpass' }); buzz(8); }
+    if (bits > 260) { bits = 0; burst(X, Y, '슥', 0); }
+  };
+  const move = (to) => { const n = clamp(to, -110, 110), d = Math.abs(n - x); x = n; rub(d); };
+  const unhand = hands({ down: (px, py) => { held = Math.abs(py - Y) < 190; from = x; return held; }, move: (dx) => { if (held) move(from + dx); }, up: () => { held = false; } });
+  const stroke = (k) => { if (k !== side) return; side = 1 - side; push = k ? 1 : -1; };
+  b1.onclick = () => stroke(0); b2.onclick = () => stroke(1);
+  const off = keys({ ArrowLeft: () => stroke(0), ArrowRight: () => stroke(1) });
+  await loop((dt) => {
+    t += dt;
+    if (push) { const to = x + push * dt * 900; move(to); if (Math.abs(to) >= 110) push = 0; }
+    if (near > 0) {
+      near -= dt; foot -= dt;
+      if (foot <= 0) { foot = 0.42; hiss({ len: 0.08, vol: near < 2.1 ? 0.8 : 0.35, freq: 380 }); }
+      if (near <= 0) { quiet = 2.4 + Math.random() * 2.4; msg.textContent = say; change({ guard: null }); }
+    } else if ((quiet -= dt) <= 0) { near = 3; foot = 0; msg.textContent = '발소리다… 멈춰라!'; change({ guard: { outside: true, x: 160, pose: 'wary', dir: 1, z: -20, size: 0.5 } }); change({ guard: { x: 860, pace: 235 } }); }
+    expect(near > 0 ? 'still' : side ? 'sawR' : 'sawL');
+    return v >= 1;
+  });
+  expect(); off(); unhand(); undraw(); change({ guard: null });
+  play('keys'); burst(500, 560, '툭', 80); shake(0.5); await wait(500);
+}
+
+/* ---------- 젖은 옷 던지기 (3장) ---------- */
+/** 옷을 뒤로 당겼다 놓아 담 위로 던진다. 당긴 만큼 멀리 날아간다. 맞는 힘은 자에 노란 칸으로 보인다. */
+export async function throwShirt() {
+  await tower({ isamu: { item: 'shirt', pose: 'up', face: '' } });
+  const msg = hint('젖은 죄수복을 담 위로 던져라! 뒤로 당겨 자의 노란 칸에 맞추고 놓는다.'), b = aid('누르고 있다가 놓으면 던진다'), row = make('div', 'aids'); row.append(b); ui.replaceChildren(msg, row);
+  const h = hold(b, [' ', 'Enter']), hero = dolls.get('isamu');
+  let t = 0, pull = 0, grabbed = false, was = false, fly = 0, power = 0, mid = 0.7, w = 0.24 - run.wound * 0.02, done = false, charge = 0;
+  const now = () => (h.on ? 0.5 - 0.5 * Math.cos(charge * 2.7) : clamp(pull + (calm.matches ? 0 : Math.sin(t * 7) * 0.05 * pull), 0, 1));
+  const toss = () => { if (fly) return; const p = now(); if (p < 0.12) return; power = p; fly = 0.001; hero.item = null; change({ isamu: { pose: 'punch', fast: true, lift: 292 } }); play('swish'); };
+  const undraw = over((c) => deep(c, 250, () => {
+    const [x, y] = hero.fist, X = 690, Y0 = 860, H = 460, p = fly ? power : now();
+    c.fillStyle = COLOR.PAPER; c.strokeStyle = COLOR.INK; c.lineWidth = 5; c.beginPath(); c.rect(X, Y0 - H, 62, H); c.fill(); c.stroke();
+    c.fillStyle = COLOR.BEAM; c.fillRect(X + 4, Y0 - H * (mid + w / 2), 54, H * w); for (let i = 1; i < 10; i++) { c.fillStyle = COLOR.INK; c.fillRect(X, Y0 - (H * i) / 10, i % 5 ? 16 : 28, 4); }
+    c.fillStyle = '#ff5340'; c.strokeStyle = COLOR.INK; c.beginPath(); c.moveTo(X - 6, Y0 - H * p); c.lineTo(X - 48, Y0 - H * p - 24); c.lineTo(X - 48, Y0 - H * p + 24); c.closePath(); c.fill(); c.stroke();
+    if (fly) { const s = picture('shirt'), k = 0.42, u = Math.min(1, fly / 0.5), hx = mix(x, 560, u), top = done || Math.abs(power - mid) <= w / 2 + 0.01 ? 275 : power < mid ? 400 : 60, hy = mix(y, top, u) - Math.sin(u * Math.PI) * 70; c.save(); c.translate(hx, hy); c.rotate((1 - u) * 4); c.drawImage(s, -s.width * k / 2, -20, s.width * k, s.height * k); c.restore(); }
+    else if (!grabbed) { c.beginPath(); c.arc(x, y, 60, 0, 7); c.strokeStyle = COLOR.INK; c.lineWidth = 13; c.stroke(); c.strokeStyle = COLOR.BEAM; c.lineWidth = 7; c.stroke(); arrow(c, x - 80, y + 90, Math.PI * 0.75, 0.9); }
+  }));
+  const unhand = hands({ down: (x, y) => { if (fly) return false; grabbed = y < 900; return grabbed; }, move: (dx, dy) => { pull = clamp(Math.hypot(Math.min(0, dx), Math.max(0, dy)) / 270, 0, 1); }, up: (lost) => { if (grabbed && !lost) toss(); grabbed = false; pull = 0; } });
+  await loop((dt) => {
+    t += dt; if (h.on) { charge += dt; was = true; } else if (was) { was = false; h.on = true; toss(); h.on = false; charge = 0; }
+    const p = now(); if (!fly) hero.to({ ...POSE.up, f1: mix(172, 250, p), lean: 2 - p * 10, lift: 292 }, 200, 20);
+    if (h.on) expect(Math.abs(p - mid) < w * 0.3 ? 'loose' : 'charge'); else expect('charge');
+    if (fly) {
+      fly += dt;
+      if (fly > 0.62) {
+        if (Math.abs(power - mid) <= w / 2 + 0.01) { done = true; return true; }
+        alertBy(6); play('slap'); shake(0.5); msg.textContent = power < mid ? '힘이 모자라 옷이 미끄러졌다. 다시!' : '너무 세게 던졌다. 다시!';
+        w = Math.min(0.34, w + 0.05); mid = 0.45 + Math.random() * 0.35; fly = 0; change({ isamu: { item: 'shirt' } });
+      }
+    }
+    return false;
+  });
+  play('slap'); buzz(40); await wait(500);
+  expect(); h.end(); unhand(); undraw();
+}
+/** 가브리엘의 어깨 위에 올라선 이사무 */
+export const tower = (o = {}, more = {}) => {
+  const size = 0.29;
+  return scene('yard', { light: 'night', beam: true, view: [500, 600, 1.28], gab: { x: 460, pose: 'boost', dir: 1, z: 130, size, face: '', item: null, ...o.gab }, isamu: { x: 474, pose: 'up', dir: 1, z: 160, size, lift: 292, item: null, ...o.isamu }, ...more });
+};
+
+/* ---------- 담 오르기 (3장) ---------- */
+const HIGH = 1360, STEP = 95;
+/** 두 손잡이를 번갈아 아래로 당겨 오른다. 서치라이트 안에서 움직이면 들킨다.
+ *  경계도가 가득 차면 멈춘 높이를 돌려주고, 끝까지 오르면 0을 돌려준다. */
+export async function climb(from) {
+  await scene('yard', { light: 'night' });
+  const msg = hint('두 손잡이를 번갈아 아래로 당겨 올라라. 불빛이 지나갈 땐 멈추고 숨을 죽여라!'), bl = aid('왼손을 당긴다'), br = aid('오른손을 당긴다'), row = make('div', 'aids'); row.append(bl, br); ui.replaceChildren(msg, row);
+  let y = from || 0, base = y, side = 0, pull = 0, held = -1, auto = 0, stun = 0, t = 0, lx = -160, dir = 1, rest = 0.6, lit = false, near = false, still = 0, snd = 0;
+  const arms = [0, 0]; // 0이면 뻗은 팔, 1이면 당긴 팔
+  const rows = (c, bright) => { // 벽돌은 이어 붙이고 담 꼭대기는 끝에 나온다
+    const i = picture('yard'), cut = 300, h = 700, base0 = 48 - (HIGH - y);
+    c.drawImage(i, 0, 0, 1000, 1000, 48, base0, 904, 1000);
+    for (let k = 0, top = base0 + 1000; top < 930; k++, top += h - 2) { if (top + h < 40) continue; c.save(); if (k % 2 === 0) { c.translate(0, top + h); c.scale(1, -1); } else c.translate(0, top); c.drawImage(i, 0, cut, 1000, h, 48, 0, 904, h); c.restore(); }
+    c.globalCompositeOperation = 'multiply'; c.fillStyle = bright ? '#fff3b0' : '#8fa9cc'; c.fillRect(48, 48, 904, 868); c.globalCompositeOperation = 'source-over';
+  };
+  const part = (c, n, x, yy, rot, ax, ay, flip = 1, k = 0.92) => { const i = picture(n); c.save(); c.translate(x, yy); c.scale(flip, 1); c.rotate(rot); c.shadowColor = 'rgba(10,8,4,.5)'; c.shadowBlur = 10; c.shadowOffsetX = 8; c.shadowOffsetY = 12; c.drawImage(i, -i.width * ax * k, -i.height * ay * k, i.width * k, i.height * k); c.restore(); };
+  const man = (c) => {
+    const X = 500 + (stun > 0 ? Math.sin(t * 60) * 6 : 0), Y = 470;
+    for (const s of [0, 1]) { const f = s ? -1 : 1, a = arms[1 - s]; part(c, 'climbL', X - f * 38, Y + 165, mix(0.12, -0.32, a), 0.86, 0.1, f); }
+    for (const s of [0, 1]) { const f = s ? -1 : 1; part(c, 'climbA', X - f * 74, Y - 62, mix(0.02, -0.95, arms[s]), 0.5, 0.93, f, mix(0.92, 0.8, arms[s])); }
+    part(c, 'climbB', X, Y, Math.sin(t * 1.5) * 0.01 + (arms[0] - arms[1]) * 0.05, 0.5, 0.5);
+  };
+  const undraw = over((c) => {
+    deep(c, -24, () => { c.beginPath(); c.rect(48, 48, 904, 866); c.clip(); rows(c, false);
+      c.save(); c.beginPath(); c.ellipse(lx, 480, 170, 230, 0.1, 0, 7); c.clip(); rows(c, true); c.restore(); });
+    deep(c, 90, () => { c.beginPath(); c.rect(-20, 0, 1040, 960); c.clip(); man(c); lightAt(c, lx, 480, 170, 230); });
+    deep(c, 330, () => {
+      for (const s of [0, 1]) {
+        const X = s ? 700 : 300, on = s === side && !lit && stun <= 0, Y = 1030 + (s === side ? pull : 0) * 80;
+        c.fillStyle = '#e9e1cd'; c.strokeStyle = COLOR.INK; c.lineWidth = 4; c.fillRect(X - 9, 940, 18, Y - 940); c.strokeRect(X - 9, 940, 18, Y - 940); tab(c, X, Y, 190, 96, s ? '오른손' : '왼손', on);
+        if (on && held < 0) arrow(c, X + (s ? -140 : 140), Y + 10, Math.PI / 2);
+      }
+      c.fillStyle = COLOR.PAPER; c.fillRect(850, 180, 26, 640); c.strokeRect(850, 180, 26, 640); c.fillStyle = COLOR.BEAM; c.fillRect(854, 816 - 632 * (y / HIGH), 18, 632 * (y / HIGH)); // 얼마나 올랐나
+    });
+  });
+  const unhand = hands({
+    down: (x, py) => { if (py < 880) return false; const s = x > 500 ? 1 : 0; if (s !== side || stun > 0) { play('tick'); return true; } held = s; return true; },
+    move: (dx, dy) => { if (held === side) pull = Math.max(pull, clamp(dy / 85, 0, 1)); },
+    up: () => { held = -1; },
+  });
+  const tug = (s) => { if (s === side && stun <= 0 && !auto) auto = 1; };
+  bl.onclick = () => tug(0); br.onclick = () => tug(1);
+  const off = keys({ ArrowLeft: () => tug(0), ArrowRight: () => tug(1) });
+  const out = await loop((dt) => {
+    t += dt; stun = Math.max(0, stun - dt); alertBy(dt * 0.7);
+    if (auto) pull = Math.min(1, pull + dt * 3);
+    const goal = base + pull * STEP, pace = 330 - run.wound * 30, old = y; y = Math.min(goal, y + pace * dt); const going = y - old > 0.4;
+    still = going ? 0.12 : Math.max(0, still - dt);
+    arms[side] = clamp((y - base) / STEP, 0, 1); arms[1 - side] = Math.max(0, arms[1 - side] - dt * 5);
+    if (going && (snd -= dt) <= 0) { snd = 0.3; hiss({ len: 0.07, vol: 0.3, freq: 700 }); buzz(8); }
+    if (pull >= 1 && y >= base + STEP - 0.5) { base = y; side = 1 - side; pull = 0; held = -1; auto = 0; }
+    // 서치라이트: 좌우로 훑고 끝에서 잠깐 쉰다. 경계도가 높을수록 빠르다
+    const fast = (290 + run.alert * 1.8) * (run.timed ? 1 : 0.7);
+    if (rest > 0) rest -= dt; else { lx += dir * fast * dt; if (lx < -200 || lx > 1200) { dir *= -1; lx = clamp(lx, -200, 1200); rest = 0.4 + Math.random() * 1.1; } }
+    const gap = Math.abs(lx - 500), was = lit; lit = gap < 185; near = !lit && gap < 185 + fast * 0.42 && Math.sign(500 - lx) === dir;
+    if (lit && !was) still = 0;
+    if (lit && going && stun <= 0 && (still = 0.12) && gap < 160) {
+      alertBy(18); stun = 1.1; y = Math.max(0, base - STEP); base = y; pull = 0; auto = 0; held = -1; play('siren'); flash(true); shake(1); msg.textContent = '들켰다! 불빛 안에서는 움직이지 마라.';
+    }
+    expect(lit || near || stun > 0 ? 'freeze' : side ? 'climbR' : 'climbL');
+    return y >= HIGH ? 'over' : run.alert >= 100 ? 'shot' : false;
+  });
+  expect(); off(); unhand();
+  if (out === 'over') { play('slap'); await wait(250); }
+  undraw();
+  return out === 'over' ? 0 : Math.max(1, y);
+}
+
+/* ---------- 끌어올리기 (3장) ---------- */
+/** 담 위에서 젖은 옷을 위로 거듭 당겨 가브리엘을 끌어올린다. 시간 안에 올리면 참. */
+export async function haul() {
+  await scene('yard', { light: 'night', beam: 180, view: [500, 440, 0.86], isamu: { x: 430, pose: 'reach', dir: 1, z: 130, size: 0.32, lift: 640, face: 'shout', item: null }, gab: { x: 640, pose: 'hang', dir: -1, z: 150, size: 0.32, lift: 60, face: 'shout', item: null } });
+  const hero = dolls.get('isamu'), pal = dolls.get('gab'), msg = hint('가브리엘이 옷자락을 잡았다. 옷을 잡고 위로 거듭 당겨 끌어올려라!'), b = aid('당긴다'), row = make('div', 'aids'), fuse = make('div', 'fuse'); fuse.innerHTML = '<b></b>'; row.append(b);
+  ui.replaceChildren(msg, ...(run.timed ? [fuse] : []), row);
+  let v = 0.2 + 0.05 * (run.flags.bond ?? 1), t = 0, held = false, last = 0, tugging = 0, snd = 0; // 서로 믿는 만큼 단단히 잡는다
+  const gain = (n) => { v += n * (1 - run.wound * 0.09); tugging = Math.min(1, tugging + n * 6); if ((snd -= n) <= 0) { snd = 0.08; play('thud'); buzz(12); } };
+  const tug = () => gain(0.085);
+  const undraw = over((c) => deep(c, 200, () => {
+    const [x0, y0] = hero.fist, [x1, y1] = pal.fist; c.lineCap = 'round';
+    for (const [w, col] of [[44, 'rgba(20,14,6,.3)'], [38, COLOR.PAPER], [30, COLOR.INK], [22, '#b9b7b0']]) { c.lineWidth = w; c.strokeStyle = col; c.beginPath(); c.moveTo(x0 + (w === 44 ? 10 : 0), y0); c.quadraticCurveTo((x0 + x1) / 2 + Math.sin(t * 5) * 8, (y0 + y1) / 2, x1 + (w === 44 ? 10 : 0), y1); c.stroke(); }
+    const mx = (x0 + x1) / 2, my = (y0 + y1) / 2; tab(c, mx, my, 150, 84, '당기기', true); if (!held) arrow(c, mx + 120, my, -Math.PI / 2);
+    c.fillStyle = COLOR.PAPER; c.strokeStyle = COLOR.INK; c.lineWidth = 5; c.beginPath(); c.rect(190, 330, 34, 480); c.fill(); c.stroke(); c.fillStyle = v < 0.25 ? '#ff5340' : COLOR.BEAM; const u = clamp(v, 0, 1); c.fillRect(194, 806 - 472 * u, 26, 472 * u);
+  }));
+  const unhand = hands({ down: () => { held = true; last = 0; return true; }, move: (dx, dy) => { const up = last - dy; if (up > 0) gain(up * 0.0012); last = dy; }, up: () => { held = false; } });
+  b.onclick = tug; const off = keys({ ' ': tug, Enter: tug, ArrowUp: tug });
+  expect('haul');
+  await loop((dt) => {
+    t += dt; v = Math.max(0, v - dt * 0.2); tugging = Math.max(0, tugging - dt * 3);
+    pal.t.lift = 40 + 440 * Math.min(1, v); hero.t.lean = POSE.reach.lean - tugging * 26; hero.t.f1 = POSE.reach.f1 + tugging * 24;
+    if (run.timed) { fuse.firstChild.style.transform = `scaleX(${clamp(1 - t / 9, 0, 1)})`; fuse.classList.toggle('hot', t > 6); }
+    return v >= 1 || (run.timed && t >= 9);
+  });
+  expect(); off(); unhand(); undraw();
+  return v >= 1;
 }

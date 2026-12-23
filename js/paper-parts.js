@@ -12,6 +12,8 @@ export const RIG = {
   gab: LEFT,
   guard: { ...LEFT, k: 1.02, head: [.74, [.51, .92]], torso: [1, [.5, .92], [.44, .08], [.60, .25]] },
   warden: { ...LEFT, k: 1.03, head: [.74, [.55, .92]], torso: [1.04, [.5, .92], [.44, .08], [.66, .25]], th: [.92, [.5, .12], [.46, .92]] },
+  killer: { ...LEFT, k: 1.1 },
+  mate: LEFT,
   thug: { ...LEFT, k: 1.06, head: [.68, [.68, .85]], torso: [1.04, [.55, .92], [.53, .08], [.52, .25]], th: [.92, [.55, .12], [.30, .92]], sh: [.92, [.68, .07], [.62, .98]] },
 };
 export const PART = { head: 0, torso: 1, ua: 2, fa: 3, th: 4, sh: 5 };
@@ -20,6 +22,7 @@ export const PART = { head: 0, torso: 1, ua: 2, fa: 3, th: 4, sh: 5 };
 export const FACE = {
   isamu: { shout: 'a', hurt: 'b', smile: 'c', startled: 'd' }, boss: { hurt: 'a', dizzy: 'b' },
   gab: { shout: 'a', smile: 'b' }, warden: { smirk: 'a', shout: 'b' }, guard: {}, thug: {},
+  killer: { snarl: 'a', hurt: 'b' }, mate: { shout: 'a', smile: 'b' },
 };
 
 /** 각도는 도. 앞으로 굽히면 +. f 앞팔, b 뒤팔, l 앞다리, m 뒷다리 (1 위, 2 아래). rot: 온몸을 눕힌다. lift: 띄운다 */
@@ -46,6 +49,16 @@ export const POSE = Object.fromEntries(Object.entries({
   trip: { lean: 30, head: -14, f1: 70, f2: 20, b1: 90, b2: 10, l1: 42, l2: -34, m1: -34, m2: -16 },
   lie: { rot: -88, lean: 0, head: 4, f1: 14, f2: 60, b1: 4, b2: 8, l1: 12, l2: -16, m1: 2, m2: -4 },
   kick: { lean: -14, l1: 78, l2: -10, m1: -4, m2: -12, f1: -30, f2: 40, b1: 50, b2: 40 },
+  run: { lean: 18, head: -8, f1: 40, f2: 80, b1: -46, b2: 70, l1: 14, l2: -34, m1: -14, m2: -40 },
+  wary: { lean: 8, head: 4, f1: 30, f2: 40, b1: 14, b2: 40, l1: 16, l2: -16, m1: -14, m2: -10 },
+  up: { lean: 2, head: -12, f1: 172, f2: 4, b1: 150, b2: 16 },
+  boost: { lean: 0, head: -8, f1: 128, f2: 50, b1: 124, b2: 54, l1: 10, m1: -10 },
+  wobble: { lean: 12, head: -10, f1: 128, f2: 40, b1: 124, b2: 40, l1: 30, l2: -44, m1: -4, m2: -34 },
+  reach: { lean: 62, head: -30, f1: 74, f2: 6, b1: 60, b2: 14, l1: 96, l2: -116, m1: 40, m2: -120 },
+  hang: { lean: 0, head: -16, f1: 176, f2: 2, b1: 168, b2: 6, l1: 26, l2: -46, m1: 4, m2: -20 },
+  block: { lean: -4, head: 0, f1: 64, f2: 62, b1: 58, b2: 60, l1: 26, l2: -20, m1: -20, m2: -12 },
+  stab: { lean: 26, head: -14, f1: 92, f2: 8, b1: -34, b2: 60, l1: 46, l2: -42, m1: -34, m2: -6 },
+  land: { lean: 30, head: -20, f1: 44, f2: 30, b1: -30, b2: 40, l1: 80, l2: -112, m1: 40, m2: -100 },
   // 주먹다짐
   duck: { lean: 52, head: -30, f1: 30, f2: 110, b1: 50, b2: 100, l1: 88, l2: -118, m1: 18, m2: -104 },
   wind: { lean: -14, head: 4, f1: -62, f2: 104, b1: 55, b2: 60, l1: 30, l2: -14, m1: -14, m2: -34 },

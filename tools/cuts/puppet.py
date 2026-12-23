@@ -52,8 +52,8 @@ ROOM = (' as a clean background plate for a paper theatre, square picture, eye-l
 
 def draw():
     cast = json.loads((ROOT / 'tools/cuts/scenes.json').read_text())['cast']
-    people = ('isamu', 'c_cell_boss', 'c_ally', 'c_guard_S', 'c_warden_R')
-    prep([cast[p] for p in people] + ['41A'])
+    people = ('isamu', 'c_cell_boss', 'c_ally', 'c_guard_S', 'c_warden_R', 'c_assassin', 'c_riot_leader')
+    prep([cast[p] for p in people] + ['41A', '42D', '45A', '43A', '48A'])
     fight = WORK / 'ref229A-1.png'
     Image.open(ROOT / 'images/anim/229A-1.webp').convert('RGB').save(fight)
     face = lambda name: WORK / f'{cast[name]}p.png'
@@ -84,6 +84,22 @@ def draw():
          ('toy_arms', things('Exactly FOUR arm parts for jointed paper puppets in one row, each hanging straight down, side view, limb ends rounded. (1) upper arm of the warden of the first reference in the LONG sleeve of his light suit jacket, sleeve covering everything from shoulder to elbow; (2) his forearm in the same LONG jacket sleeve from the elbow at the top to a white shirt cuff at the wrist, with his relaxed hand at the bottom; (3) upper arm of the prison guard of the second reference in the LONG sleeve of his dark uniform jacket, from shoulder to elbow; (4) his forearm in the same LONG dark sleeve from the elbow at the top to the wrist, with his hand at the bottom. All at the same scale.'), [made('rig_warden'), made('rig_guard')]),
          ('toy_gh', heads('the dark-skinned young man with short curly hair', 'shouting a warning, mouth wide open, brows down', 'a warm broad smile', 'left'), [made('rig_gab')]),
          ('toy_wh', heads('the warden with long slicked-back hair and thick moustache', 'a sly smirk with a lit cigar in the corner of the mouth', 'furious, shouting, veins on the temple', 'left'), [made('rig_warden')])]]
+    steps += [  # 3장
+        [('rig_crowd', 'Cut-out paper characters for a 2D animation: exactly SIX separate full figures of rioting prisoners in grey prison shirts and trousers, three columns and two rows, each running straight towards the viewer, shouting, some with a raised fist, all different men. Square picture, wide green gaps, nothing touching.' + INK, [WORK / f'{cast["c_riot_leader"]}p.png']),
+         ('bg_corridor', 'A long prison corridor in one-point perspective' + ROOM + ' Barred cell doors standing open along both sides, ceiling lamps in a row.', [WORK / f'{cast["c_riot_leader"]}p.png']),
+         ('rig_killer', body('the big heavy man of the first reference: short tightly curled black hair, thick black chinstrap beard without moustache, scarred brow, cold stare', 'left'), [face('c_assassin'), style]),
+         ('rig_mate', body('an ordinary nervous thin prisoner with short straw-blond hair and round glasses', 'left'), [style]),
+         ('toy_escape', group('Exactly TWO separate full standing figures side by side, front view, same size. Left: the balding riot leader with side hair and goatee of the first reference in grey prison shirt and trousers, shouting, one arm raised high holding a big ring of keys. Right: a tired middle-aged prison doctor in a white coat with glasses, holding a big old open ledger book in both hands, looking down at it.'), [WORK / f'{cast["c_riot_leader"]}p.png', style]),
+         ('toy_suspects', group('Exactly TWO separate full standing figures side by side, front view, from hair to shoes, in grey prison shirts and trousers. Left: the thin gaunt man A of the reference with very short fair hair, hands in his pockets. Right: the big heavy man B of the reference with short black hair and black chinstrap beard, arms crossed. Leave out the letters.'), [WORK / '42Ds.png', face('c_assassin')]),
+         ('toy_climb', things('Parts of ONE cut-out paper puppet of a slim muscular young man climbing a wall, seen straight from BEHIND, bare back, grey prison trousers. Exactly THREE objects side by side, all at the same scale. (1) the back of his black wavy-haired head, bare back and trouser hips in one piece, with NO arms and NO legs; (2) one bare LEFT arm stretched straight up, shoulder at the bottom, hand gripping at the top; (3) one LEFT leg in grey trousers seen from behind, bent at the knee outward to the left, with a black shoe, hip at the top.'), [style]),
+         ('toy_tools', things('Exactly EIGHT objects, four columns and two rows. Top row: a rectangular metal canteen tray with compartments; a pointed knife; an instant photo with a small portrait of a young man with black wavy hair; an iron ring with four keys. Bottom row: a long wet grey short-sleeved prison shirt hanging straight down by its collar; a flat straight steel paper-binder strip with a row of fine saw teeth on one long edge, lying horizontally; a police baton; a searchlight lamp on a stand.'), [style]),
+         ('toy_ward', things('Exactly TWO objects side by side. Left: an old iron hospital bed with white sheet, blanket and pillow, seen straight from the long side, pillow on the left. Right: a tall window grille only: a steel frame with five thick vertical bars, straight front view, the green showing between the bars.'), [style]),
+         ('set_gate', 'The main gate of an old prison at night' + ROOM + ' High brick wall with one big closed iron-studded double gate in the middle, a small guard booth with a lit window at the right, dark night sky above the wall.', [WORK / '45As.png']),
+         ('set_court', 'An empty prison exercise yard by day' + ROOM + ' A high plain concrete wall across the whole picture with barbed wire on top, pale sky, one watchtower far left behind the wall.', [WORK / '42Ds.png']),
+         ('set_ward', 'An empty old prison infirmary room' + ROOM + ' Plaster wall with cracks, one barred window in the upper middle, a wall clock at the left, a plain door at the far right.', [WORK / '48As.png']),
+         ('set_slum', 'A narrow street of a poor shanty town at night' + ROOM + ' Crooked shacks of boards and corrugated iron side by side across the whole width, dark doorways, electric poles with wires, dark night sky.', [WORK / '43As.png'])],
+        [('toy_kh', heads('the big heavy man with short curly black hair and black chinstrap beard', 'an enraged snarl showing his teeth', 'taking a painful blow, eye squeezed shut, mouth open', 'left'), [made('rig_killer')]),
+         ('toy_mh', heads('the thin prisoner with short straw-blond hair and round glasses', 'panicking, mouth wide open', 'relieved small smile', 'left'), [made('rig_mate')])]]
     for step in steps:
         with ThreadPoolExecutor(8) as pool:
             for (name, *_), ok in zip(step, pool.map(lambda j: paint(WORK / f'{j[0]}.png', *j[1:]), step)):
@@ -128,13 +144,17 @@ def paper(name, part, scale, edge=11):
 
 # 인물마다: 부품 그림, 표정 그림(그림마다 둘), 긴소매 팔이 toy_arms의 몇 번째부터인지
 PEOPLE = {'isamu': ('rig_isamu', ['toy_ih', 'toy_ih2']), 'boss': ('rig_boss', ['toy_bh']), 'gab': ('rig_gab', ['toy_gh']),
-          'guard': ('rig_guard', [], 2), 'warden': ('rig_warden', ['toy_wh'], 0), 'thug': ('rig_thug', [])}
+          'guard': ('rig_guard', [], 2), 'warden': ('rig_warden', ['toy_wh'], 0), 'thug': ('rig_thug', []),
+          'killer': ('rig_killer', ['toy_kh']), 'mate': ('rig_mate', ['toy_mh'])}
 # 한 장짜리 종이: 그림, 줄 수, [이름, 높이]. 이름이 없으면 쓰지 않는다
 SINGLE = [('toy_men', 1, [('men', 560)]), ('toy_sit', 1, [('sitL', 400), ('sitR', 400)]), ('toy_laugh', 1, [('laughL', 640), ('laughR', 640)]),
           ('toy_props', 2, [('bread', 150), ('half', 150), ('bowl', 130), ('stool', 260), ('can', 330), ('cigars', 220), ('money', 160), ('iron', 150)]),
-          ('toy_bed', 1, [('bunk', 560), ('blanket', 170), ('bars', 700)]), ('toy_desk', 1, [('chair', 560), ('desk', 370)]), ('toy_turn', 1, [('front', 700), ('back', 700)])]
-OPEN = ('bars', 'bunk', 'stool')
-WALLS = {'wall': 'toy_wall', 'office': 'set_office', 'room': 'set_room'}
+          ('toy_bed', 1, [('bunk', 560), ('blanket', 170), ('bars', 700)]), ('toy_desk', 1, [('chair', 560), ('desk', 370)]), ('toy_turn', 1, [('front', 700), ('back', 700)]),
+          ('rig_crowd', 2, [(f'run{i}', 600) for i in range(1, 7)]), ('toy_escape', 1, [('leader', 770), ('doctor', 690)]), ('toy_suspects', 1, [('thin', 690), ('big', 700)]),
+          ('toy_climb', 1, [('climbB', 420), ('climbA', 404), ('climbL', 404)]), ('toy_ward', 1, [('cot', 330), ('grille', 640)]),
+          ('toy_tools', 2, [('tray', 170), ('knife', 200), ('photo', 170), ('keys', 170), ('shirt', 330), ('strip', 60), ('baton', 260), ('lamp', 230)])]
+OPEN = ('bars', 'bunk', 'stool', 'cot', 'grille', 'keys')
+WALLS = {'wall': 'toy_wall', 'office': 'set_office', 'room': 'set_room', 'corridor': 'bg_corridor', 'gate': 'set_gate', 'court': 'set_court', 'ward': 'set_ward', 'slum': 'set_slum', 'yard': ROOT / 'images/play/wall.webp'}
 
 
 def cut():
@@ -156,7 +176,8 @@ def cut():
             k = tall / p.shape[0]
             pads.append(paper(name, p, k, max(4, round(8 / k))))
     for name, sheet in WALLS.items():
-        wall = cv2.cvtColor(cv2.imread(str(WORK / f'{sheet}.png')), cv2.COLOR_BGR2RGB) * np.array([1, .985, .945])
+        wall = cv2.imread(str(WORK / f'{sheet}.png' if isinstance(sheet, str) else sheet))
+        wall = cv2.cvtColor(wall[:wall.shape[1]], cv2.COLOR_BGR2RGB) * np.array([1, .985, .945])
         Image.fromarray(wall.astype(np.uint8)).resize((1000, 1000), Image.LANCZOS).save(OUT / f'{name}.webp', quality=72, method=4)
         pads.append((name, 0))
     rows = ',\n  '.join(', '.join(f'{n}: {p}' for n, p in pads[i:i + 8]) for i in range(0, len(pads), 8))
