@@ -8,7 +8,7 @@ import { PANELS } from './play-pages.js';
  *  glass: 빛이 스치는 유리의 네 귀(시계 방향). sun: 비스듬한 햇살과 먼지. 액자 속 초상화는 적지 않는다.
  *  이야기에 나오는 차례로 적는다. 동작 그림을 이 차례로 미리 받는다. */
 export const MOTION = {
-  '3A': { sun: true, glass: [[126, 154, 420, 154, 420, 312, 126, 312], [553, 152, 808, 152, 808, 312, 553, 312]] },
+  '217A': { sun: true, glass: [[152, 304, 430, 304, 430, 458, 152, 458], [564, 304, 806, 304, 806, 458, 564, 458]] },
   '215A': { play: [0.45, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.2, 0.2] },
   '216B': { play: [0.9, 0.22, 0.5, 0.2, 0.4, 0.12, 0.3, 0.16, 0.22, 0.2], eyes: [[492, 162, 562, 200]] },
   '2B': { eyes: [[198, 306, 340, 344]] },
@@ -16,6 +16,14 @@ export const MOTION = {
   '3D': { eyes: [[98, 290, 222, 336], [362, 212, 410, 246]], mouth: { at: [140, 344, 198, 386], rest: 1 } },
   '4A': { eyes: [[146, 256, 226, 296], [418, 258, 500, 284]], mouth: { at: [442, 302, 480, 324], rest: 0 }, glass: [[2, 445, 470, 565, 415, 664, 2, 664]] },
   '215B': { play: [0.7, 0.2, 0.22, 0.2, 0.35, 0.16, 0.3, 0.18, 0.25, 0.2], eyes: [[243, 214, 372, 282], [697, 176, 833, 222]] },
+  '218A': { play: [0.6, 0.18, 0.18, 0.18, 0.18, 0.18, 0.18, 0.18, 0.18, 0.25] },
+  '219A': { play: [0.6, 0.18, 0.18, 0.18, 0.18, 0.18, 0.18, 0.18, 0.18, 0.25] },
+  '220A': { play: [0.4, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.18] },
+  '221A': { play: [0.6, 0.18, 0.18, 0.18, 0.18, 0.18, 0.18, 0.18, 0.18, 0.25] },
+  '222A': { play: [0.4, 0.14, 0.14, 0.14, 0.14, 0.14, 0.14, 0.14, 0.14, 0.2] },
+  '223A': { play: [0.6, 0.26, 0.26, 0.26, 0.26, 0.26, 0.26, 0.26, 0.26, 0.36], eyes: [[507, 311, 692, 411]] },
+  '224A': { play: [0.6, 0.18, 0.18, 0.18, 0.18, 0.18, 0.18, 0.18, 0.18, 0.25] },
+  '225A': { play: [0.6, 0.26, 0.26, 0.26, 0.26, 0.26, 0.26, 0.26, 0.26, 0.36] },
 };
 
 const SPOTS = 4, PANES = 2;
@@ -109,8 +117,9 @@ export async function warm(pages) {
   for (const id of Object.keys(MOTION)) if (pages.includes(parseInt(id, 10))) { faceOf(id); await Promise.all(celsOf(id).map((c) => c.decode().catch(() => {}))); }
 }
 
-/** 칸에 움직임을 붙인다. 돌려준 함수를 프레임마다 부른다(초, 말하는 중인가). 움직이지 않는 칸이면 null. */
-export function bring(p, k, leaf, img) {
+/** 칸에 움직임을 붙인다. 돌려준 함수를 프레임마다 부른다(초, 말하는 중인가). 움직이지 않는 칸이면 null.
+ *  onFrame: 새 동작 그림이 나올 때마다 그 번호로 부른다. 마지막 장에서 멈추면 Infinity. */
+export function bring(p, k, leaf, img, onFrame) {
   canvas?.remove();
   const id = p + k, m = MOTION[id];
   if (!m || dead) return null;
@@ -120,7 +129,7 @@ export function bring(p, k, leaf, img) {
   const eyes = (m.eyes ?? []).map((box, i) => ({ box, blink: blinker(1 + i * 0.7) }));
   let t = 0, ready = false, faced = false, mouth = m.mouth?.rest ?? 0, turn = 0, late = 0, now = -1, act = acts.length ? 0 : -1;
   if (acts.length) img.style.visibility = 'hidden'; // 마지막 동작이 먼저 보이지 않게
-  const whole = () => { fill(0, img); gl.uniform4f(at('crop'), x0 / 640, y0 / 938, (x1 - x0) / 640, (y1 - y0) / 938); };
+  const whole = () => { onFrame(Infinity); fill(0, img); gl.uniform4f(at('crop'), x0 / 640, y0 / 938, (x1 - x0) / 640, (y1 - y0) / 938); };
   const setup = () => {
     canvas.width = W; canvas.height = H; gl.viewport(0, 0, W, H);
     Object.assign(canvas.style, { left: `${x0 / 6.4}%`, top: `${y0 / 9.38}%`, width: `${(x1 - x0) / 6.4}%`, height: `${(y1 - y0) / 9.38}%` });
@@ -145,7 +154,7 @@ export function bring(p, k, leaf, img) {
       let left = t, i = 0;
       while (i < acts.length && left >= m.play[i]) left -= m.play[i++];
       i = Math.min(i, now + 1); // 그림을 건너뛰지 않는다
-      if (i === acts.length) { act = -1; t = 0; whole(); } else if (i !== now) { now = i; fill(0, acts[i]); gl.uniform4f(at('crop'), 0, 0, 1, 1); }
+      if (i === acts.length) { act = -1; t = 0; whole(); } else if (i !== now) { now = i; onFrame(i); fill(0, acts[i]); gl.uniform4f(at('crop'), 0, 0, 1, 1); }
     }
     if (m.mouth) { // 말하는 동안 입 모양이 뚝뚝 바뀌고, 끝나면 돌아온다
       if (!talking) mouth = m.mouth.rest;

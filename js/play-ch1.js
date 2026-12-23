@@ -139,7 +139,7 @@ async function stayAwake() {
 export const scenes = {
   async c1() {
     keep('c1'); rain(false);
-    await beat(3, 'A', { from: 'left', tell: '여름, 호머 미술관.' });
+    await beat(217, 'A', { from: 'left', tell: '여름, 호머 미술관.' });
     await beat(215, 'A', { from: 'left', tell: '나는 이곳에서 자랐고, 이곳에서 일한다.' });
     await beat(1, 'A', { say: [[0, '난 이사무 호머. 미국인\n아버지와 일본인 어머니\n사이에서 태어났다.']] });
     await beat(1, 'D', { from: 'right', say: [1] });
@@ -159,7 +159,7 @@ export const scenes = {
     await beat(7, 'A', { ...SUN, from: 'left', say: [0] });
     await beat(7, 'B', { ...SUN, from: 'right', say: [1] });
     await beat(7, 'C', { ...SUN, say: [2] });
-    await beat(7, 'D', { ...SUN, sound: 'thud', tell: '조잡한 기념품 사이에 하나, 손때가 다른 흙인형이 섞여 있다.' });
+    await beat(218, 'A', { ...SUN, tell: '조잡한 기념품 사이에 하나, 손때가 다른 흙인형이 섞여 있다.' });
     const pick = await ask({ text: '흥정하기 전에 무엇을 할까?', names: ['흙인형을 살펴본다', '노점상과 이야기한다'], calmly: true });
     if (pick === 0) {
       run.flags.doll = true;
@@ -168,7 +168,7 @@ export const scenes = {
       run.flags.face = true;
       await beat(7, 'C', { ...SUN, from: 'right', tell: '짙게 그늘진 큰 눈, 뭉툭한 코, 이를 다 드러낸 웃음. 한번 보면 잊기 힘든 얼굴이다.' });
     }
-    await beat(7, 'E', { ...SUN, from: 'left', say: [3], tell: '2달러를 건네는 순간, 광장의 성당에서 종이 네 번 울렸다.' });
+    await beat(219, 'A', { ...SUN, from: 'left', sound2: 'thud', hit: 8, tell: '“2달러로 깎아 드립죠.” 돈을 건네는 순간, 광장의 성당에서 종이 네 번 울렸다.' });
     return 'c1hotel';
   },
   async c1hotel() {
@@ -180,7 +180,7 @@ export const scenes = {
       run.flags.alice = true;
       await beat(37, 'B', { from: 'left', sound: 'keys', say: [[2, '앨리스!\n경찰이 왔어!']], tell: '“이사무? 거기 무슨 일이…” 거기까지였다. 그래도 앨리스는 들었다.' });
     }
-    await beat(8, 'C', { sound: 'crash', shake: true, flash: true });
+    await beat(220, 'A', { sound: 'thud', sound2: 'crash', shake: true, flash: true, hit: 2, tell: '잠금쇠가 터져 나갔다. “아무도 움직이지 마! 가택수색이다!”' });
     if (pick === 0) await beat(8, 'E', { from: 'left', say: [4], alert: 8, tell: '의자 밑에 숨긴 인형은 금세 들켰다. 그런데 서장은 다른 물건은 쳐다보지도 않았다. 처음부터 흙인형만 찾고 있었다.' });
     else {
       await beat(8, 'D', { from: 'right', say: [2, 3] });
@@ -190,7 +190,7 @@ export const scenes = {
     await beat(9, 'B', { from: 'left', sound: 'steps', say: [2] });
     await beat(9, 'C', { from: 'right', sound: 'thud', say: [3] });
     await beat(9, 'D', { sound: 'crash', shake: true, flash: true, say: [5, 4] });
-    await beat(10, 'C', { sound: 'keys', shake: true });
+    await beat(221, 'A', { sound2: 'keys', shake: true, hit: 8, tell: '차가운 쇠가 손목을 물었다. “기다려! 난 아무 짓도 안 했어!”' });
     await beat(10, 'D', { from: 'right', say: [2, 1, 3] });
     await beat(10, 'E', { from: 'up', sound: 'steps', tell: '이렇게 난 체포되었다. 흙인형은 증거물 봉투에 담겨 어디론가 사라졌다.' });
     return 'c1police';
@@ -199,7 +199,7 @@ export const scenes = {
     keep('c1police');
     await beat(14, 'A', { ...LAMP, from: 'left', sound: 'siren', tell: '경찰서 지하, 취조실.' });
     await beat(14, 'B', { ...LAMP, say: [1, 2, 0] });
-    await beat(14, 'C', { ...LAMP, from: 'right', sound: 'swish', flash: true });
+    await beat(222, 'A', { ...LAMP, from: 'right', sound2: 'crash', shake: true, hit: 8, tell: '주먹이 책상을 내리쳤다. “시치미 떼지 마! 물건은 어디서 났어?”' });
     await beat(14, 'E', { ...LAMP, sound: 'slap', shake: true, say: [3] });
     await beat(14, 'F', { ...LAMP, from: 'left', say: [5] });
     await beat(14, 'G', { ...LAMP, say: [6, 4] });
@@ -271,8 +271,8 @@ export const scenes = {
     }
     await beat(37, 'C', { ...CELL, from: 'up', say: [[1, '네 아버지는 죽었다.\n두 달 전,\n비행기 사고로.']] });
     await beat(37, 'B', { ...CELL, sound: 'crash', shake: true, flash: true, say: [2, [3, '아무도 내게\n알려 주지 않았다.']] });
-    if (pick === 0) await beat(37, 'D', { ...CELL, sound: 'beat', tell: '“장례는 치렀다. 바다에 떨어져 시신은 찾지 못했지만.” 전화는 그대로 끊겼다. 시신을 찾지 못했다고?' });
-    else await beat(37, 'D', { ...CELL, sound: 'beat', tell: '전화는 그대로 끊겼다. 아버지가 돌아가셨는데, 왜 흙인형부터 물었을까?' });
+    if (pick === 0) await beat(223, 'A', { ...CELL, sound: 'beat', sound2: 'thud', hit: 8, tell: '“장례는 치렀다. 바다에 떨어져 시신은 찾지 못했지만.” 전화는 그대로 끊겼다. 시신을 찾지 못했다고?' });
+    else await beat(223, 'A', { ...CELL, sound: 'beat', sound2: 'thud', hit: 8, tell: '전화는 그대로 끊겼다. 아버지가 돌아가셨는데, 왜 흙인형부터 물었을까?' });
     return 'c1court';
   },
   async c1court() {
@@ -289,7 +289,7 @@ export const scenes = {
   },
   async c1envoy() {
     keep('c1envoy');
-    await beat(52, 'A', { ...CELL, from: 'left', sound: 'steps' });
+    await beat(224, 'A', { ...CELL, from: 'left', sound: 'steps', tell: '구치소의 밤. 선글라스를 쓴 사내가 철문을 열고 들어와 마주 앉았다.' });
     await beat(52, 'B', { ...CELL, sound: 'beat', say: [[0, '그날 밤, 미국 대사관\n직원이라는 자가\n찾아왔다.']] });
     await beat(53, 'A', { ...CELL, from: 'left', say: [1], tell: '“고향이 어디시오? 아, 시카고! 나도 그 바닷가를 좋아하지.” 시카고에 바다가 있었던가?' });
     await beat(53, 'B', { ...CELL, from: 'right', say: [0, 2] });
@@ -308,7 +308,8 @@ export const scenes = {
       const fresh = !run.clues.includes('envelope');
       await beat(16, 'E', { ...SUN, from: 'up', say: [[3, '그자는 가짜였다.']], tell: `그제야 떠올랐다. 그자가 돈을 쓸어 담던 봉투에${fresh ? '는' : '도'} 호머 미술관의 문장이 찍혀 있었다.`, clue: 'envelope' });
     }
-    await beat(31, 'C', { ...SUN, from: 'up', sound: 'thunder', say: [2], tell: '빈민가 한가운데 솟은 성벽. 문이 등 뒤에서 닫혔다.' });
+    await beat(31, 'C', { ...SUN, from: 'up', sound: 'thunder', say: [2], tell: '빈민가 한가운데 솟은 성벽.' });
+    await beat(225, 'A', { ...SUN, sound: 'steps', sound2: 'crash', shake: true, hit: 9, tell: '죄수복으로 갈아입고 안뜰로 끌려갔다. 등 뒤에서 문이 닫혔다. 바깥의 햇빛이 한 줄로 가늘어지다가 사라졌다.' });
     return ending();
   },
 };

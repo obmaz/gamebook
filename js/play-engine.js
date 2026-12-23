@@ -240,7 +240,7 @@ function fit() {
 }
 new ResizeObserver(fit).observe(stage);
 
-export function show(p, k, { from = 'slam', tint = 'day' } = {}) {
+export function show(p, k, { from = 'slam', tint = 'day' } = {}, onFrame) {
   const all = [...stage.querySelectorAll('.shot')];
   all.slice(0, -1).forEach((e) => e.remove());
   if (shot) {
@@ -256,7 +256,8 @@ export function show(p, k, { from = 'slam', tint = 'day' } = {}) {
   stage.append(el);
   shot = { el, words, p, rect: PANELS[p][k], view: [p, k, tint], talk: false };
   fit();
-  const me = shot, move = calm.matches ? null : bring(p, k, leaf, img);
+  const me = shot, move = calm.matches ? null : bring(p, k, leaf, img, (i) => { if (shot === me) onFrame?.(i); });
+  if (!move) onFrame?.(Infinity);
   if (move) loop((dt) => { if (shot !== me) return true; move(dt, me.talk); return false; });
 }
 
@@ -307,19 +308,21 @@ async function narrate({ el, ink, ghost, text }) {
   return { skip, hurry };
 }
 
-/** 한 칸: 그림이 들어오고, 소리와 흔들림이 터지고, 글이 찍힌 뒤 누르면 넘어간다. */
+/** 한 칸: 그림이 들어오고, 소리와 흔들림이 터지고, 글이 찍힌 뒤 누르면 넘어간다.
+ *  hit: 움직이는 칸에서 몇 번째 동작 그림(0부터)에 sound2, 번쩍임, 흔들림을 맞출지 */
 export async function beat(p, k, o = {}) {
   document.querySelector('.toast')?.remove(); // 지난 단서 알림이 새 칸의 글을 가리지 않게
   const box = o.tell && tellBox(o.tell), first = o.say || !box ? nextButton() : null;
   const foot = make('div', 'foot');
   foot.append(...[box?.el, first].filter(Boolean)); ui.replaceChildren(foot);
-  show(p, k, o);
+  const burst = () => { if (o.flash) flash(o.flash === 'red'); if (o.shake) again(stage, 'shake'); };
+  let struck = false;
+  show(p, k, o, (i) => { if (o.hit && !struck && i >= o.hit) { struck = true; if (o.sound2) play(o.sound2); burst(); } });
   play(o.sound ?? 'swish');
-  if (o.flash) flash(o.flash === 'red');
-  if (o.shake) again(stage, 'shake');
+  if (!o.hit) burst();
   if (o.alert) alertBy(o.alert);
   await wait(o.from === 'slam' || !o.from ? 260 : 380);
-  if (o.sound2) play(o.sound2);
+  if (o.sound2 && !o.hit) play(o.sound2);
   // 글을 다 읽기 전에 누르지 않았다면 speak와 narrate가 기다리던 누름을 그대로 쓴다
   const read = async (next, said) => { next.classList.remove('veil'); await (said && !said.hurry ? said.skip : press()); };
   if (first) {
