@@ -55,11 +55,15 @@ html, body { height: 100%; overflow: hidden; background: var(--night-deep); }
 .rain.on { opacity: 1; }
 
 /* 아래쪽: 자막, 선택지, 조작 */
-.ui { position: relative; z-index: 6; width: min(100%, 900px); margin: auto; min-height: 92px; padding: 10px 16px calc(14px + env(safe-area-inset-bottom)); display: grid; align-content: safe center; gap: 10px; }
+.ui { position: relative; z-index: 6; width: min(100%, 900px); margin: auto; min-height: 112px; padding: 10px 16px calc(14px + env(safe-area-inset-bottom)); display: grid; align-content: safe center; gap: 10px; }
 @media (orientation: portrait) { .ui { max-height: 74dvh; overflow-y: auto; } }
+@media (orientation: portrait) and (max-width: 700px) { .ui { min-height: 160px; } } /* 이야기 네 줄 자리 */
 .sub { margin: 0; padding: 12px 16px; background: var(--paper); color: var(--ink); border: 3px solid var(--ink); font-weight: 700; font-size: 17px; line-height: 1.5; }
 .sub .ghost { visibility: hidden; }
 .next { justify-self: center; min-height: 44px; padding: 0 20px; border: 0; background: none; color: #c6d5e3; }
+.foot { display: grid; align-items: center; } .foot > * { grid-area: 1 / 1; }
+.veil { visibility: hidden; }
+.tell .next { min-height: 0; padding: 0; color: inherit; font-size: 15px; font-weight: 900; white-space: nowrap; } .tell .next::after { color: #b3261e; }
 .next::after { content: ' ▶'; color: var(--beam); }
 .fuse { height: 12px; background: rgb(255 255 255 / .18); }
 .fuse b { display: block; height: 100%; width: 100%; background: var(--beam); transform-origin: left; }

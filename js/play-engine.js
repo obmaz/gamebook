@@ -209,6 +209,7 @@ function frame(el, [x0, y0, x1, y1], s) {
 function fit() {
   const W = stage.clientWidth - 34, H = stage.clientHeight - 26;
   if (shot) {
+    const was = shot.seen;
     const [x0, y0, x1, y1] = shot.rect;
     const w = x1 - x0, h = y1 - y0;
     shot.scale = Math.min(W / w, H / h);
@@ -218,7 +219,11 @@ function fit() {
     frame(shot.el, shot.rect, shot.scale);
     if (pan) { shot.el.style.width = `${W}px`; shot.el.style.setProperty('--pan', `${W - w * shot.scale}px`); }
     shot.el.classList.toggle('pan', pan);
-    shot.pan = pan;
+    shot.seen = { W, H, scale: shot.scale };
+    // 아래 칸의 높이가 달라지면 그림이 튀지 않고 미끄러지듯 자리를 옮긴다
+    if (was && was.W === W && was.H !== H && !calm.matches) {
+      shot.el.animate([{ translate: `-50% calc(-50% + ${(was.H - H) / 2}px)`, scale: was.scale / shot.scale }, { translate: '-50% -50%', scale: 1 }], { duration: 280, easing: 'ease-out' });
+    }
   }
   const doors = [...stage.querySelectorAll('.door')];
   if (doors.length) {
@@ -265,31 +270,32 @@ const press = () => new Promise((done) => {
 export async function speak(p, says) {
   const ids = says.map((x) => (Array.isArray(x) ? x[0] : x));
   let hurry = false;
-  const small = shot.pan || shot.scale * 14.7 < 13; // 휴대폰에서 말풍선 글자가 작으면 자막도 띄운다
   const text = says.map((x) => (Array.isArray(x) ? x[1] : ko.pages[p][x]));
   $('say').textContent = text.join(' ');
-  let sub;
-  if (small) { sub = make('p', 'sub'); sub.setAttribute('aria-hidden', 'true'); ui.replaceChildren(sub); }
   const skip = press().then(() => { hurry = true; });
   for (const [n, i] of ids.entries()) {
     const o = layout[p][i], e = make('p', `${o.inv ? 'inv ' : ''}${o.b ? 'big' : ''}`);
     Object.assign(e.style, { left: `${o.x / 6.4}%`, top: `${o.y / 9.38}%`, fontSize: `${o.s / 6.4}cqw`, lineHeight: `${o.l / 6.4}cqw` });
     shot.words.append(e);
-    const flat = text[n].replace(/\n/g, ' '), before = text.slice(0, n).join(' ').replace(/\n/g, ' ');
     for (let c = 1; c <= text[n].length; c++) {
       if (!hurry && set.speed) await wait(30 / set.speed);
       e.textContent = text[n].slice(0, c);
-      if (small) sub.textContent = `${before} ${flat.slice(0, c)}`;
     }
   }
   return { skip, hurry };
 }
 
-/** 칸 아래에 새로 쓴 이야기를 찍는다. */
-async function narrate(text) {
+const nextButton = () => { const b = make('button', 'next veil', '계속'); b.type = 'button'; return b; };
+/** 칸 아래의 이야기 상자. 글과 단추가 들어갈 자리를 처음부터 잡아 두어, 나중에 나타나도 화면이 움직이지 않는다. */
+function tellBox(text) {
+  const el = make('p', 'sub tell veil'), ink = make('span'), ghost = make('span', 'ghost', text), next = nextButton();
+  el.append(ink, ghost, ' ', next);
+  return { el, ink, ghost, next, text };
+}
+/** 이야기 상자에 글을 한 자씩 찍는다. */
+async function narrate({ el, ink, ghost, text }) {
   let hurry = false;
-  const sub = make('p', 'sub tell'), ghost = make('span', 'ghost', text), ink = make('span');
-  sub.append(ink, ghost); ui.replaceChildren(sub);
+  el.classList.remove('veil');
   $('say').textContent = text;
   const skip = press().then(() => { hurry = true; });
   for (let c = 1; c <= text.length; c++) { if (!hurry && set.speed) await wait(26 / set.speed); ink.textContent = text.slice(0, c); ghost.textContent = text.slice(c); }
@@ -299,7 +305,9 @@ async function narrate(text) {
 /** 한 칸: 그림이 들어오고, 소리와 흔들림이 터지고, 글이 찍힌 뒤 누르면 넘어간다. */
 export async function beat(p, k, o = {}) {
   document.querySelector('.toast')?.remove(); // 지난 단서 알림이 새 칸의 글을 가리지 않게
-  ui.replaceChildren();
+  const box = o.tell && tellBox(o.tell), first = o.say || !box ? nextButton() : null;
+  const foot = make('div', 'foot');
+  foot.append(...[box?.el, first].filter(Boolean)); ui.replaceChildren(foot);
   show(p, k, o);
   play(o.sound ?? 'swish');
   if (o.flash) flash(o.flash === 'red');
@@ -307,22 +315,16 @@ export async function beat(p, k, o = {}) {
   if (o.alert) alertBy(o.alert);
   await wait(o.from === 'slam' || !o.from ? 260 : 380);
   if (o.sound2) play(o.sound2);
-  let said;
-  if (o.say) said = await speak(p, o.say);
-  else if (o.tell) { // 말풍선이 없는 칸은 곧바로 이야기가 나온다
-    said = await narrate(o.tell);
-    if (o.clue) gain(o.clue);
-    o = { ...o, tell: '' };
+  // 글을 다 읽기 전에 누르지 않았다면 speak와 narrate가 기다리던 누름을 그대로 쓴다
+  const read = async (next, said) => { next.classList.remove('veil'); await (said && !said.hurry ? said.skip : press()); };
+  if (first) {
+    await read(first, o.say && await speak(p, o.say));
+    first.remove();
   }
-  const next = make('button', 'next', '계속'); next.type = 'button';
-  if (ui.querySelector('.sub')) ui.append(next); else ui.replaceChildren(next);
-  // 글을 다 읽기 전에 누르지 않았다면 speak가 기다리던 누름을 그대로 쓴다
-  await (said && !said.hurry ? said.skip : press());
-  if (o.tell) {
-    const t = await narrate(o.tell);
+  if (box) { // 말풍선이 없는 칸은 곧바로 이야기가 나온다
+    const said = await narrate(box);
     if (o.clue) gain(o.clue);
-    ui.append(next);
-    await (t.hurry ? press() : t.skip);
+    await read(box.next, said);
   }
 }
 
