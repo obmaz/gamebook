@@ -139,13 +139,16 @@ async function stayAwake() {
 export const scenes = {
   async c1() {
     keep('c1'); rain(false);
-    await beat(3, 'A', { from: 'left', tell: '여름, 호머 미술관. 나는 이곳에서 자랐고, 이곳에서 일한다.' });
+    await beat(3, 'A', { from: 'left', tell: '여름, 호머 미술관.' });
+    await beat(215, 'A', { from: 'left', tell: '나는 이곳에서 자랐고, 이곳에서 일한다.' });
     await beat(1, 'A', { say: [[0, '난 이사무 호머. 미국인\n아버지와 일본인 어머니\n사이에서 태어났다.']] });
-    await beat(1, 'D', { from: 'right', say: [1], tell: '그 무렵 아버지는 밤마다 수장고에 혼자 남아 계셨다. 무엇을 찾는지는 말해 주지 않았다.' });
-    await beat(2, 'B', { from: 'up', say: [2], tell: '다이애나는 아버지가 수장고에서 나올 때마다 복도에 서 있었다.' });
+    await beat(1, 'D', { from: 'right', say: [1] });
+    await beat(216, 'B', { from: 'up', tell: '그 무렵 아버지는 밤마다 수장고에 혼자 남아 계셨다. 무엇을 찾는지는 말해 주지 않았다.' });
+    await beat(2, 'B', { from: 'up', say: [2] });
+    await beat(216, 'A', { from: 'right', tell: '다이애나는 아버지가 수장고에서 나올 때마다 복도에 서 있었다.' });
     await beat(3, 'D', { from: 'right', say: [1], tell: '조수 앨리스. 마야 숫자를 나보다 빨리 읽는 사람이다.' });
     await beat(4, 'A', { from: 'left', say: [1] });
-    await beat(4, 'E', { tell: '마야 사람들은 점 하나로 1을, 막대 하나로 5를 적었다. 막대 하나에 점 셋이면 8. 아버지가 가장 좋아하는 숫자였다.' });
+    await beat(215, 'B', { from: 'right', tell: '마야 사람들은 점 하나로 1을, 막대 하나로 5를 적었다. 막대 하나에 점 셋이면 8. 아버지가 가장 좋아하는 숫자였다.' });
     await beat(5, 'A', { ...SUN, from: 'up', say: [0] });
     await beat(6, 'A', { ...SUN, from: 'left', say: [0] });
     await beat(6, 'D', { ...SUN, from: 'right', say: [2] });

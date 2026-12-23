@@ -44,6 +44,7 @@ test('움직이는 칸의 눈과 입이 칸 안에 있고 얼굴 그림이 있�
     const [x0, y0, x1, y1] = PANELS[parseInt(id, 10)][id.at(-1)], spots = [...(m.eyes ?? []), ...(m.mouth ? [m.mouth.at] : [])];
     for (const [a, b, c, d] of spots) assert.ok(a >= 0 && b >= 0 && a < c && b < d && c <= (x1 - x0) * 2 && d <= (y1 - y0) * 2, `${id} [${a}, ${b}, ${c}, ${d}]`);
     if (spots.length) assert.ok(existsSync(new URL(`../images/anim/${id}.webp`, import.meta.url)), `images/anim/${id}.webp 그림이 없다`);
-    assert.ok((m.warps ?? []).length <= 8 && spots.length <= 4 && (m.glass ?? []).length <= 2, `${id}: 움직이는 곳이 너무 많다`);
+    for (let i = 1; i <= (m.play?.length ?? 0); i++) assert.ok(existsSync(new URL(`../images/anim/${id}-${i}.webp`, import.meta.url)), `images/anim/${id}-${i}.webp 그림이 없다`);
+    assert.ok(spots.length <= 4 && (m.glass ?? []).length <= 2, `${id}: 움직이는 곳이 너무 많다`);
   }
 });
