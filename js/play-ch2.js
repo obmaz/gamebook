@@ -174,7 +174,7 @@ export const scenes = {
   async c2() {
     keep('c2'); rain(false);
     await beat(51, 'A', { ...DUSK, from: 'up', sound: 'steps', tell: 'R형무소 단체 감방. 열 명이 쓸 방에 마흔 명이 뒤엉켜 있다.' });
-    await beat(51, 'B', { ...DUSK, from: 'right', sound: 'keys' });
+    await beat(226, 'A', { ...DUSK, from: 'right', sound: 'keys', sound2: 'crash', shake: true, hit: 7, tell: '간수가 등을 떠밀었다. 쇠문이 닫히자 방 안의 눈이 모두 나를 향했다.' });
     await beat(51, 'C', { ...DUSK, from: 'left', sound: 'thud', shake: true, say: [1, [0, '난 R형무소의\n단체 감방에\n들어가게\n되었다.']] });
     await beat(51, 'D', { ...DUSK, sound: 'crash', say: [3, 2] });
     await beat(51, 'E', { ...DUSK, from: 'right', tell: '콧수염의 사내가 이 방의 두목이다. 그의 눈짓 한 번에 내가 앉을 자리가 사라졌다.' });
@@ -184,6 +184,7 @@ export const scenes = {
     const pick = await ask({ text: '하루에 한 번 나오는 빵이다. 내 몫은 아직 손에 있다.', names: ['반을 나눠 준다', '모른 척 먹는다'], calmly: true });
     if (pick === 0) {
       run.flags.bread = true; bond(1);
+      await beat(227, 'A', { ...DUSK, sound: 'swish', tell: '굳은 빵을 반으로 갈라 내밀었다. 사내는 한참 만에야 손을 뻗었다.' });
       await beat(56, 'E', { from: 'right', say: [[1, '고맙소,\n형제.']], tell: '“가브리엘이오. 여기 오기 전엔 비행기를 고쳤지.” 손톱 밑에 오래된 기름때가 박혀 있다. 내가 이름을 말하자 그의 웃음이 멎었다. “…호머?”' });
       await beat(24, 'D', { ...DUSK, sound: 'beat', tell: '그는 대답 대신 목소리를 낮췄다. “곧 제비뽑기가 있소. 검은 제비는 불에 그슬린 거라 뻣뻣해서, 흔들어도 잘 휘지 않아.”' });
     } else {
@@ -206,7 +207,7 @@ export const scenes = {
     await beat(34, 'C', { ...RIOT, say: [2] });
     await beat(34, 'D', { ...RIOT, sound: 'slap', shake: true, say: [3] });
     if (await drawLot()) {
-      await beat(54, 'A', { ...RIOT, sound: 'beat' });
+      await beat(228, 'A', { ...RIOT, sound: 'beat', sound2: 'thud', hit: 8, tell: '통 속에 손을 넣었다. 손끝에 걸린 것을 천천히 뽑아 들었다.' });
       await beat(54, 'B', { ...RIOT, from: 'right', sound: 'crash', say: [[0, '뭘 뽑았지,\n신입?']], alert: 8 });
       return 'c2mine';
     }
@@ -255,9 +256,10 @@ export const scenes = {
     if (run.flags.mine) {
       await beat(54, 'C', { ...RIOT, sound: 'crash', shake: true, flash: true, say: [1] });
       await beat(54, 'D', { ...RIOT, from: 'left', say: [3] });
+      await beat(229, 'A', { ...RIOT, sound2: 'crash', shake: true, hit: 9, tell: '날아오는 주먹을 피했다. 제 힘에 못 이긴 두목이 벽을 들이받았다. 하지만 상대는 하나가 아니다.' });
       await beat(54, 'E', { ...RIOT, sound: 'slap', shake: true, say: [5] });
       hurt();
-      await beat(25, 'D', { ...RIOT, from: 'left', sound: 'crash', tell: `숨이 막혀 오는 순간, ${run.flags.bread ? '가브리엘이' : '옆자리 사내가'} 사내들 사이로 몸을 던졌다. 나를 도운 사람은 그 하나뿐이었다.` });
+      await beat(230, 'A', { ...RIOT, from: 'left', sound: 'steps', sound2: 'crash', shake: true, hit: 6, tell: `숨이 막혀 오는 순간, ${run.flags.bread ? '가브리엘이' : '옆자리 사내가'} 사내들 사이로 몸을 던졌다. 나를 도운 사람은 그 하나뿐이었다.` });
       await beat(54, 'F', { ...RIOT, from: 'up', sound: 'siren', say: [4], tell: '간수들이 들이닥쳐 두목을 끌고 갔다.' });
     } else {
       await beat(25, 'A', { ...RIOT, sound: 'crash', shake: true, say: [0] });
@@ -318,7 +320,7 @@ export const scenes = {
       await beat(18, 'C', { ...OFFICE, from: 'right', say: [2] });
       await beat(18, 'D', { ...OFFICE, say: [4] });
       await beat(57, 'B', { ...OFFICE, from: 'left', say: [1, [2, '그런 돈이\n있을 리가…']] });
-      await beat(57, 'C', { ...OFFICE, sound: 'beat', tell: '소장이 시가 연기를 뿜었다. “안됐군. 자네를 여기 두는 값으로 매달 돈을 보내는 사람이 있어서 말이야. 그보다는 더 불러야지.”' });
+      await beat(231, 'A', { ...OFFICE, sound: 'beat', tell: '소장이 시가 연기를 뿜었다. “안됐군. 자네를 여기 두는 값으로 매달 돈을 보내는 사람이 있어서 말이야. 그보다는 더 불러야지.”' });
     }
     await beat(55, 'A', { from: 'left', sound: 'swish', tell: 'C호동에는 침대도, 술도, 창문도 있었다. 며칠 만에 처음으로 푹 잤다.' + (run.wound ? ' 상처도 조금 아물었다.' : '') });
     heal();

@@ -212,7 +212,7 @@ export const scenes = {
   async s28() {
     keep('s28'); rain(false);
     await beat(28, 'A', { ...RIOT, sound: 'crash', sound2: 'siren', shake: true, flash: true, say: [0], alert: 10 });
-    await beat(28, 'B', { ...RIOT, from: 'left', sound: 'keys', tell: '누군가 간수의 열쇠를 빼앗았다. 감방 문이 차례로 열린다.' });
+    await beat(232, 'A', { ...RIOT, from: 'left', sound: 'keys', sound2: 'siren', shake: true, hit: 6, tell: '누군가 간수의 열쇠를 빼앗았다. 감방 문이 차례로 열리고 사람들이 복도로 쏟아져 나왔다.' });
     await beat(28, 'C', { ...RIOT, from: 'right', say: [1], tell: meet() });
     await beat(28, 'D', { ...RIOT, sound: 'thud', say: [2] });
     const out = run.flags.cblock
@@ -223,7 +223,7 @@ export const scenes = {
   async s20() {
     keep('s20');
     await beat(20, 'A', { ...RIOT, from: 'left', sound: 'steps', say: [0], alert: 5 });
-    await beat(20, 'B', { ...RIOT, from: 'right', sound: 'steps' });
+    await beat(233, 'A', { ...RIOT, sound: 'steps', tell: '뒤돌아볼 틈도 없이 복도를 달렸다.' });
     await beat(20, 'D', { ...RIOT, sound2: 'siren', tell: '오른쪽에서 군홧발 소리가 울린다. 왼쪽 복도에서는 빗소리만 들린다.' });
     return (await choose(20, 1, 0)) ? 's45' : 's19';
   },
@@ -265,7 +265,7 @@ export const scenes = {
     await beat(44, 'A', { from: 'left', say: [0] });
     await beat(44, 'B', { sound: 'beat' });
     await beat(44, 'C', { sound: 'slap', flash: true, shake: true, say: [1] });
-    await beat(44, 'D', { sound: 'crash', shake: true });
+    await beat(234, 'A', { sound: 'swish', sound2: 'crash', shake: true, flash: true, hit: 8, tell: '식판을 낚아채 앞을 막았다. 칼끝이 쇠를 긁으며 불꽃이 튀었다.' });
     await beat(44, 'E', { from: 'right', say: [[2, '쓰러진 그의 품에서\n사진 한 장이 떨어졌다.']], tell: '내 얼굴이다. 뒷면에는 미술관 주소와 “여름이 가기 전에”라는 글씨. 누가 이걸 보냈을까?' + (run.clues.includes('lady') ? ' 형사가 말한 “그 부인”이 떠올랐다.' : ''), clue: 'photo' });
     await beat(29, 'B', { ...DUSK, tell: '팔을 조금 베였다. 간수는 투덜대며 나를 병동으로 데려갔다.' });
     return 's48';
@@ -306,7 +306,7 @@ export const scenes = {
   },
   async s46() {
     keep('s46'); rain(true);
-    await beat(46, 'A', { ...NIGHT, from: 'left', sound: 'thud' });
+    await beat(235, 'A', { ...NIGHT, from: 'left', sound: 'thud', tell: '두 손을 밟고, 어깨를 밟고 올라섰다. 손끝에서 담 꼭대기까지 아직 한 뼘이 모자란다.' });
     await beat(46, 'B', { ...NIGHT, from: 'up' });
     await beat(46, 'C', { ...NIGHT, say: [0] });
     await beat(46, 'D', { ...NIGHT, from: 'right', say: [1] });
@@ -339,6 +339,7 @@ export const scenes = {
     await beat(27, 'C', { ...NIGHT, sound: 'slap', shake: true, say: [1] });
     if (!(await pull())) return 's27b';
     await beat(27, 'E', { ...NIGHT, from: 'left', sound: 'thud', sound2: 'thunder', flash: true });
+    await beat(236, 'A', { ...NIGHT, sound: 'swish', sound2: 'thud', shake: true, hit: 8, tell: '둘은 나란히 담 밖으로 뛰어내렸다. 젖은 땅이 발바닥을 때렸다. 바깥이다.' });
     return 's43';
   },
   // 가브리엘이 시간을 벌어 준다
