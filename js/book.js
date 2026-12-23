@@ -102,7 +102,7 @@ export const CLASSIC = [5, 11, 12, 13, 15, 62, 63, 65, 66, 67, 75, 90, 114, 115,
 /** original: 글자가 인쇄된 원본 그림. 아니면 글자를 지우고 인물을 새로 그린 그림. */
 export const imageOf = (p, original) => {
   const id = { b1: 'before_001', b2: 'before_002', pro: 'prologue' }[p] ?? String(p).padStart(3, '0');
-  if (original) return `images/hell/hell_${id}.jpg`;
+  if (original) return `images/hell/hell_${id}.webp`;
   return `images/${typeof p !== 'number' || CLASSIC.includes(p) ? 'clean' : 'modern'}/${id}.webp`;
 };
 

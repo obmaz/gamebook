@@ -18,7 +18,7 @@
 
 ## 인물 그림
 
-표지(`images/modern/cover.jpg`)는 제목 글씨를 원본 그대로 두고 그림만 새로 그렸다. 원본은 `images/hell/hell_cover.jpg`.
+표지(`images/modern/cover.jpg`)는 제목 글씨를 원본 그대로 두고 그림만 새로 그렸다. 원본은 `images/hell/hell_cover.webp`.
 
 `tools/cast.json`은 등장인물 28명의 생김새와 페이지별 출연자, 새로 그리지 않은 페이지의 이유를 적은 표다. 다시 그릴 때 같은 사람이 같은 얼굴로 나오도록 이 표를 기준으로 삼는다.
 
@@ -45,7 +45,7 @@
 
 ### 종이 인형극 시험판
 
-`puppet.html`은 주먹다짐 장면을 관절 있는 종이 인형으로 바꿔, 손으로 당겨 피하고 때리게 한 시험판이다. 아직 책이나 인터랙티브에서 이어지지 않고 주소로만 연다. 코드는 `js/puppet.js`, 부품 그림은 `images/puppet/`에 있고 `tools/cuts/puppet.py`가 만든다.
+`puppet.html`은 주먹다짐 장면을 관절 있는 종이 인형으로 바꿔, 손으로 당겨 피하고 때리게 한 시험판이다. 아직 책이나 인터랙티브에서 이어지지 않고 주소로만 연다. 코드는 `js/puppet.js`, 부품 그림은 `images/puppet/`에 있고 `tools/cuts/puppet.py`가 만든다. 전체를 이 방식으로 바꾸는 계획은 `docs/puppet-plan.md`에 있다.
 
 ## 글자 층과 번역
 

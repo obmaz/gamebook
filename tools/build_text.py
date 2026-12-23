@@ -148,7 +148,7 @@ def room(g, box, others, inv):
 
 def page(a):
     p, raw = a
-    g = cv2.imread(str(R/f'images/hell/hell_{p}.jpg'), 0)
+    g = cv2.imread(str(R/f'images/hell/hell_{p}.webp'), 0)
     M, unused = lines(p, raw); B = blocks(M)
     for l in M: erase(g, l)
     if p == '132': g[874:918, 400:590] = 255
