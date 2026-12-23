@@ -59,6 +59,12 @@ export const MOTION = {
   '258A': { play: [0.6, 0.26, 0.26, 0.26, 0.26, 0.26, 0.26, 0.26, 0.26, 0.36] },
   '259A': { play: [0.6, 0.18, 0.18, 0.18, 0.18, 0.18, 0.18, 0.18, 0.18, 0.25] },
   '260A': { play: [0.6, 0.18, 0.18, 0.18, 0.18, 0.18, 0.18, 0.18, 0.18, 0.25] },
+  '261A': { play: [0.4, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.22] },
+  '262A': { play: [0.6, 0.18, 0.18, 0.18, 0.18, 0.18, 0.18, 0.18, 0.18, 0.25] },
+  '263A': { play: [0.6, 0.18, 0.18, 0.18, 0.18, 0.18, 0.18, 0.18, 0.18, 0.25], eyes: [[437, 194, 649, 262]] },
+  '264A': { play: [0.6, 0.28, 0.28, 0.28, 0.28, 0.28, 0.28, 0.28, 0.28, 0.39] },
+  '265A': { play: [0.6, 0.18, 0.18, 0.18, 0.18, 0.18, 0.18, 0.18, 0.18, 0.25] },
+  '266A': { play: [0.6, 0.26, 0.26, 0.26, 0.26, 0.26, 0.26, 0.26, 0.26, 0.36] },
 };
 
 const SPOTS = 4, PANES = 2;
@@ -145,11 +151,14 @@ function blinker(first) {
 }
 
 const cels = {};
+let shown = ''; // 지금 나온 칸. 지나간 칸의 동작 그림은 놓아준다
 const celsOf = (id) => (cels[id] ??= (MOTION[id]?.play ?? []).map((_, i) => { const c = new Image(); c.src = `images/anim/${id}-${i + 1}.webp`; return c; }));
 const has = (i) => i?.complete && i.naturalWidth > 0;
-/** 이 쪽들에서 쓸 그림을 나오는 차례로 한 칸씩 미리 받는다. */
+const loaded = (i) => (i.complete ? null : new Promise((done) => { i.addEventListener('load', done); i.addEventListener('error', done); }));
+/** 이 쪽들에서 쓸 그림을 나오는 차례로 한 칸씩 미리 받는다. 풀지는 않고 받아만 두고, 다른 장의 그림은 놓아준다(휴대폰 메모리). */
 export async function warm(pages) {
-  for (const id of Object.keys(MOTION)) if (pages.includes(parseInt(id, 10))) { faceOf(id); await Promise.all(celsOf(id).map((c) => c.decode().catch(() => {}))); }
+  for (const id of Object.keys(cels)) if (!pages.includes(parseInt(id, 10))) delete cels[id];
+  for (const id of Object.keys(MOTION)) if (pages.includes(parseInt(id, 10))) { faceOf(id); await Promise.all(celsOf(id).map(loaded)); }
 }
 
 /** 칸에 움직임을 붙인다. 돌려준 함수를 프레임마다 부른다(초, 말하는 중인가). 움직이지 않는 칸이면 null.
@@ -157,6 +166,7 @@ export async function warm(pages) {
 export function bring(p, k, leaf, img, onFrame) {
   canvas?.remove();
   const id = p + k, m = MOTION[id];
+  if (shown !== id) { delete cels[shown]; shown = id; }
   if (!m || dead) return null;
   open();
   if (dead) return null;
@@ -189,7 +199,7 @@ export function bring(p, k, leaf, img, onFrame) {
       let left = t, i = 0;
       while (i < acts.length && left >= m.play[i]) left -= m.play[i++];
       i = Math.min(i, now + 1); // 그림을 건너뛰지 않는다
-      if (i === acts.length) { act = -1; t = 0; whole(); } else if (i !== now) { now = i; onFrame(i); fill(0, acts[i]); gl.uniform4f(at('crop'), 0, 0, 1, 1); }
+      if (i === acts.length) { act = -1; t = 0; whole(); } else if (i !== now) { now = i; acts[i + 1]?.decode().catch(() => {}); onFrame(i); fill(0, acts[i]); gl.uniform4f(at('crop'), 0, 0, 1, 1); }
     }
     if (m.mouth) { // 말하는 동안 입 모양이 뚝뚝 바뀌고, 끝나면 돌아온다
       if (!talking) mouth = m.mouth.rest;

@@ -78,9 +78,9 @@ export const scenes = {
   // 경매장
   async i3() {
     keep('i3');
-    await beat(210, 'A', { ...LAMP, sound: 'crash', shake: true, tell: '나는 종이를 반으로 찢었다. 경호원이 움직이기 전에 문을 박차고 뛰었다. 경매장의 불빛이 보인다.' });
+    await beat(261, 'A', { ...LAMP, sound: 'beat', sound2: 'swish', hit: 4, tell: '나는 종이를 반으로 찢었다. 경호원이 움직이기 전에 문을 박차고 뛰었다. 경매장의 불빛이 보인다.' });
     await beat(208, 'A', { ...LAMP, from: 'left', sound: 'swish', tell: '어느새 단상에 선 다이애나가 망치를 들었다. “이 귀한 유물들은 제 남편의 유품입니다…”' });
-    await beat(208, 'B', { ...LAMP, sound: 'crash', shake: true, flash: true, tell: '“이의 있습니다.” 수백 개의 얼굴이 한꺼번에 돌아보았다.' });
+    await beat(262, 'A', { ...LAMP, sound: 'swish', sound2: 'crash', shake: true, flash: true, hit: 4, tell: '“이의 있습니다.” 수백 개의 얼굴이 한꺼번에 돌아보았다.' });
     keep('i3duel');
     return 'i3duel';
   },
@@ -91,8 +91,8 @@ export const scenes = {
   },
   async i4win() {
     const { left, book } = run.flags;
-    await beat(209, 'A', { ...LAMP, sound: 'crash', shake: true, flash: true, tell: run.flags.press ? '사진기 불빛이 연달아 터졌다. 다이애나의 손에서 망치가 떨어졌다.' : '객석에서 누군가 일어섰다. 또 한 사람이 일어섰다. 다이애나의 손에서 망치가 떨어졌다.' });
-    if (!left) await beat(214, 'B', { ...LAMP, from: 'up', sound: 'beat', tell: '그때 뒷문이 열렸다. 앨리스의 부축을 받으며 아버지가 걸어 들어왔다. “오랜만이군, 다이애나.” 경매장이 얼어붙었다.' });
+    await beat(263, 'A', { ...LAMP, sound: 'beat', sound2: 'crash', shake: true, flash: true, hit: 2, tell: run.flags.press ? '사진기 불빛이 연달아 터졌다. 다이애나의 손에서 망치가 떨어졌다.' : '객석에서 누군가 일어섰다. 또 한 사람이 일어섰다. 다이애나의 손에서 망치가 떨어졌다.' });
+    if (!left) await beat(264, 'A', { ...LAMP, from: 'up', sound: 'steps', sound2: 'beat', hit: 9, tell: '그때 뒷문이 열렸다. 앨리스의 부축을 받으며 아버지가 걸어 들어왔다. “오랜만이군, 다이애나.” 경매장이 얼어붙었다.' });
     await beat(209, 'B', { ...NIGHT, from: 'left', sound: 'siren', tell: `${book ? '장부를 받아 든 검사는 첫 장을 넘기다 말고 전화기를 찾았다.' : '더 이상 덮을 수 있는 일이 아니었다.'} 다이애나는 끌려가면서도 나를 돌아보았다. 나는 눈을 피하지 않았다.` });
     return left ? 'i5heir' : 'i5morning';
   },
@@ -101,7 +101,7 @@ export const scenes = {
     const { pair, spot } = run.flags;
     await beat(211, 'B', { ...SUN, from: 'up', sound: 'swish', tell: `여덟 번째 아침. 누명이 벗겨지고, 섬의 문이 열리고, 아버지가 처음으로 커피를 두 잔 마셨다. ${pair || spot ? '가브리엘은 빵을 세 개째 먹고 있다.' : '어제 풀려난 가브리엘은 빵을 세 개째 먹고 있다.'}` });
     await beat(210, 'B', { ...SUN, from: 'left', sound: 'keys', tell: '깨진 흙인형은 풀로 붙여 창가에 두었다. 2달러. 내가 평생 산 것 가운데 가장 비싼 물건이다.' });
-    await beat(211, 'B', { ...SUN, from: 'slam', sound: 'win', tell: '아버지가 식탁을 두드렸다. 드르륵, 똑, 똑, 똑. 이번에는 모두가 대답했다.' });
+    await beat(265, 'A', { ...SUN, sound: 'thud', sound2: 'win', hit: 9, tell: '아버지가 식탁을 두드렸다. 드르륵, 똑, 똑, 똑. 이번에는 모두가 대답했다.' });
     return finale(1, [['아버지', '집에 돌아왔다'], ['다이애나', '재판을 기다린다'], ['무너뜨린 거짓말', `${run.flags.broken}개`]], '모두가 식탁에 둘러앉았다. 이 이야기의 가장 밝은 아침이다.');
   },
   // 엔딩 2
@@ -116,7 +116,7 @@ export const scenes = {
     const { left, pair } = run.flags, friend = luis() >= 2;
     await beat(208, 'A', { ...LAMP, sound: 'thud', tell: '객석은 끝내 내 편이 되지 않았다. 경호원들이 나를 끌어냈다. 다이애나는 망치를 내리쳤다. “다음 물건입니다.”' });
     await beat(207, 'B', { ...NIGHT, from: 'left', sound: 'thunder', tell: '계단에 주저앉은 내 옆에 앨리스가 앉았다. “한 번에 안 되면 천천히 해요. 증인을 찾고, 서류를 모으고, 법정에서 다시 만나는 거예요.”' });
-    await beat(213, 'A', { ...SUN, from: 'up', sound: 'crash', tell: `삼 년이 걸렸다. ${friend ? '루이스가 몰래 적은 공책 네 권' : '섬에서 나온 사람들의 증언 쉰두 통'}이 재판부를 움직였다. 어느 아침, 지옥섬의 문이 안에서부터 열렸다.` });
+    await beat(266, 'A', { ...SUN, from: 'up', sound: 'thud', sound2: 'crash', hit: 4, tell: `삼 년이 걸렸다. ${friend ? '루이스가 몰래 적은 공책 네 권' : '섬에서 나온 사람들의 증언 쉰두 통'}이 재판부를 움직였다. 어느 아침, 지옥섬의 문이 안에서부터 열렸다.` });
     await beat(213, 'A', { ...SUN, from: 'left', sound: 'win', tell: `${left ? '눈부셔 하는 사람들 맨 끝에 아버지가 있었다. 나를 보더니 허공을 두드렸다. 길게 한 번, 짧게 세 번.' : `나온 사람은 모두 백열일곱 명. 아버지${pair ? '와 가브리엘' : ''}가 한 사람씩 이름을 물어 적었다. 이제 아무도 숫자로 불리지 않는다.`}` });
     return finale(5, [['걸린 시간', '삼 년'], ['다이애나', '법정에서 졌다'], ['지옥섬', '문을 닫았다']], '가장 오래 걸렸지만 가장 많은 사람이 나왔다. 단서를 더 모으면 경매장에서 끝낼 수도 있다.');
   },
