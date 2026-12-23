@@ -183,10 +183,10 @@ export const scenes = {
       await beat(37, 'B', { from: 'left', sound: 'keys', say: [[2, '앨리스!\n경찰이 왔어!']], tell: '“이사무? 거기 무슨 일이…” 거기까지였다. 그래도 앨리스는 들었다.' });
     }
     await beat(220, 'A', { sound: 'thud', sound2: 'crash', shake: true, flash: true, hit: 2, tell: '잠금쇠가 터져 나갔다. “아무도 움직이지 마! 가택수색이다!”' });
-    if (pick === 0) await beat(8, 'E', { from: 'left', say: [4], alert: 8, tell: '의자 밑에 숨긴 인형은 금세 들켰다. 그런데 서장은 다른 물건은 쳐다보지도 않았다. 처음부터 흙인형만 찾고 있었다.' });
+    if (pick === 0) await beat(8, 'E', { from: 'left', say: [[4, '서장님!\n도난품을\n발견했습니다!']], alert: 8, tell: '의자 밑에 숨긴 인형은 금세 들켰다. 그런데 서장은 다른 물건은 쳐다보지도 않았다. 처음부터 흙인형만 찾고 있었다.' });
     else {
       await beat(8, 'D', { from: 'right', say: [2, 3] });
-      await beat(8, 'E', { from: 'left', say: [4] });
+      await beat(8, 'E', { from: 'left', say: [[4, '서장님!\n도난품을\n발견했습니다!']] });
     }
     await beat(9, 'A', { say: [1, 0] });
     await beat(9, 'B', { from: 'left', sound: 'steps', say: [2] });
@@ -282,7 +282,7 @@ export const scenes = {
     const { signed } = run.flags;
     await beat(39, 'A', { ...CELL, from: 'left', say: [0] });
     await beat(39, 'B', { ...CELL, from: 'right', say: [signed ? 1 : [1, '서명하지 않은 건\n잘한 일입니다.']] });
-    await beat(39, 'E', { ...CELL, sound: 'thud', say: [5, 4] });
+    await beat(39, 'E', { ...CELL, sound: 'thud', say: [5, [4, '어떻게 되든\n철저하게 싸우겠어!']] });
     await beat(58, 'A', { from: 'up', say: [0] });
     await beat(58, 'D', { from: 'left', sound: 'thud', say: [3, 2] });
     await beat(58, 'E', { sound: 'crash', shake: true, say: [4] });
