@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { PANELS, PAGES, imageOf } from '../js/play-pages.js';
+import { PANELS, PAGES, PLACES, REDRAWN, imageOf } from '../js/play-pages.js';
 import { MOTION } from '../js/play-motion.js';
 import { FACES } from '../js/play-faces.js';
 
@@ -14,7 +14,7 @@ const source = files.map((f) => [f, readFileSync(new URL(f, js), 'utf8')]);
 test('쓰는 칸과 그림이 모두 있다', () => {
   for (const [f, s] of source) for (const [, p, k] of s.matchAll(/(?:beat|show)\((\d+), '([A-Z]\w*)'/g)) {
     assert.ok(PANELS[p]?.[k], `${f}: ${p}${k} 칸이 없다`);
-    assert.ok(existsSync(new URL(`../${imageOf(+p)}`, import.meta.url)), `${imageOf(+p)} 그림이 없다`);
+    assert.ok(existsSync(new URL(`../${imageOf(+p, k)}`, import.meta.url)), `${imageOf(+p, k)} 그림이 없다`);
   }
 });
 
@@ -25,7 +25,7 @@ test('말풍선 글이 보이는 칸 안에서 시작한다', () => {
     let depth = 0, end = at + 5; do { const c = rest[end++]; if (c === '[') depth++; if (c === ']') depth--; } while (depth && end < rest.length);
     const list = rest.slice(at + 5, end), ids = [...list.matchAll(/(?:^\[|, )(\d+)(?=[,\]])|\[(\d+), /g)].map((m) => +(m[1] ?? m[2]));
     const [x0, y0, x1, y1] = PANELS[p][k];
-    for (const i of ids) { const o = layout[p]?.[i]; if (!o || o.x < x0 - 6 || o.x > x1 - 20 || o.y < y0 - 12 || o.y > y1 - 8) lost.push(`${f} ${p}${k} ${i}번 ${o ? `(${o.x}, ${o.y})` : '없음'} 칸 [${PANELS[p][k]}]`); }
+    for (const i of ids) { const o = layout[p]?.[i] && { ...layout[p][i], ...PLACES[p + k]?.[i] }; if (!o || o.x < x0 - 6 || o.x > x1 - 20 || o.y < y0 - 12 || o.y > y1 - 8) lost.push(`${f} ${p}${k} ${i}번 ${o ? `(${o.x}, ${o.y})` : '없음'} 칸 [${PANELS[p][k]}]`); }
   }
   assert.deepEqual(lost, []);
 });

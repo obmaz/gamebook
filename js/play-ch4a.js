@@ -415,7 +415,7 @@ const JOB = {
     if (spot === 0) {
       await beat(105, 'E', { ...NIGHT, sound: 'thud', say: [4] });
       await beat(105, 'F', { ...NIGHT, sound: 'crash', shake: true, flash: true });
-    } else await beat(105, 'C', { ...NIGHT, sound: 'crash', shake: true, flash: true, tell: '“이건 뭐지?” 베개 밑으로 들어온 손이 멈췄다.' });
+    } else await beat(105, 'C', { ...NIGHT, sound: 'crash', shake: true, flash: true, say: [[1, '이건\n뭐지?']], tell: '베개 밑으로 들어온 손이 멈췄다.' });
     // 종이와 본은 남아 있어 풀만 모으면 다시 만들 수 있다
     s.glue = false;
     return lose('심심해서 만든 장난감이라고 우겼다. 간수는 종이 열쇠를 바닥에 짓이기고 나갔다. 종이는 주워 모았지만 풀과 기름은 다시 모아야 한다.');
@@ -435,7 +435,7 @@ const JOB = {
   },
   async rest() {
     heal();
-    await beat(74, 'D', { ...DUSK, from: 'up', sound: 'swish', tell: '하루를 통째로 잤다. 욱신거리던 상처가 조금 아물었다. 창살 사이로 별이 보인다.' });
+    await beat(74, 'D', { ...DUSK, from: 'up', sound: 'swish', say: [[2, '이제 좀\n살 것 같군.']], tell: '하루를 통째로 잤다. 욱신거리던 상처가 조금 아물었다. 창살 사이로 별이 보인다.' });
   },
 };
 

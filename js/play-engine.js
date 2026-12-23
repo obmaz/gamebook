@@ -1,7 +1,7 @@
 // 새 이야기의 놀이판: 칸 연출, 소리, 갈림길, 상태와 저장. 장면은 play-ch*.js에 있다.
 // 줄거리와 규칙은 docs/story-plan.md에 있다.
 // 잘못 골라도 끝나지 않는다: 다른 길로 이어지고 상처와 경계도가 남는다.
-import { PANELS, imageOf } from './play-pages.js';
+import { PANELS, PLACES, imageOf, imagesOf } from './play-pages.js';
 import { bring, lifeOf, warm } from './play-motion.js';
 
 const json = (f) => fetch(`text/${f}.json?v=4`).then((r) => { if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); });
@@ -265,7 +265,7 @@ export function show(p, k, { from = 'slam', tint = 'day', say } = {}, onFrame) {
   }
   const el = make('div', `shot push in-${from}`);
   const leaf = make('div', 'leafin'), img = new Image();
-  img.src = imageOf(p); img.alt = '';
+  img.src = imageOf(p, k); img.alt = '';
   const words = make('div', 'words halo'), dye = make('div', `tint ${tint}`);
   leaf.append(img, words); el.append(leaf, dye);
   stage.append(el);
@@ -300,9 +300,9 @@ const LEAST = 12; // 말풍선 글씨가 이보다 작아 보이면 키운다. �
 /** 말풍선 글을 자리에 놓고(아직 비어 있다) 칸을 글에 맞춘다. 글이 칸 밖으로 나가 잘리지 않게 안쪽으로 당긴다.
  *  says: 원문 순번, 또는 그 자리에 새 글을 넣을 때 [순번, 글]. 단위는 640×938 기준 */
 function write(says) {
-  const { p, words, rect: [x0, y0, x1, y1] } = shot, gap = 9;
+  const { p, words, rect: [x0, y0, x1, y1] } = shot, gap = 7, moved = PLACES[p + shot.view[1]];
   shot.lines = says.map((x) => {
-    const [i, text] = Array.isArray(x) ? x : [x, ko.pages[p][x]], o = layout[p][i], e = make('p', `${o.inv ? 'inv ' : ''}${o.b ? 'big' : ''}`, text);
+    const [i, text] = Array.isArray(x) ? x : [x, ko.pages[p][x]], o = { ...layout[p][i], ...moved?.[i] }, e = make('p', `${o.inv ? 'inv ' : ''}${o.b ? 'big' : ''}`, text);
     words.append(e);
     return { i, o, e, text };
   });
@@ -313,8 +313,8 @@ function write(says) {
       let [w, h] = size(grow);
       const by = Math.min(1, (x1 - x0 - gap * 2) / w, (y1 - y0 - gap * 2) / h), off = (1 - 1 / grow) / 2;
       if (by < 1) [w, h] = size(grow * by);
-      const left = clamp(o.x - w * off, x0 + gap, x1 - gap - w);
-      e.style.left = `${left / 6.4}%`; e.style.top = `${clamp(o.y - h * off, y0 + gap, y1 - gap - h) / 9.38}%`;
+      const left = clamp(o.x - w * off, x0 + gap, x1 - gap - w), lead = ((o.l - o.s) * grow * by) / 2; // 글자 위아래에 남는 줄 간격
+      e.style.left = `${left / 6.4}%`; e.style.top = `${clamp(o.y - h * off, y0 + gap - lead, y1 - gap - h + lead) / 9.38}%`;
       shot.text = [Math.min(shot.text[0], left), Math.max(shot.text[1], left + w)];
     }
     shot.seen = null; // 칸을 처음 놓는 것처럼 다시 맞춘다
@@ -406,7 +406,7 @@ export async function ask({ text, names: labels, late = 0, doors, calmly }) {
     const row = make('div', 'doors');
     doors.forEach(([dp, dk], i) => {
       const b = make('button', 'door'), leaf = make('div', 'leafin'), img = new Image();
-      img.src = imageOf(dp); img.alt = '';
+      img.src = imageOf(dp, dk); img.alt = '';
       leaf.append(img); b.append(leaf, make('div', 'tint'), make('span', '', `${'ABC'[i]}. ${labels[i]}`));
       b.rect = PANELS[dp][dk]; b.onclick = () => { pick = i; };
       row.append(b);
@@ -556,9 +556,9 @@ export function leave(to) {
 /** 앞으로 나올 쪽의 그림을 나오는 차례로 두 장씩 미리 받는다. 장이 바뀌면 앞 장의 것은 그만 받는다. */
 let queue = [];
 export function preload(pages) {
-  const mine = queue = [...pages];
+  const mine = queue = imagesOf(pages);
   if (!calm.matches) warm(pages);
-  const next = () => { if (mine !== queue || !mine.length) return; const i = new Image(); i.fetchPriority = 'low'; i.onload = i.onerror = next; i.src = imageOf(mine.shift()); };
+  const next = () => { if (mine !== queue || !mine.length) return; const i = new Image(); i.fetchPriority = 'low'; i.onload = i.onerror = next; i.src = mine.shift(); };
   next(); next();
 }
 alertBy(0); drawWound();

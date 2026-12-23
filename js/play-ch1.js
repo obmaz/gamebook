@@ -1,6 +1,6 @@
 // 1장 「함정」. 2달러짜리 흙인형 하나로 모든 것을 잃는다. 무엇을 보고 무엇을 견뎠는지가 뒤에 남는다.
 import {
-  run, stage, ui, wait, make, clamp, loop, play, hiss, rain, again, flash, alertBy, hurt, clear, show, beat, ask, hint,
+  run, stage, ui, wait, make, clamp, loop, play, hiss, rain, again, flash, alertBy, hurt, clear, show, speak, beat, ask, hint,
   pic, button, keep, report, onward, ready, route,
 } from './play-engine.js';
 
@@ -83,6 +83,7 @@ async function findLie() {
     ['트렁크에서는 코카인도 나왔다.'],
   ].sort(() => Math.random() - 0.5);
   show(38, 'A', LAMP);
+  await speak([[0, '아직도\n버틸 셈이야?'], [1, '어서\n불란 말이다!']]);
   const msg = hint('형사들의 말 가운데 시간이 맞지 않는 것이 있다. 짚어 내라!');
   const box = make('div', 'lines');
   let done = false, miss = 0;
@@ -106,6 +107,7 @@ async function findLie() {
 /** 눈꺼풀이 내려온다. 눌러서 뜨되, 불빛이 번쩍일 때 뜨면 눈이 부셔 오히려 감긴다. 버티면 참. */
 async function stayAwake() {
   show(47, 'C', { from: 'up', tint: 'lamp' });
+  await speak([2]);
   const lids = make('div', 'lids'); lids.append(make('i'), make('i'));
   stage.append(lids);
   const say = '잠들면 진다. 눌러서 눈을 떠라. 불빛이 번쩍이면 누르지 말고 견딘다!';
@@ -166,7 +168,7 @@ export const scenes = {
       await beat(4, 'B', { ...SUN, sound: 'keys', say: [[0, '안에서 뭔가\n바스락거린다.']], tell: '발바닥에는 막대 하나와 점 셋이 새겨져 있다. 8. 누군가 나중에 새긴 자국이다.' });
     } else {
       run.flags.face = true;
-      await beat(7, 'C', { ...SUN, from: 'right', tell: '짙게 그늘진 큰 눈, 뭉툭한 코, 이를 다 드러낸 웃음. 한번 보면 잊기 힘든 얼굴이다.' });
+      await beat(7, 'C', { ...SUN, from: 'right', say: [[2, '또 들러요,\n손님!']], tell: '짙게 그늘진 큰 눈, 뭉툭한 코, 이를 다 드러낸 웃음. 한번 보면 잊기 힘든 얼굴이다.' });
     }
     await beat(219, 'A', { ...SUN, from: 'left', sound2: 'thud', hit: 8, tell: '“2달러로 깎아 드립죠.” 돈을 건네는 순간, 광장의 성당에서 종이 네 번 울렸다.' });
     return 'c1hotel';
@@ -204,7 +206,7 @@ export const scenes = {
     await beat(14, 'F', { ...LAMP, from: 'left', say: [5] });
     await beat(14, 'G', { ...LAMP, say: [6, 4] });
     const miss = await findLie();
-    await beat(14, 'G', { ...LAMP, sound: 'crash', say: [[6, '난 네 시에\n샀다!']], tell: '“종이 네 번 울렸어. 밀고는 세 시였다며? 사지도 않은 인형을 어떻게 신고하지?”' });
+    await beat(14, 'G', { ...LAMP, sound: 'crash', say: [[6, '난 네 시에\n샀다!'], [4, '밀고는\n세 시였다며?']], tell: '“종이 네 번 울렸어. 사지도 않은 인형을 어떻게 신고하지?”' });
     if (!miss) alertBy(-12);
     await beat(49, 'E', { ...LAMP, from: 'right', tell: miss ? '두 형사는 못 들은 척 서류를 넘겼다. “…노점상 얼굴이나 대 봐.”' : '두 형사가 서로를 쳐다보았다. 콧수염 형사의 목소리가 작아졌다. “…노점상 얼굴이나 대 봐.”' });
     const right = await identikit();

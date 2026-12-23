@@ -188,7 +188,7 @@ export const scenes = {
       await beat(56, 'E', { from: 'right', say: [[1, '고맙소,\n형제.']], tell: '“가브리엘이오. 여기 오기 전엔 비행기를 고쳤지.” 손톱 밑에 오래된 기름때가 박혀 있다. 내가 이름을 말하자 그의 웃음이 멎었다. “…호머?”' });
       await beat(24, 'D', { ...DUSK, sound: 'beat', tell: '그는 대답 대신 목소리를 낮췄다. “곧 제비뽑기가 있소. 검은 제비는 불에 그슬린 거라 뻣뻣해서, 흔들어도 잘 휘지 않아.”' });
     } else {
-      await beat(28, 'C', { tint: 'dusk', from: 'right', tell: '사내의 눈이 내 가슴의 이름표에 멎었다. “호머”. 그는 무슨 말을 하려다가 입을 다물었다.' });
+      await beat(28, 'C', { tint: 'dusk', from: 'right', say: [[1, '호머...?\n자네, 혹시...']], tell: '사내의 눈이 내 가슴의 이름표에 멎었다. 그는 무슨 말을 하려다가 입을 다물었다.' });
     }
     return 'c2night';
   },
