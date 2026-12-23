@@ -2,6 +2,7 @@
 // 줄거리와 규칙은 docs/story-plan.md에 있다.
 // 잘못 골라도 끝나지 않는다: 다른 길로 이어지고 상처와 경계도가 남는다.
 import { PANELS, imageOf } from './play-pages.js';
+import { bring, warm } from './play-motion.js';
 
 const json = (f) => fetch(`text/${f}.json?v=4`).then((r) => { if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); });
 const [layout, ko] = await Promise.all([json('layout'), json('ko')]);
@@ -253,8 +254,10 @@ export function show(p, k, { from = 'slam', tint = 'day' } = {}) {
   const words = make('div', 'words halo'), dye = make('div', `tint ${tint}`);
   leaf.append(img, words); el.append(leaf, dye);
   stage.append(el);
-  shot = { el, words, p, rect: PANELS[p][k], view: [p, k, tint] };
+  shot = { el, words, p, rect: PANELS[p][k], view: [p, k, tint], talk: false };
   fit();
+  const me = shot, move = calm.matches ? null : bring(p, k, leaf, img);
+  if (move) loop((dt) => { if (shot !== me) return true; move(dt, me.talk); return false; });
 }
 
 /** 화면을 누르거나 스페이스, 엔터, → 를 누를 때까지 */
@@ -272,7 +275,8 @@ export async function speak(p, says) {
   let hurry = false;
   const text = says.map((x) => (Array.isArray(x) ? x[1] : ko.pages[p][x]));
   $('say').textContent = text.join(' ');
-  const skip = press().then(() => { hurry = true; });
+  const skip = press().then(() => { hurry = true; }), me = shot;
+  me.talk = true;
   for (const [n, i] of ids.entries()) {
     const o = layout[p][i], e = make('p', `${o.inv ? 'inv ' : ''}${o.b ? 'big' : ''}`);
     Object.assign(e.style, { left: `${o.x / 6.4}%`, top: `${o.y / 9.38}%`, fontSize: `${o.s / 6.4}cqw`, lineHeight: `${o.l / 6.4}cqw` });
@@ -282,6 +286,7 @@ export async function speak(p, says) {
       e.textContent = text[n].slice(0, c);
     }
   }
+  me.talk = false;
   return { skip, hurry };
 }
 
@@ -497,6 +502,7 @@ export function leave(to) {
 let queue = [];
 export function preload(pages) {
   const mine = queue = [...pages];
+  if (!calm.matches) warm(pages);
   const next = () => { if (mine !== queue || !mine.length) return; const i = new Image(); i.fetchPriority = 'low'; i.onload = i.onerror = next; i.src = imageOf(mine.shift()); };
   next(); next();
 }
