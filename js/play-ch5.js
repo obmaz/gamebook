@@ -163,7 +163,7 @@ export const scenes = {
     await beat(121, 'A', { ...DUSK, from: 'left', sound: 'steps', say: [0] });
     await beat(121, 'B', { ...DUSK, say: [1, 2] });
     await beat(121, 'C', { ...DUSK, sound: 'crash', shake: true, flash: true, say: [3] });
-    await beat(121, 'D', { ...DUSK, from: 'right', say: [4], tell: '코르테로는 내 이름표를 한참 들여다보았다. “호머라. 이 섬에 호머가 하나 더 늘었군.” 그러고는 입을 다물었다.' });
+    await beat(247, 'A', { ...DUSK, from: 'right', sound: 'beat', tell: '코르테로는 곤봉 끝으로 내 턱을 들고 이름표를 한참 들여다보았다. “호머라. 이 섬에 호머가 하나 더 늘었군.” 그러고는 입을 다물었다.' });
     await beat(138, 'A', { ...DUSK, from: 'up', sound: 'steps', say: [[0, 'D블록.\n문이 모두 쇠로 되어 있다.']] });
     await beat(138, 'D', { ...DUSK, sound: 'keys', say: [2], tell: '내 방은 7호. 오른쪽은 빈 벽이고, 왼쪽 방에는 이름표가 없다. 8이라는 숫자뿐이다.' });
     return 'f2';
@@ -175,7 +175,7 @@ export const scenes = {
     await beat(146, 'A', { ...NIGHT, from: 'right', sound: 'beat', tell: '드르륵. 똑, 똑, 똑. 사람이 벽을 두드리는 소리다. 긴 소리 하나에 짧은 소리 셋. 어디선가 본 모양이다.' });
     const miss = await knock();
     if (miss >= 3) alertBy(8);
-    await beat(146, 'B', { ...NIGHT, sound: 'beat', tell: `막대는 5, 점은 1. 마야 숫자다. 이런 섬에서, 고고학자나 아는 숫자로 말을 거는 사람이 있다.${run.flags.doll ? ' 흙인형 발바닥의 8과 똑같은 8이다.' : ''}` });
+    await beat(248, 'A', { ...NIGHT, sound: 'beat', sound2: 'thud', hit: 9, tell: `막대는 5, 점은 1. 마야 숫자다. 이런 섬에서, 고고학자나 아는 숫자로 말을 거는 사람이 있다.${run.flags.doll ? ' 흙인형 발바닥의 8과 똑같은 8이다.' : ''}` });
     await beat(158, 'A', { ...NIGHT, from: 'right', tell: miss ? '벽 너머에서 기침 소리가 났다. 늙은 사람이다. 오늘은 여기까지라는 듯 소리가 멎었다.' : '벽 너머에서 낮게 웃는 소리가 났다. 늙은 사람이다. 오랜만에 말이 통하는 상대를 만난 것처럼.' });
     return 'f3';
   },
@@ -212,7 +212,7 @@ export const scenes = {
   // 루이스
   async f4() {
     keep('f4');
-    await beat(211, 'A', { ...NIGHT, from: 'left', sound: 'keys', tell: `한밤에 감시창이 열렸다. 젊은 간수${run.flags.harbor ? ' 루이스다' : '다. 가슴에 루이스라고 적혀 있다'}. “당신, 8호하고 이야기하지? 그 노인은 기록에 없어. 이름도, 죄목도.” 목소리가 떨렸다.` });
+    await beat(249, 'A', { ...NIGHT, from: 'left', sound: 'keys', tell: `한밤에 감시창이 열렸다. 젊은 간수${run.flags.harbor ? ' 루이스다' : '다. 가슴에 루이스라고 적혀 있다'}. “당신, 8호하고 이야기하지? 그 노인은 기록에 없어. 이름도, 죄목도.” 목소리가 떨렸다.` });
     await beat(130, 'C', { ...NIGHT, from: 'right', sound: 'beat', tell: '열쇠는 그의 가슴께에 있다. 문은 아직 잠기지 않았다. 손을 뻗으면 닿을 거리다.' });
     const way = await ask({ text: '루이스를 어떻게 할까?', names: ['말을 건넨다', '인질로 잡는다', '모른 척한다'], late: 2 });
     return ['f4talk', 'f4hostage', 'f4silent'][way];
@@ -270,7 +270,7 @@ export const scenes = {
       await beat(153, 'C', { ...DUSK, sound: 'thud', say: [[2, '꿈쩍도\n안 해.']], tell: '물로는 겉만 붉어질 뿐이다. 몇 주를 버렸다. 바닷가의 배는 왜 그렇게 빨리 녹슬던가. 소금이다. 스프는 짜다.' });
     }
     const caught = await rust();
-    await beat(169, 'B', { ...DUSK, sound: 'crash', shake: true, tell: caught ? '들킬 때마다 처음부터 다시 했다. 그래도 볼트는 삭았다. 수갑이 두 쪽으로 갈라졌다.' : '어느 아침, 볼트가 가루처럼 부서졌다. 수갑이 두 쪽으로 갈라졌다.' });
+    await beat(250, 'A', { ...DUSK, sound: 'keys', sound2: 'crash', shake: true, hit: 6, tell: caught ? '들킬 때마다 처음부터 다시 했다. 그래도 볼트는 삭았다. 수갑이 두 쪽으로 갈라졌다.' : '어느 아침, 볼트가 가루처럼 부서졌다. 수갑이 두 쪽으로 갈라졌다.' });
     await beat(169, 'D', { ...NIGHT, from: 'left', sound: 'crash', shake: true, tell: '감시창의 쇠틀이 통째로 빠졌다. 머리가 나가면 몸도 나간다.' });
     await beat(169, 'E', { ...NIGHT, from: 'right', sound: 'swish', say: [[1, '복도는 비어 있다.']], tell: luis() >= 2 ? '당직 책상 위에 열쇠 꾸러미가 놓여 있다. 누군가 일부러 두고 간 것처럼. 8이라고 적힌 열쇠가 맨 위에 있었다.' : '당직 간수는 술에 취해 자고 있다. 허리에서 8이라고 적힌 열쇠를 떼어 냈다.' });
     return 'f7';
@@ -286,7 +286,7 @@ export const scenes = {
   },
   async f7() {
     await beat(204, 'A', { ...NIGHT, from: 'up', sound: 'thunder', tell: '8호실. 노인이 벽에 이마를 대고 아직도 숫자를 두드리고 있다. 막대 하나, 점 셋. 그 손을 나는 안다.' });
-    await beat(204, 'A', { ...LAMP, from: 'slam', sound: 'beat', tell: '“…이사무냐?”' });
+    await beat(251, 'A', { ...LAMP, sound: 'beat', tell: '“…이사무냐?”' });
     return ending();
   },
 };

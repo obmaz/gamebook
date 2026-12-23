@@ -175,7 +175,7 @@ async function leap() {
 export const scenes = {
   async d1() {
     keep('d1'); rain(false);
-    await beat(43, 'C', { ...NIGHT, from: 'left', sound: 'steps', tell: '비가 그쳤다. 가브리엘은 이 빈민가를 제 손바닥처럼 알았다. 나는 그의 등만 보고 달렸다.' });
+    await beat(242, 'A', { ...NIGHT, from: 'left', sound: 'steps', tell: '비가 그쳤다. 가브리엘은 이 빈민가를 제 손바닥처럼 알았다. 나는 그의 등만 보고 달렸다.' });
     await beat(43, 'D', { ...NIGHT, from: 'right', sound: 'siren', say: [3], alert: 10 });
     await beat(43, 'E', { ...NIGHT, sound: 'steps', shake: true, tell: '“담벼락을 봐, 형제! 저거 네 얘기 아니야?” 달리던 그가 벽보 한 장을 가리켰다.' });
     await beat(107, 'C', { ...NIGHT, sound: 'beat', tell: '막대 하나에 점 셋. 마야 숫자 8. 그 아래에 전화번호가 적혀 있다. 이런 식으로 나를 부를 사람은 하나뿐이다.' });
@@ -206,7 +206,7 @@ export const scenes = {
   },
   async d2jump() {
     if (await hop(false)) {
-      await beat(88, 'C', { ...NIGHT, sound: 'thud', shake: true, tell: '쇠사다리가 손바닥에 감겼다. 위에서 가브리엘이 옷깃을 잡아끌었다.' });
+      await beat(243, 'A', { ...NIGHT, sound: 'steps', sound2: 'thud', shake: true, hit: 4, tell: '가브리엘의 손이 내 손목을 움켜쥐었다. 발이 땅에서 떨어지고, 쇠사다리가 손바닥에 감겼다.' });
     } else {
       hurt();
       await beat(88, 'C', { ...NIGHT, sound: 'crash', shake: true, flash: true, tell: '마지막 칸에 매달린 채 침목에 무릎을 찧었다. 손이 풀리려는 순간 가브리엘이 내 손목을 낚아챘다.' });
@@ -236,7 +236,7 @@ export const scenes = {
   // 가브리엘의 고백
   async d3() {
     keep('d3');
-    await beat(201, 'A', { from: 'up', sound: 'swish', ...NIGHT, tell: '화물칸 안. 가브리엘은 한참 동안 자기 손만 내려다보았다. “담을 넘으면 말해 주기로 했지.”' });
+    await beat(244, 'A', { from: 'up', sound: 'swish', ...NIGHT, tell: '화물칸 안. 가브리엘은 한참 동안 자기 손만 내려다보았다. “담을 넘으면 말해 주기로 했지.”' });
     if (run.flags.informer) {
       const pick = await ask({ text: '그의 말을 소장에게 적어 내기로 했던 일이 목에 걸린다.', names: ['먼저 털어놓는다', '말하지 않는다'], calmly: true });
       if (pick === 0) {
@@ -281,7 +281,7 @@ export const scenes = {
     const spot = await leap();
     run.flags.spot = spot;
     if (spot === 'exit') {
-      await beat(112, 'A', { ...SUN, sound: 'swish', flash: true });
+      await beat(246, 'A', { ...SUN, sound: 'swish', sound2: 'thud', shake: true, hit: 6, tell: '터널을 빠져나오는 순간, 햇빛 속으로 몸을 던졌다.' });
       await beat(112, 'B', { ...SUN, from: 'right', sound: 'thud', tell: '풀숲이 몸을 받아 주었다. 긁힌 데 하나 없다. 뒤이어 가브리엘이 투덜대며 굴러 내려왔다.' });
       await beat(112, 'C', { ...SUN, from: 'left', sound: 'steps', say: [0] });
     } else if (spot === 'junction') {
@@ -315,7 +315,7 @@ export const scenes = {
       ? '“승객 명단을 겨우 구했어요. 아버님 이름 옆에만 탑승 표시가 없어요.” 가브리엘의 말이 맞았다.'
       : `가브리엘의 이야기를 듣고 앨리스의 얼굴이 하얘졌다. “${asked === 'father' ? '그래서 명단을 숨긴 거군요.' : '그래서 다이애나가 장례를 그렇게 서둘렀군요.'}”` });
     if (doll) await beat(202, 'B', { ...SUN, from: 'left', sound: 'beat', tell: '흙인형 속에서 나던 소리와 발바닥의 8을 이야기했다. 앨리스가 안경을 고쳐 썼다. “아버님이 새긴 거예요. 누군가 읽어 주기를 바라면서.”' });
-    await beat(112, 'D', { ...SUN, from: 'right', tell: '“새 여권이에요. 저 산만 넘으면 국경이고, 지키는 사람이 바뀌는 오늘 저녁뿐이에요.” 앨리스가 내 손에 작은 수첩을 쥐여 주었다.' });
+    await beat(245, 'A', { ...SUN, from: 'right', tell: '“새 여권이에요. 저 산만 넘으면 국경이고, 지키는 사람이 바뀌는 오늘 저녁뿐이에요.” 앨리스가 내 손에 작은 수첩을 쥐여 주었다.' });
     return 'd7';
   },
   // 한가운데 선택

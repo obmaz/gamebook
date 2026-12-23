@@ -231,7 +231,7 @@ export const scenes = {
       await beat(71, 'B', { ...NIGHT, from: 'left', sound: 'thud', say: [1], tell: '쓸 수 있는 열쇠가 없다. 배가 닿을 때까지 달아날 생각도 못 하게 가두려는 것이다.' });
       return 'e8tower';
     }
-    await beat(74, 'A', { ...NIGHT, sound: 'keys', tell: '숨을 죽이고 열쇠를 밀어 넣었다.' });
+    await beat(238, 'A', { ...NIGHT, sound: 'keys', tell: '숨을 죽이고 열쇠를 밀어 넣었다.' });
     if (s.key === 1 && !s.tested) {
       await beat(86, 'E', { ...NIGHT, sound: 'crash', shake: true, say: [2, 1], alert: 15, tell: '종이 열쇠가 구멍 속에서 부러졌다. 한 번이라도 미리 돌려 보았다면…' });
       await beat(71, 'B', { ...NIGHT, from: 'left', sound: 'siren', say: [1] });
@@ -287,7 +287,7 @@ export const scenes = {
     await beat(92, 'A', { ...NIGHT, sound: 'crash', shake: true, flash: true });
     await beat(92, 'B', { ...NIGHT, from: 'right', sound: 'crash', shake: true, tell: '한 번, 두 번, 다섯 번. 눈앞이 번쩍거렸다.' });
     if (last === 1) hurt(); // 지렛대로 벌려 두었으면 덜 다친다
-    await beat(92, 'C', { ...NIGHT, from: 'up', sound: 'crash', tell: '들창이 빠졌다. 밤바람이 쏟아져 들어왔다.' });
+    await beat(239, 'A', { ...NIGHT, from: 'up', sound: 'thud', sound2: 'crash', shake: true, hit: 8, tell: '들창이 빠졌다. 밤바람이 쏟아져 들어왔다.' });
     route('tower');
     await beat(92, 'D', { ...NIGHT, from: 'left', sound: 'swish', tell: '여기서 나간 사람은 아무도 없다고 했다. 오늘까지는.' });
     return 'e9';
@@ -320,7 +320,8 @@ export const scenes = {
   async e10() {
     keep('e10');
     const s = S();
-    await beat(103, 'D', { ...NIGHT, from: 'left', sound: 'thud', say: [[2, '이사무!\n정말 왔군요!']], tell: '선로 옆 창고에서 앨리스가 뛰어나왔다. 품에 서류 가방을 안고 있다.' });
+    await beat(103, 'D', { ...NIGHT, from: 'left', sound: 'thud', say: [[2, '이사무!\n정말 왔군요!']] });
+    await beat(240, 'A', { ...NIGHT, sound: 'steps', tell: '선로 옆 창고에서 앨리스가 뛰어나와 나를 끌어안았다. 다른 손에는 서류 가방을 꼭 쥐고 있다.' });
     await beat(103, 'B', { ...NIGHT, from: 'right', tell: s.heard
       ? '소장의 전화 이야기를 들려주자 앨리스의 눈이 커졌다. “8호 노인… 아버님이에요. 살아 계신 거예요!” 가방에는 다이애나가 빼돌린 소장품 목록이 들어 있다.'
       : '“미술관 장부를 베껴 왔어요. 다이애나가 매달 지옥섬으로 돈을 보내요. 누군가를 거기 가둬 두고 있는 거예요.”' });
@@ -328,7 +329,7 @@ export const scenes = {
     const pick = await ask({ text: '둘이 함께라면 차에 닿기 전에 붙잡힌다.', names: ['불빛 속으로 뛰어든다', '앨리스와 함께 달린다'], late: 1 });
     if (pick === 0) {
       run.flags.proof = true;
-      await beat(100, 'E', { ...NIGHT, sound: 'steps', shake: true, tell: '“여기다!” 나는 선로 한가운데로 뛰어나갔다. 불빛이 모두 나를 따라왔다. 등 뒤에서 앨리스의 차가 멀어지는 소리가 들렸다.' });
+      await beat(241, 'A', { ...NIGHT, sound: 'steps', sound2: 'siren', shake: true, hit: 8, tell: '“여기다!” 나는 선로 한가운데로 뛰어나갔다. 불빛이 모두 나를 따라왔다. 등 뒤에서 앨리스의 차가 멀어지는 소리가 들렸다.' });
       await beat(95, 'D', { ...NIGHT, say: [[3, '장부는\n무사하다.'], [2, '이제\n내 차례다.']], tell: '땅에 눌린 채 나는 웃었다. 그들이 나를 데려갈 곳은 어차피 내가 가려던 곳이다.' });
     } else {
       run.flags.watched = true;
@@ -388,7 +389,7 @@ const JOB = {
     await beat(86, 'A', { ...DUSK, from: 'right', tell: '배가 고파 잠이 오지 않는다. 하지만 밥알은 풀이 되고 기름은 종이를 굳힌다. 고미술 수리의 첫걸음이다.' });
   },
   async make(s) {
-    await beat(70, 'D', { ...DUSK, from: 'left', sound: 'swish', tell: '앨리스의 편지를 가늘게 찢어 꼬았다. 짓이긴 밥알을 바르고 겹겹이 말았다.' });
+    await beat(237, 'A', { ...DUSK, from: 'left', sound: 'swish', tell: '앨리스의 편지를 가늘게 찢어 꼬았다. 짓이긴 밥알을 바르고 겹겹이 말았다.' });
     await beat(113, 'C', { ...DUSK, from: 'right', tell: '이제 이의 모양을 깎을 차례다.' });
     const right = await carve(s.mold);
     if (right < 3) {
