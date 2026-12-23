@@ -1,23 +1,21 @@
 // 3장 「폭동의 밤」. 어디로 가든 비 내리는 담 앞에 선다. 어떤 몸으로, 누구와, 무엇을 알고 서는지가 다르다.
 import {
-  run, stage, ui, shot, wait, make, clamp, loop, play, hiss, rain, again, flash, alertBy, hurt, mark, clear,
-  show, speak, beat, ask, choose, hint, pic, keep, report, start, startOver, startFresh, resume,
+  run, stage, ui, shot, make, clamp, loop, play, hiss, rain, again, flash, alertBy, hurt, clear, keys, hold, button, show,
+  speak, beat, ask, choose, hint, pic, keep, report, startFresh, onward, ready, route,
 } from './play-engine.js';
 
 /* ---------- 미니게임 ---------- */
 /** 눈금이 노란 칸에 왔을 때 눌러 죄수복을 던진다. */
 async function throwShirt() {
   show(46, 'E', { from: 'up', tint: 'night' });
-  const g = make('div', 'gauge'), b = make('button', 'act', '던진다');
+  const g = make('div', 'gauge'), b = button('던진다', () => toss());
   g.innerHTML = '<i></i><b></b>';
   const msg = hint('젖은 죄수복을 담 위로 던져라! 눈금이 노란 칸에 왔을 때 누른다.');
   ui.replaceChildren(msg, g, b);
   let t = 0, hit = false, mid = 0.7, w = 0.2 - run.wound * 0.02, shotAt = -1;
   const toss = () => { shotAt = pos(); };
   const pos = () => 0.5 - 0.5 * Math.cos(t * 2.7);
-  b.onpointerdown = (e) => { e.preventDefault(); toss(); };
-  const key = (e) => { if ([' ', 'Enter'].includes(e.key) && !e.repeat) { e.preventDefault(); toss(); } };
-  addEventListener('keydown', key);
+  const off = keys({ ' ': toss, Enter: toss });
   await loop((dt) => {
     t += dt;
     if (shotAt >= 0) {
@@ -33,7 +31,7 @@ async function throwShirt() {
     g.lastChild.style.left = `${pos() * 100}%`;
     return hit;
   });
-  removeEventListener('keydown', key);
+  off();
 }
 
 const WALL = pic('images/play/wall.webp'), MAN = pic('images/play/climber.webp');
@@ -41,7 +39,7 @@ const WALL = pic('images/play/wall.webp'), MAN = pic('images/play/climber.webp')
 /** 누르고 있으면 오르고 떼면 멈춘다. 서치라이트 안에서 움직이면 들킨다.
  *  경계도가 가득 차면 멈춘 높이를 돌려주고, 끝까지 오르면 0을 돌려준다. */
 async function climb(from) {
-  await Promise.all([WALL.decode(), MAN.decode()].map((x) => x.catch(() => {})));
+  await ready(WALL, MAN);
   clear();
   const c = make('canvas', 'climb'), g = c.getContext('2d');
   c.setAttribute('aria-label', '담을 오르는 주인공과 서치라이트');
@@ -52,15 +50,9 @@ async function climb(from) {
 
   const VW = 640, TALL = 1900, WALLH = 960, EDGE = 160; // 담 그림의 너비를 640으로 본다
   const X = 320, TOP = EDGE + 50; // 뻗은 손이 여기 닿으면 성공
-  let y = from || TALL - 330, hold = false, move = 0, stun = 0, t = 0, cam = 0, step = 0;
+  let y = from || TALL - 330, move = 0, stun = 0, t = 0, cam = 0, step = 0;
   let lx = -160, dir = 1, rest = 0.6, ly = 0, moving = 0;
-  const down = (e) => { e.preventDefault(); hold = true; b.classList.add('on'); };
-  const up = () => { hold = false; b.classList.remove('on'); };
-  const kd = (e) => { if ([' ', 'ArrowUp', 'Enter'].includes(e.key)) down(e); };
-  const ku = (e) => { if ([' ', 'ArrowUp', 'Enter'].includes(e.key)) up(); };
-  c.onpointerdown = down; b.onpointerdown = down; c.oncontextmenu = b.oncontextmenu = (e) => e.preventDefault();
-  addEventListener('pointerup', up); addEventListener('pointercancel', up); addEventListener('blur', up);
-  addEventListener('keydown', kd); addEventListener('keyup', ku);
+  const h = hold(b, [' ', 'ArrowUp', 'Enter'], c);
 
   const wall = () => {
     g.drawImage(WALL, 0, 0, VW, WALLH);
@@ -98,7 +90,7 @@ async function climb(from) {
 
     t += dt; stun = Math.max(0, stun - dt);
     alertBy(dt * 0.7);
-    const go = hold && stun === 0;
+    const go = h.on && stun === 0;
     const pace = 108 - run.wound * 10;
     if (go) { y -= pace * dt; step += pace * dt; move += dt; if (move > 0.45) { move = 0; hiss({ len: 0.07, vol: 0.3, freq: 700 }); } }
     moving = go ? 0.12 : Math.max(0, moving - dt); // 손을 떼고 멎기까지의 짧은 여유
@@ -116,7 +108,7 @@ async function climb(from) {
     const near = !lit && gap < 330 && Math.sign(X - lx) === dir && rest <= 0;
     c.classList.toggle('near', near); c.classList.toggle('lit', lit);
     if (lit && go && stun === 0 && moving > 0) {
-      run.caught++; alertBy(18); stun = 1.1; y = Math.min(TALL - 330, y + 120); up();
+      alertBy(18); stun = 1.1; y = Math.min(TALL - 330, y + 120); h.drop();
       play('siren'); flash(true); again(stage, 'shake');
       msg.textContent = '들켰다! 불빛 안에서는 움직이지 마라.';
     }
@@ -135,8 +127,7 @@ async function climb(from) {
     g.beginPath(); g.moveTo(VW + 60, cam - 500); g.lineTo(lx - 145, ly - 40); g.lineTo(lx + 145, ly + 70); g.closePath(); g.fill();
     return y <= TOP ? 'over' : run.alert >= 100 ? 'shot' : false;
   });
-  removeEventListener('pointerup', up); removeEventListener('pointercancel', up); removeEventListener('blur', up);
-  removeEventListener('keydown', kd); removeEventListener('keyup', ku);
+  h.end();
   c.remove();
   return left === 'over' ? 0 : y;
 }
@@ -147,7 +138,7 @@ async function saw() {
   await speak(56, [0]);
   const g = make('div', 'gauge'), row = make('div', 'opts');
   g.innerHTML = '<i style="left:0"></i>';
-  const L = make('button', 'act', '민다'), R = make('button', 'act', '당긴다');
+  const L = button('민다', () => rub(0)), R = button('당긴다', () => rub(1));
   row.append(L, R);
   const say = '두 단추를 번갈아 눌러 창살을 잘라라. 발소리가 가까워지면 멈춘다!';
   const msg = hint(say);
@@ -166,10 +157,7 @@ async function saw() {
     side = 1 - side; v += 0.036 - run.wound * 0.003; light();
     hiss({ len: 0.12, vol: 0.4, freq: k ? 3200 : 2500, type: 'bandpass' });
   };
-  L.onpointerdown = (e) => { e.preventDefault(); rub(0); };
-  R.onpointerdown = (e) => { e.preventDefault(); rub(1); };
-  const key = (e) => { const k = { ArrowLeft: 0, ArrowRight: 1 }[e.key]; if (k !== undefined && !e.repeat) { e.preventDefault(); rub(k); } };
-  addEventListener('keydown', key);
+  const off = keys({ ArrowLeft: () => rub(0), ArrowRight: () => rub(1) });
   light();
   await loop((dt) => {
     t += dt;
@@ -182,7 +170,7 @@ async function saw() {
     g.firstChild.style.width = `${Math.min(1, v) * 100}%`;
     return v >= 1;
   });
-  removeEventListener('keydown', key);
+  off();
   play('keys');
 }
 
@@ -190,16 +178,14 @@ async function saw() {
 async function pull() {
   show(27, 'D', { from: 'right', tint: 'night' });
   await speak(27, [2]);
-  const g = make('div', 'gauge'), b = make('button', 'act', '당긴다');
+  const g = make('div', 'gauge'), b = button('당긴다', () => tug());
   g.innerHTML = '<i style="left:0"></i>';
   const fuse = make('div', 'fuse'); fuse.innerHTML = '<b></b>';
   ui.replaceChildren(hint('가브리엘의 손을 잡았다. 빠르게 눌러 끌어올려라!'), g, b);
   if (run.timed) ui.insertBefore(fuse, b);
   let v = 0.2 + 0.05 * (run.flags.bond ?? 1), t = 0; // 서로 믿는 만큼 손을 단단히 잡는다
   const tug = () => { v += 0.085 - run.wound * 0.008; play('thud'); };
-  b.onpointerdown = (e) => { e.preventDefault(); tug(); };
-  const key = (e) => { if ([' ', 'Enter'].includes(e.key) && !e.repeat) { e.preventDefault(); tug(); } };
-  addEventListener('keydown', key);
+  const off = keys({ ' ': tug, Enter: tug });
   await loop((dt) => {
     t += dt; v = Math.max(0, v - dt * 0.2);
     fuse.firstChild.style.transform = `scaleX(${clamp(1 - t / 9, 0, 1)})`;
@@ -207,14 +193,13 @@ async function pull() {
     shot.el.style.transform = `rotate(${(v - 0.5) * 3}deg)`;
     return v >= 1 || (run.timed && t >= 9);
   });
-  removeEventListener('keydown', key);
+  off();
   return v >= 1;
 }
 
 /* ---------- 장면. 다음 장면의 이름을 돌려준다 ---------- */
 const NIGHT = { tint: 'night' }, RIOT = { tint: 'riot' }, DUSK = { tint: 'dusk' };
 const ROUTES = { wall: '곧장 담으로', ward: '총에 스쳐 병동으로', killer: '머물러 청부업자와 맞섰다' };
-const route = (r) => { run.path = r; mark('routes', r); };
 /** 2장에서 있었던 일에 따라 가브리엘을 달리 만난다. */
 const meet = () => {
   const { turned, cblock, informer } = run.flags;
@@ -369,11 +354,10 @@ export const scenes = {
     if (run.ally) await beat(43, 'B', { ...NIGHT, say: [1], tell: '어둠 속에서 목소리가 들렸다. “이쪽이야, 형제. 새벽에 화물열차가 지나가. 그 전에 네 아버지 얘기를 해 줘야겠어.”' });
     else await beat(43, 'D', { ...NIGHT, from: 'right', sound: 'siren', say: [3], tell: '사이렌이 골목 끝까지 따라왔다. 담 안쪽에서는 아직도 가브리엘의 이름을 부르는 고함이 들린다.' });
     // 장이 끝날 때마다 상처가 하나씩 아문다. 둘이 넘으면 4B장, 혼자 넘으면 4A장이다
-    const next = () => { run.wound = Math.max(0, run.wound - 1); return start(run.ally ? 'd1' : 'e1'); };
     return report(run.ally ? '둘이 넘었다' : '혼자 넘었다', [
       ['가브리엘', run.ally ? '함께 담을 넘었다' : '나를 보내고 남았다'],
       ['지나온 길', ROUTES[run.path]],
     ], [run.ally ? '다음 장: 도망자. 가브리엘은 아버지의 비행기에 대해 무언가를 알고 있다.' : '다음 장: 여덟 밤. 혼자서는 멀리 갈 수 없었다.'],
-    Object.keys(ROUTES), ['photo', 'ledger'], [['4장으로 이어간다', next], ['다른 길로 다시 한다', startOver], ['마지막 갈림길로', resume], ['1장부터 다시', () => startFresh('c1')]]);
+    Object.keys(ROUTES), ['photo', 'ledger'], onward(4, run.ally ? 'd1' : 'e1'), ['1장부터 다시', () => startFresh('c1')]);
   },
 };

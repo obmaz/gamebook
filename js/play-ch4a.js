@@ -1,21 +1,14 @@
 // 4A장 「여덟 밤」. 혼자 붙잡혀 S형무소에 갇힌다. 하루에 한 가지 일만 할 수 있고, 준비한 만큼 여덟째 밤이 달라진다.
 import {
-  run, stage, ui, shot, wait, make, clamp, loop, play, hiss, rain, again, flash, alertBy, hurt, drawWound, mark, clear, calm,
-  show, beat, ask, hint, pic, button, keep, report, start, startOver, startFresh, resume,
+  run, stage, ui, shot, wait, make, clamp, loop, play, hiss, rain, again, flash, alertBy, hurt, onward, clear, calm, keys,
+  hold, disc, board, ready, show, beat, ask, hint, pic, button, keep, report, startFresh, heal, route,
 } from './play-engine.js';
 
 const NIGHT = { tint: 'night' }, DUSK = { tint: 'dusk' }, LAMP = { tint: 'lamp' }, SUN = { tint: 'sun' };
 const ROUTES = { key: '종이 열쇠로 나갔다', tower: '진정방 들창으로 나갔다', moved: '배가 올 때까지 나가지 못했다' };
-const route = (r) => { run.path = r; mark('routes', r); };
 /** 이 장의 준비 상태. day는 오늘이 며칠째인지. mold와 key는 0 없음, 1 어설픔, 2 좋음 */
 const S = () => (run.flags.s ??= { day: 1, mold: 0, paper: false, glue: false, key: 0, tested: false, heard: false, patrol: false, letter: 0, met: false });
 const cash = () => !run.flags.broke && !run.flags.paid;
-
-function keys(down, up = {}) {
-  const d = (e) => { const f = down[e.key]; if (f && !e.repeat) { e.preventDefault(); f(); } }, u = (e) => up[e.key]?.();
-  addEventListener('keydown', d); addEventListener('keyup', u);
-  return () => { removeEventListener('keydown', d); removeEventListener('keyup', u); };
-}
 
 /* ---------- 손바닥으로 열쇠 구멍의 본뜨기 ---------- */
 /** 누르고 있으면 힘이 세지고 떼면 약해진다. 힘을 노란 띠 안에 둔 시간만큼 자국이 또렷해진다. 0, 1, 2 */
@@ -25,15 +18,12 @@ async function press() {
   const g = make('div', 'gauge'), done = make('div', 'gauge thin'), b = make('button', 'act', '손바닥을 민다');
   g.innerHTML = '<i></i><b></b>'; done.innerHTML = '<i style="left:0"></i>';
   ui.replaceChildren(msg, g, done, b);
-  let hold = false, p = 0, v = 0, t = 0, got = 0, beatAt = 0;
-  const down = () => { hold = true; b.classList.add('on'); }, up = () => { hold = false; b.classList.remove('on'); };
-  b.onpointerdown = (e) => { e.preventDefault(); down(); }; b.oncontextmenu = (e) => e.preventDefault();
-  addEventListener('pointerup', up); addEventListener('pointercancel', up); addEventListener('blur', up);
-  const off = keys({ ' ': down, Enter: down }, { ' ': up, Enter: up });
+  let p = 0, v = 0, t = 0, got = 0, beatAt = 0;
+  const h = hold(b, [' ', 'Enter']);
   const LONG = run.timed ? 11 : 24, w = 0.26 - run.wound * 0.02, NEED = 5.2;
   await loop((dt) => {
     t += dt;
-    v += ((hold ? 1.5 : -1.5) - v * 1.4) * dt; p += v * dt;
+    v += ((h.on ? 1.5 : -1.5) - v * 1.4) * dt; p += v * dt;
     if (p <= 0 || p >= 1) { p = clamp(p, 0, 1); v = 0; }
     const mid = 0.52 + 0.2 * Math.sin(t * 0.9) + 0.07 * Math.sin(t * 2.3), ok = Math.abs(p - mid) <= w / 2;
     if (ok) got += dt;
@@ -44,7 +34,7 @@ async function press() {
     shot.el.style.transform = `scale(${1 + p * 0.05})`;
     return got >= NEED || t >= LONG;
   });
-  off(); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); removeEventListener('blur', up);
+  h.end();
   play(got >= NEED ? 'win' : 'thud');
   return got >= NEED ? 2 : got >= NEED * 0.45 ? 1 : 0;
 }
@@ -86,15 +76,11 @@ async function carve(mold) {
 }
 
 /* ---------- 순찰 사이로 빠져나가기 ---------- */
-const ME = { img: pic('images/modern/111.webp'), at: [73, 575, 150] }, GUARD = { img: pic('images/modern/071.webp'), at: [352, 484, 132] };
+export const ME = { img: pic('images/modern/111.webp'), at: [73, 575, 150] }, GUARD = { img: pic('images/modern/071.webp'), at: [352, 484, 132] };
 /** 기둥에서 기둥으로 옮긴다. 간수가 가까울 때 움직이면 들킨다. 순찰을 알아 두었으면 간수가 늘 보인다. */
 async function slip() {
-  await Promise.all([ME, GUARD].map((x) => x.img.decode().catch(() => {})));
-  clear();
-  const c = make('canvas', 'gaze'), g = c.getContext('2d'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', '간수가 오가는 복도');
-  stage.append(c);
-  const R = 1.7, size = () => { const w = Math.min(stage.clientWidth - 34, (stage.clientHeight - 26) * R), d = Math.min(2, devicePixelRatio || 1); Object.assign(c.style, { width: `${w}px`, height: `${w / R}px` }); c.width = Math.round(w * d); c.height = Math.round((w / R) * d); };
-  const eye = new ResizeObserver(size); eye.observe(stage); size();
+  await ready(ME.img, GUARD.img);
+  const { c, g, end } = board(1.7, '간수가 오가는 복도');
   const know = S().patrol, POST = [0.08, 0.29, 0.5, 0.71, 0.92];
   const say = know ? '적어 둔 대로 간수가 오간다. 멀어졌을 때 다음 기둥으로 옮겨라!' : '간수는 가까이 와야 보인다. 발소리가 작아졌을 때 다음 기둥으로 옮겨라!';
   const msg = hint(say), bar = make('div', 'gauge'); bar.innerHTML = '<i style="left:0"></i><em>발소리</em>';
@@ -103,11 +89,6 @@ async function slip() {
   const b = button('다음 기둥으로', go);
   ui.replaceChildren(msg, bar, b);
   const off = keys({ ' ': go, Enter: go, ArrowRight: go });
-  const face = ({ img, at: [a, y, w] }, px, py, edge) => {
-    const k = img.naturalWidth / 640, r = c.width * 0.047;
-    g.save(); g.beginPath(); g.arc(px, py, r, 0, 7); g.clip(); g.fillStyle = '#fff'; g.fill(); g.drawImage(img, a * k, y * k, w * k, w * k, px - r, py - r, r * 2, r * 2); g.restore();
-    g.beginPath(); g.arc(px, py, r, 0, 7); g.lineWidth = r * 0.13; g.strokeStyle = edge; g.stroke();
-  };
   await loop((dt) => {
     stun = Math.max(0, stun - dt);
     if (rest > 0) rest -= dt;
@@ -134,16 +115,16 @@ async function slip() {
     // 간수의 손전등
     if (know || far < 0.3) {
       g.fillStyle = 'rgb(251 238 107 / .5)'; g.beginPath(); g.moveTo(gx * W, H * 0.66); g.lineTo((gx + dir * 0.15) * W, H * 0.56); g.lineTo((gx + dir * 0.15) * W, H * 0.9); g.closePath(); g.fill();
-      face(GUARD, gx * W, H * 0.68, '#ff5340');
+      disc(g, GUARD, gx * W, H * 0.68, W * 0.047, '#ff5340');
     }
     for (const p of POST) { g.fillStyle = '#0c0c0c'; g.fillRect((p - 0.026) * W, 0, W * 0.052, H); g.fillStyle = '#c3cfd8'; g.fillRect((p - 0.019) * W, 0, W * 0.038, H); }
-    face(ME, x * W, H * 0.68, '#fbee6b');
+    disc(g, ME, x * W, H * 0.68, W * 0.047, '#fbee6b');
     g.fillStyle = '#fbee6b'; g.font = `400 ${Math.round(W * 0.032)}px "Black Han Sans", sans-serif`; g.textAlign = 'center'; g.fillText('출구', POST[4] * W, H * 0.09);
     c.classList.toggle('near', far < 0.24); bar.firstChild.style.width = `${clamp(1 - far * 1.4, 0.04, 1) * 100}%`; bar.classList.toggle('near', far < 0.24);
     b.classList.toggle('dim', far < 0.24 || going);
     return at === 4 || (caught >= 3 && stun <= 0.6);
   });
-  off(); eye.disconnect(); play(at === 4 ? 'keys' : 'crash'); await wait(300); clear();
+  off(); play(at === 4 ? 'keys' : 'crash'); await wait(300); end();
   return at === 4;
 }
 
@@ -362,7 +343,7 @@ const lose = (text) => beat(83, 'B', { ...DUSK, sound: 'beat', tell: text });
 const JOB = {
   async mold(s) {
     await beat(85, 'B', { ...DUSK, from: 'left', sound: 'steps', tell: '목욕탕은 통로 끝에 있다. 돌아오는 길에 자물쇠 바로 옆을 지난다.' });
-    await beat(85, 'E', { from: 'right', sound: 'swish', say: [2, 1] });
+    await beat(85, 'E', { from: 'right', sound: 'swish', say: [1] });
     if (await ask({ text: '무엇으로 자물쇠의 본을 뜰까?', names: ['불린 손바닥', '숨겨 온 비누'], late: 1 })) {
       await beat(104, 'E', { ...DUSK, sound: 'beat' });
       await beat(104, 'F', { ...DUSK, sound: 'crash', shake: true, flash: true, say: [1], alert: 15 });
@@ -408,7 +389,7 @@ const JOB = {
   },
   async make(s) {
     await beat(70, 'D', { ...DUSK, from: 'left', sound: 'swish', tell: '앨리스의 편지를 가늘게 찢어 꼬았다. 짓이긴 밥알을 바르고 겹겹이 말았다.' });
-    await beat(113, 'C', { ...DUSK, from: 'right', say: [[1, '이제 이의 모양을\n깎을 차례다.']] });
+    await beat(113, 'C', { ...DUSK, from: 'right', tell: '이제 이의 모양을 깎을 차례다.' });
     const right = await carve(s.mold);
     if (right < 3) {
       s.glue = false;
@@ -433,7 +414,7 @@ const JOB = {
     if (spot === 0) {
       await beat(105, 'E', { ...NIGHT, sound: 'thud', say: [4] });
       await beat(105, 'F', { ...NIGHT, sound: 'crash', shake: true, flash: true });
-    } else await beat(105, 'C', { ...NIGHT, sound: 'crash', shake: true, flash: true, say: [[2, '이건 뭐지?']] });
+    } else await beat(105, 'C', { ...NIGHT, sound: 'crash', shake: true, flash: true, tell: '“이건 뭐지?” 베개 밑으로 들어온 손이 멈췄다.' });
     // 종이와 본은 남아 있어 풀만 모으면 다시 만들 수 있다
     s.glue = false;
     return lose('심심해서 만든 장난감이라고 우겼다. 간수는 종이 열쇠를 바닥에 짓이기고 나갔다. 종이는 주워 모았지만 풀과 기름은 다시 모아야 한다.');
@@ -452,7 +433,7 @@ const JOB = {
     await beat(85, 'C', { ...NIGHT, from: 'right', sound: 'steps', tell: '밤새 창살에 귀를 대고 세었다. 끝에서 끝까지 스무 걸음. 돌아서기 전에 잠깐 멈춘다. 벽에 모두 그어 두었다.' });
   },
   async rest() {
-    run.wound = Math.max(0, run.wound - 1); drawWound();
+    heal();
     await beat(74, 'D', { ...DUSK, from: 'up', sound: 'swish', tell: '하루를 통째로 잤다. 욱신거리던 상처가 조금 아물었다. 창살 사이로 별이 보인다.' });
   },
 };
@@ -464,6 +445,6 @@ function ending() {
     ['여덟째 밤', ROUTES[run.path]],
     ['앨리스', proof ? '장부 사본을 들고 빠져나갔다' : watched ? '추방당하고 서류를 빼앗겼다' : s.met ? '밖에서 소식을 기다린다' : s.paper ? '편지로만 만났다' : '만나지 못했다'],
     ['알게 된 것', s.heard ? '섬의 8호 노인은 누군가의 아버지다' : proof ? '다이애나는 매달 섬으로 돈을 보낸다' : '다이애나는 내가 돌아오지 않기를 바란다'],
-  ], [`${out ? '담은 넘었지만 섬은 피하지 못했다.' : '배에 실려 섬으로 간다.'} 다음 장: 지옥섬. 아직 만드는 중이다.`],
-  Object.keys(ROUTES), ['call'], [['다른 길로 다시 한다', startOver], ['마지막 갈림길로', resume], ['1장부터 다시', () => startFresh('c1')]]);
+  ], [`${out ? '담은 넘었지만 섬은 피하지 못했다.' : '배에 실려 섬으로 간다.'} 다음 장: 지옥섬.`],
+  Object.keys(ROUTES), ['call'], onward(5, 'f1'), ['1장부터 다시', () => startFresh('c1')]);
 }

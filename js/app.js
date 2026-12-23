@@ -50,17 +50,20 @@ function show(id) {
   scrollTo(0, 0);
 }
 
-/* ---------- 표지 ---------- */
+/* ---------- 표지: 무엇으로 즐길지 고른다 ---------- */
 function showTitle() {
-  const saved = state.path.length > 0;
-  const list = [];
-  if (saved) {
-    const p = here().p;
-    list.push(ribbon({ label: t('resume'), page: typeof p === 'number' ? t('at', { n: p }) : '', onClick: resume }));
-  }
-  list.push(ribbon({ label: t(saved ? 'restart' : 'open'), onClick: () => start() }));
-  $('titleButtons').replaceChildren(...list);
+  const saved = state.path.length > 0, p = here()?.p;
+  $('bookNote').textContent = saved && typeof p === 'number' ? t('at', { n: p }) : '';
+  $('openBook').onclick = () => (saved ? showBook() : start());
+  $('modes').hidden = false; $('bookMenu').hidden = true;
   show('title');
+}
+/** 읽던 책이 있으면 이어서 읽을지 묻는다. */
+function showBook() {
+  $('titleButtons').replaceChildren(ribbon({ label: t('resume'), page: $('bookNote').textContent, onClick: resume }), ribbon({ label: t('restart'), onClick: () => start() }));
+  $('toModes').onclick = showTitle;
+  $('modes').hidden = true; $('bookMenu').hidden = false;
+  $('titleButtons').firstChild.focus({ preventScroll: true });
 }
 function start() {
   state = { ...state, path: [{ p: 'b1' }], judged: false };

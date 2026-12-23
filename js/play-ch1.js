@@ -1,7 +1,7 @@
 // 1장 「함정」. 2달러짜리 흙인형 하나로 모든 것을 잃는다. 무엇을 보고 무엇을 견뎠는지가 뒤에 남는다.
 import {
-  run, stage, ui, wait, make, clamp, loop, play, hiss, rain, again, flash, alertBy, hurt, gain, mark, clear,
-  show, beat, ask, hint, pic, button, keep, report, start, startOver, resume,
+  run, stage, ui, wait, make, clamp, loop, play, hiss, rain, again, flash, alertBy, hurt, clear, show, beat, ask, hint,
+  pic, button, keep, report, onward, ready, route,
 } from './play-engine.js';
 
 const SUN = { tint: 'sun' }, CELL = { tint: 'dusk' }, LAMP = { tint: 'lamp' };
@@ -29,7 +29,7 @@ function drawStrip(c, row, face) {
 
 /** 조각을 넘겨 노점상의 얼굴을 맞춘다. 두 번까지 말할 수 있고, 맞은 조각 수를 돌려준다. */
 async function identikit() {
-  await Promise.all(sheets.map((s) => s.decode().catch(() => {})));
+  await ready(...sheets);
   clear();
   const kit = make('div', 'kit');
   const now = [0, 1, 2].map(() => [0, 1, 3][Math.floor(Math.random() * 3)]);
@@ -136,7 +136,6 @@ async function stayAwake() {
 }
 
 /* ---------- 장면 ---------- */
-const route = (r) => { run.path = r; mark('routes', r); };
 export const scenes = {
   async c1() {
     keep('c1'); rain(false);
@@ -318,11 +317,10 @@ function ending() {
     doll && '흙인형 안에 무언가 들어 있다', face && '노점상의 얼굴을 똑똑히 기억한다',
     alice && '앨리스가 체포 소식을 들었다', diana && '다이애나는 흙인형을 알고 있다', broke && '가진 돈을 모두 잃었다',
   ].filter(Boolean);
-  const next = () => { run.wound = Math.max(0, run.wound - 1); return start('c2'); };
   return report('함정', [
     ['취조실에서', ROUTES[run.path]],
     ['형량', signed ? '징역 20년' : '징역 10년'],
     ['남은 것', knows.join(', ')],
   ], [`다음 장: 우리 속.${run.wound ? ' 그 사이 상처 하나가 아문다.' : ''}`],
-  Object.keys(ROUTES), ['lady', 'envelope'], [['2장으로 이어간다', next], ['다른 길로 다시 한다', startOver], ['마지막 갈림길로', resume]]);
+  Object.keys(ROUTES), ['lady', 'envelope'], onward(2, 'c2'));
 }

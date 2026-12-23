@@ -13,14 +13,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Nanum+Gothic+Coding&family=Gothic+A1:wght@500;700;900&display=swap">
-<link rel="stylesheet" href="css/style.css?v=4">
+<link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
 <main id="title" class="title" hidden>
   <img class="title-cover" src="images/modern/cover.jpg" width="640" height="938" alt="지옥섬 대탈출 표지: 서치라이트 속에서 담을 뛰어넘는 주인공">
   <div class="title-menu">
     <h1>지옥섬<br>대탈출</h1>
-    <div id="titleButtons" class="ribbons"></div>
+    <div id="modes" class="modes">
+      <button id="openBook" class="mode"><strong>게임북</strong><span>90년대 책 그대로. 쪽을 넘나들며 읽는다.</span><small id="bookNote"></small></button>
+      <a class="mode play-mode" href="play.html"><strong>인터랙티브</strong><span>새로 넓힌 이야기. 만화 칸이 움직이고, 미니게임과 엔딩 7개가 있다.</span></a>
+    </div>
+    <div id="bookMenu" hidden>
+      <div id="titleButtons" class="ribbons"></div>
+      <button id="toModes" class="link">다른 방식으로 즐기기</button>
+    </div>
   </div>
 </main>
 
@@ -46,6 +53,6 @@
 <main id="result" class="result" hidden></main>
 
 <noscript>이 게임북은 자바스크립트가 필요합니다.</noscript>
-<script type="module" src="js/app.js?v=4"></script>
+<script type="module" src="js/app.js?v=5"></script>
 </body>
 </html>

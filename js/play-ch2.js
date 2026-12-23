@@ -1,12 +1,11 @@
 // 2장 「우리 속」. 마흔 명이 갇힌 방에서 누구 곁에 서는지를 정한다. 가브리엘과의 인연이 여기서 시작된다.
 import {
-  run, stage, ui, shot, wait, make, clamp, loop, play, hiss, rain, again, flash, alertBy, hurt, drawWound, mark, clear, calm,
-  show, beat, ask, hint, pic, button, keep, report, start, startOver, resume,
+  run, stage, ui, shot, wait, make, clamp, loop, play, hiss, rain, again, flash, alertBy, hurt, clear, calm, keys, hold,
+  show, beat, ask, hint, pic, button, keep, report, heal, onward, ready, route,
 } from './play-engine.js';
 
 const DUSK = { tint: 'dusk' }, RIOT = { tint: 'riot' }, OFFICE = { tint: 'lamp' };
 const ROUTES = { swap: '제비를 바꿔치기했다', stand: '두목에게 맞섰다', silent: '나서지 않았다' };
-const route = (r) => { run.path = r; mark('routes', r); };
 const bond = (n) => { run.flags.bond = clamp((run.flags.bond ?? 0) + n, 0, 3); };
 /** 빵을 나누지 않았다면 아직 이름을 모른다. */
 const him = () => (run.flags.bread ? '가브리엘' : '옆자리 사내');
@@ -88,8 +87,7 @@ async function drawLot() {
     b.onclick = () => { pick = i; }; row.append(b);
   });
   ui.replaceChildren(msg, ...(run.timed ? [fuse] : []), row);
-  const key = (e) => { const i = e.key.length === 1 ? Math.max('abc'.indexOf(e.key.toLowerCase()), '123'.indexOf(e.key)) : -1; if (i >= 0) pick = i; };
-  addEventListener('keydown', key);
+  const off = keys(Object.fromEntries([...'abc123'].map((k, i) => [k, () => { pick = i % 3; }])));
   let t = 0, rattle = 0;
   await loop((dt) => {
     t += dt; rattle -= dt;
@@ -108,7 +106,7 @@ async function drawLot() {
     }
     return pick >= 0;
   });
-  removeEventListener('keydown', key);
+  off();
   const hit = pick === black;
   lines[pick * 2 + 1].classList.add(hit ? 'black' : 'white');
   play(hit ? 'crash' : 'thud');
@@ -122,7 +120,7 @@ async function drawLot() {
 const WATCH = { img: pic('images/modern/051.webp'), at: [85, 642] }, AWAY = { img: pic('images/modern/060.webp'), at: [60, 350] };
 /** 두목이 고개를 돌린 동안만 누르고 있어 소매 속 제비를 밀어낸다. 들키지 않고 끝내면 참. */
 async function swap() {
-  await Promise.all([WATCH, AWAY].map((v) => v.img.decode().catch(() => {})));
+  await ready(WATCH.img, AWAY.img);
   clear();
   const c = make('canvas', 'gaze'), g = c.getContext('2d'); c.width = 920; c.height = 616; c.setAttribute('role', 'img');
   stage.append(c);
@@ -132,7 +130,8 @@ async function swap() {
   const bar = make('div', 'gauge'); bar.innerHTML = '<i style="left:0"></i>';
   const b = make('button', 'act', '밀어 넣는다');
   ui.replaceChildren(msg, bar, b);
-  let hold = false, v = 0, seen = false, left = 1.2, grace = 0.6, caught = 0, turn = false;
+  const h = hold(b, [' ', 'Enter']);
+  let v = 0, seen = false, left = 1.2, grace = 0.6, caught = 0, turn = false;
   const look = () => {
     const { img, at } = seen ? WATCH : AWAY, k = img.naturalWidth / 640;
     g.drawImage(img, at[0] * k, at[1] * k, 230 * k, 154 * k, 0, 0, c.width, c.height);
@@ -141,13 +140,6 @@ async function swap() {
     c.classList.toggle('lit', seen); c.setAttribute('aria-label', seen ? '두목이 나를 보고 있다' : '두목이 고개를 돌렸다');
     bar.classList.toggle('near', seen); b.classList.toggle('dim', seen);
   };
-  const down = (e) => { e.preventDefault(); hold = true; b.classList.add('on'); };
-  const up = () => { hold = false; b.classList.remove('on'); };
-  const kd = (e) => { if ([' ', 'Enter'].includes(e.key) && !e.repeat) down(e); };
-  const ku = (e) => { if ([' ', 'Enter'].includes(e.key)) up(); };
-  b.onpointerdown = down; b.oncontextmenu = (e) => e.preventDefault();
-  addEventListener('pointerup', up); addEventListener('pointercancel', up); addEventListener('blur', up);
-  addEventListener('keydown', kd); addEventListener('keyup', ku);
   seen = true; look();
   const size = () => { const w = Math.min(stage.clientWidth - 34, (stage.clientHeight - 26) * 1.493); c.style.width = `${w}px`; c.style.height = `${w / 1.493}px`; };
   const eye = new ResizeObserver(size); eye.observe(stage); size();
@@ -161,18 +153,16 @@ async function swap() {
       look(); play(seen ? 'beat' : 'swish');
     }
     if (seen) grace -= dt;
-    if (hold && !seen) v += dt * (0.24 - run.wound * 0.015);
-    if (hold && seen && grace <= 0) {
-      caught++; up(); alertBy(12); v = Math.max(0, v - 0.12); play('slap'); again(stage, 'shake');
+    if (h.on && !seen) v += dt * (0.24 - run.wound * 0.015);
+    if (h.on && seen && grace <= 0) {
+      caught++; h.drop(); alertBy(12); v = Math.max(0, v - 0.12); play('slap'); again(stage, 'shake');
       left = Math.max(left, 0.8); grace = 0.6; // 놀라서 다시 눌러도 연달아 걸리지 않게
       msg.textContent = caught < lives ? `“방금 손이 움직였나?” 두목의 눈이 가늘어졌다. ${lives - caught === 1 ? '한 번만 더 걸리면 끝이다.' : ''}` : '들켰다!';
     }
     bar.firstChild.style.width = `${Math.min(1, v) * 100}%`;
     return v >= 1 || caught >= lives;
   });
-  eye.disconnect();
-  removeEventListener('pointerup', up); removeEventListener('pointercancel', up); removeEventListener('blur', up);
-  removeEventListener('keydown', kd); removeEventListener('keyup', ku);
+  eye.disconnect(); h.end();
   play(v >= 1 ? 'win' : 'crash');
   await wait(400);
   clear();
@@ -331,7 +321,7 @@ export const scenes = {
       await beat(57, 'C', { ...OFFICE, sound: 'beat', tell: '소장이 시가 연기를 뿜었다. “안됐군. 자네를 여기 두는 값으로 매달 돈을 보내는 사람이 있어서 말이야. 그보다는 더 불러야지.”' });
     }
     await beat(55, 'A', { from: 'left', sound: 'swish', tell: 'C호동에는 침대도, 술도, 창문도 있었다. 며칠 만에 처음으로 푹 잤다.' + (run.wound ? ' 상처도 조금 아물었다.' : '') });
-    run.wound = Math.max(0, run.wound - 1); drawWound();
+    heal();
     await beat(32, 'A', { from: 'right', tell: broke ? '첫 보고서에는 아무 일도 없었다고 적었다. 종이를 내밀 때 손이 떨렸다.' : '창밖으로 단체 감방의 불빛이 보인다. 가브리엘은 지금쯤 누구 옆에서 자고 있을까.' });
     await beat(55, 'B', { ...RIOT, sound: 'siren', shake: true, say: [1], tell: '창밖에서 무언가 깨지는 소리가 났다. 단체 감방 쪽이다.' });
     return ending();
@@ -353,12 +343,11 @@ const BOND = ['서먹하다', '이름을 아는 사이', '믿을 만한 사이',
 /** 2장을 마친 화면 */
 function ending() {
   const { informer, paid, hangar, cblock } = run.flags;
-  const next = () => { run.wound = Math.max(0, run.wound - 1); return start('s28'); };
   return report('우리 속', [
     ['제비 뽑던 날', ROUTES[run.path]],
     ['소장의 제안', informer ? '밀고자가 되었다' : cblock ? 'C호동으로 옮겼다' : '거절하고 남았다'],
     ['가브리엘', BOND[run.flags.bond ?? 0]],
     ['알게 된 것', hangar ? '가브리엘은 격납고에서 호머라는 이름을 들었다' : paid ? '누군가 나를 가두어 두려고 돈을 낸다' : '소장은 비행기 이야기를 두려워한다'],
   ], [`다음 장: 폭동의 밤.${run.wound ? ' 그 사이 상처 하나가 아문다.' : ''}`],
-  Object.keys(ROUTES), [], [['3장으로 이어간다', next], ['다른 길로 다시 한다', startOver], ['마지막 갈림길로', resume]]);
+  Object.keys(ROUTES), [], onward(3, 's28'));
 }

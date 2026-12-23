@@ -1,40 +1,20 @@
 // 4B장 「도망자」. 가브리엘과 화물열차를 타고 국경으로 간다. 넘을지 돌아갈지가 이 이야기의 한가운데다.
 import {
-  run, stage, ui, wait, make, clamp, loop, play, hiss, tone, rain, again, flash, alertBy, hurt, mark, clear, calm,
-  show, beat, ask, hint, pic, button, keep, report, start, startOver, startFresh, resume,
+  run, stage, ui, wait, make, clamp, loop, play, hiss, tone, rain, again, flash, alertBy, hurt, onward, calm, keys, board,
+  disc, finale, show, beat, ask, hint, pic, button, keep, report, startFresh, ready, route,
 } from './play-engine.js';
+import { ME } from './play-ch4a.js';
 
 const NIGHT = { tint: 'night' }, DUSK = { tint: 'dusk' }, SUN = { tint: 'sun' };
 const ROUTES = { alone: '혼자 섬으로 향했다', pair: '가브리엘과 섬으로 향했다', cross: '국경을 넘었다' };
-const route = (r) => { run.path = r; mark('routes', r); };
 const trust = () => run.flags.bond ?? 1;
 const bond = (n) => { run.flags.bond = clamp(trust() + n, 0, 3); };
-
-/** 누르고 있지 않고 한 번씩 누르는 글쇠를 받는다. 돌려준 함수를 부르면 그만 받는다. */
-function keys(map) {
-  const f = (e) => { const act = map[e.key]; if (act && !e.repeat) { e.preventDefault(); act(); } };
-  addEventListener('keydown', f);
-  return () => removeEventListener('keydown', f);
-}
-/** 칸처럼 테를 두른 캔버스. 가로세로 비율(ratio)을 지키며 무대에 맞춘다. */
-function board(ratio, label) {
-  clear();
-  const c = make('canvas', 'gaze'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', label);
-  stage.append(c);
-  const size = () => {
-    const w = Math.min(stage.clientWidth - 34, (stage.clientHeight - 26) * ratio), dpr = Math.min(2, devicePixelRatio || 1);
-    Object.assign(c.style, { width: `${w}px`, height: `${w / ratio}px` });
-    c.width = Math.round(w * dpr); c.height = Math.round((w / ratio) * dpr);
-  };
-  const eye = new ResizeObserver(size); eye.observe(stage); size();
-  return { c, g: c.getContext('2d'), end: () => { eye.disconnect(); clear(); } };
-}
 
 /* ---------- 달리는 열차에 올라타기 ---------- */
 const RUNNER = pic('images/play/runner.webp'), CAR = pic('images/play/boxcar.webp');
 /** 달려서 열차와 속도를 맞추고, 사다리가 손에 닿을 때 잡는다. 올라타면 참. */
 async function hop(fast) {
-  await Promise.all([RUNNER, CAR].map((i) => i.decode().catch(() => {})));
+  await ready(RUNNER, CAR);
   const VW = 640, VH = innerWidth < innerHeight ? 600 : 430;
   const { c, g, end } = board(VW / VH, '화물열차 옆을 달리는 주인공');
   const say = '‘달린다’를 빠르게 눌러 열차와 속도를 맞춰라. 사다리가 노란 띠에 들어오면 잡는다!';
@@ -99,11 +79,11 @@ async function hop(fast) {
 }
 
 /* ---------- 검문 피하기 ---------- */
-const HIDE = pic('images/play/hideout.webp'), ME = { img: pic('images/modern/111.webp'), at: [73, 575, 150] }, GAB = { img: pic('images/modern/056.webp'), at: [468, 612, 112] };
+const HIDE = pic('images/play/hideout.webp'), GAB = { img: pic('images/modern/056.webp'), at: [468, 612, 112] };
 const PLACES = ['짚더미', '나무 상자', '술통', '덮개 밑'];
 /** 널빤지 틈이 밝아지면 곧 그 자리에 손전등이 들어온다. 가브리엘이 숨은 자리도 비켜야 한다. 끝까지 들키지 않으면 참. */
 async function dodge() {
-  await Promise.all([HIDE, ME.img, GAB.img].map((i) => i.decode().catch(() => {})));
+  await ready(HIDE, ME.img, GAB.img);
   const { c, g, end } = board(1.5, '숨을 곳이 네 군데 있는 화물칸');
   const say = '틈이 노랗게 밝아진 자리에 곧 손전등이 들어온다. 가브리엘이 없는 어두운 자리로 옮겨라!';
   const msg = hint(say), row = make('div', 'opts four'), bar = make('div', 'gauge'); bar.innerHTML = '<i style="left:0"></i>';
@@ -124,12 +104,6 @@ async function dodge() {
     const say = `밝아지는 곳: ${lit.map((i) => PLACES[i]).join(', ')}. 가브리엘: ${PLACES[gab]}`;
     c.setAttribute('aria-label', say); document.getElementById('say').textContent = say;
     hiss({ len: 0.08, vol: 0.6, freq: 380 }); hiss({ at: 0.24, len: 0.08, vol: 0.6, freq: 380 });
-  };
-  const face = ({ img, at: [x, y, w] }, i, dy, edge) => {
-    const k = img.naturalWidth / 640, r = c.width * 0.058, cx = X[i] * c.width, cy = c.height * mid + dy;
-    g.save(); g.beginPath(); g.arc(cx, cy, r, 0, 7); g.clip(); g.fillStyle = '#fff'; g.fill();
-    g.drawImage(img, x * k, y * k, w * k, w * k, cx - r, cy - r, r * 2, r * 2); g.restore();
-    g.beginPath(); g.arc(cx, cy, r, 0, 7); g.lineWidth = r * 0.12; g.strokeStyle = edge; g.stroke();
   };
   mine(); deal();
   await loop((dt) => {
@@ -159,7 +133,8 @@ async function dodge() {
       }
     }
     const same = me === gab;
-    face(GAB, gab, same ? -H * 0.11 : 0, '#fff'); face(ME, me, same ? H * 0.11 : 0, '#fbee6b');
+    const y = H * mid, off = same ? H * 0.11 : 0, r = W * 0.058;
+    disc(g, GAB, X[gab] * W, y - off, r, '#fff'); disc(g, ME, X[me] * W, y + off, r, '#fbee6b');
     bar.firstChild.style.width = `${(Math.min(round, ROUNDS) / ROUNDS) * 100}%`;
     return phase === 'lit' && left <= 0 ? false : (round >= ROUNDS || caught >= 3) && left <= 0.1;
   });
@@ -265,7 +240,7 @@ export const scenes = {
     if (run.flags.informer) {
       const pick = await ask({ text: '그의 말을 소장에게 적어 내기로 했던 일이 목에 걸린다.', names: ['먼저 털어놓는다', '말하지 않는다'], calmly: true });
       if (pick === 0) {
-        run.flags.honest = true; bond(2);
+        bond(2);
         await beat(61, 'D', { ...NIGHT, sound: 'beat', say: [[3, '알고 있었어,\n형제.']], tell: '“‘아무 일도 없었음.’ 네가 적어 낸 종이를 간수가 비웃더군. 그래서 너한테는 말해도 되겠다 싶었지.”' });
       } else {
         run.flags.hidden = true;
@@ -279,7 +254,7 @@ export const scenes = {
       run.flags.runway = true;
       await beat(201, 'B', { ...DUSK, from: 'right', sound: 'beat', tell: `“검은 차였어. 옆에 긴 생머리 여자가 서 있었지. 사람이 끌려가는데 손목시계만 보더군.”${run.clues.includes('lady') ? ' 형사가 말한 “그 부인”이다.' : ''} 다이애나. 그 이름밖에 떠오르지 않았다.` });
     } else {
-      run.flags.framed = true; bond(1);
+      bond(1);
       await beat(201, 'A', { ...NIGHT, from: 'right', sound: 'beat', tell: '“말했지. 경찰에 갔어. 이튿날 내 공구함에서 밀수품이 나오더군. 너랑 똑같아, 형제.” 그가 처음으로 내 눈을 보았다. “네 이름표를 본 날부터 하루도 편히 못 잤어.”' });
     }
     await beat(97, 'B', { ...NIGHT, sound: 'thunder', tell: run.clues.includes('ledger')
@@ -368,20 +343,14 @@ export const scenes = {
   },
   // 엔딩 4
   async d7end() {
-    route('cross'); mark('routes', 'end4');
+    route('cross');
     await beat(112, 'C', { ...DUSK, from: 'left', sound: 'steps', tell: '아무도 말하지 않았다. 앨리스가 앞서 걷고 가브리엘이 뒤를 지켰다. 국경 표지석은 생각보다 작았다.' });
     await beat(95, 'C', { ...DUSK, from: 'right', sound: 'swish', tell: '돌아보니 수평선 끝에 검은 점 하나가 떠 있었다. 섬이다. 나는 끝내 소리 내어 부르지 못했다.' });
     await wait(300);
     await beat(203, 'A', { ...SUN, from: 'up', sound: 'swish', tell: '몇 해가 흘렀다. 다른 이름으로 밀림의 유적을 파며 산다. 어느 아침, 붓끝에서 돌 하나가 드러났다. 막대 하나에 점 셋.' });
     await beat(203, 'A', { ...DUSK, from: 'slam', sound: 'beat', tell: '아버지가 가장 좋아하던 숫자. 손이 멈췄다. 누군가 지금도 어느 벽을 두드리며, 이 숫자를 세고 있을까.' });
     tone({ len: 1.6, vol: 0.16, from: 196, type: 'triangle' });
-    return report('이름 없는 발굴자', [
-      ['엔딩', '7개 가운데 네 번째'],
-      ['가브리엘', '국경 너머에서 비행기를 고친다'],
-      ['앨리스', '해마다 여름이면 편지를 보낸다'],
-      ['아버지', '섬에 남았다'],
-    ], ['자유를 얻었다. 하지만 이야기는 아직 섬에 남아 있다. 마지막 갈림길로 돌아가면 다른 길을 고를 수 있다.'],
-    Object.keys(ROUTES), ['confess'], [['마지막 갈림길로', resume], ['4장을 다시 한다', startOver], ['1장부터 다시', () => startFresh('c1')]]);
+    return finale(4, [['가브리엘', '국경 너머에서 비행기를 고친다'], ['앨리스', '해마다 여름이면 편지를 보낸다'], ['아버지', '섬에 남았다']], '자유를 얻었다. 하지만 이야기는 아직 섬에 남아 있다. 마지막 갈림길로 돌아가면 다른 길을 고를 수 있다.');
   },
 };
 
@@ -394,6 +363,6 @@ function ending() {
     ['뛰어내린 곳', SPOT[spot]],
     ['가브리엘', `${BOND[trust()]}. ${pair ? '함께 섬으로 간다' : '앨리스 곁에 남았다'}`],
     ['알게 된 것', runway ? '아버지가 끌려갈 때 긴 생머리 여자가 있었다' : '가브리엘도 진실을 말하려다 누명을 썼다'],
-  ], ['다음 장: 지옥섬. 아직 만드는 중이다.'],
-  Object.keys(ROUTES), ['confess'], [['다른 길로 다시 한다', startOver], ['마지막 갈림길로', resume], ['1장부터 다시', () => startFresh('c1')]]);
+  ], ['다음 장: 지옥섬.'],
+  Object.keys(ROUTES), ['confess'], onward(5, 'f1'), ['1장부터 다시', () => startFresh('c1')]);
 }
