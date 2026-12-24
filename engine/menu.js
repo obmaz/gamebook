@@ -1,8 +1,8 @@
-// 메뉴: 놀이를 잠깐 멈춘다. 인터랙티브와 종이 인형극이 함께 쓴다.
-import { run, set, change, make, leave, CLUES } from './play-engine.js';
+// 메뉴: 놀이를 잠깐 멈춘다. 어느 방식에서나 같다.
+import { run, set, change, make, leave, CLUES } from './core.js';
+import { nameOf } from './book.js';
 
-/** nameOf: 장의 첫 장면 이름을 받아 장 이름을 주는 함수 */
-export function menu(nameOf) {
+export function menu() {
   const opener = document.getElementById('menu');
   opener.onclick = () => {
     if (run.paused) return;

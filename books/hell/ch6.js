@@ -1,8 +1,8 @@
 // 6장 「여덟 번째 방」, 종이 인형극. 줄거리, 갈림길, 저장하는 값은 play-ch6.js와 같다.
-import { run, rain, alertBy, hurt, onward, ask, keep, report, finale, route } from './play-engine.js';
-import { scene, cue } from './paper-stage.js';
-import { breath, dig, carry } from './paper-games.js';
-import { luis } from './paper-ch5.js';
+import { run, rain, alertBy, hurt, onward, ask, keep, report, finale, route } from '../../engine/core.js';
+import { scene, cue } from '../../engine/stage.js';
+import { breath, dig, carry } from './games.js';
+import { luis } from './ch5.js';
 
 /** 이 장에서 쓰는 인형과 종이 */
 export const ART = 'isamu cort luis dad gab guard baton keys clay clayopen ledger ledgeropen bottle uniform pistol letter dadhug piggy piggyD sacks lamp1 desk shutter ship raft drum stone office dblock laundry roof yard seagate sea rocks';

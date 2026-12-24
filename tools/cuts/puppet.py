@@ -1,11 +1,11 @@
 """종이 인형 부품을 만드는 도구. 저장소 맨 위에서 부른다. puppet.html(종이 인형극)의 그림이 여기서 나온다.
 
   python3 tools/cuts/puppet.py draw   부품 그림을 초록 바탕에 그린다 (codex 명령이 있어야 한다. 있는 그림은 다시 그리지 않는다)
-  python3 tools/cuts/puppet.py cut    부품을 오려 흰 종이 테두리를 두르고 images/puppet/에 넣는다. 테두리 너비는 js/paper-pads.js에 적는다
+  python3 tools/cuts/puppet.py cut    부품을 오려 흰 종이 테두리를 두르고 images/puppet/에 넣는다. 테두리 너비는 books/hell/pads.js에 적는다
 
 작업 파일은 .cuts/에 생긴다.
 부품 번호: 0 머리, 1 몸통, 2 위팔, 3 아래팔, 4 허벅지, 5 종아리. 머리 뒤의 a~d는 뒤집어 바꾸는 표정이다.
-관절 자리는 js/paper-parts.js의 RIG에 부품 크기에 대한 비율로 적는다.
+관절 자리는 books/hell/cast.js의 RIG에 부품 크기에 대한 비율로 적는다.
 """
 import json, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -418,7 +418,7 @@ def cut():
         Image.fromarray(wall.astype(np.uint8)).resize((1000, 1000), Image.LANCZOS).save(OUT / f'{name}.webp', quality=72, method=4)
         pads.append((name, 0))
     rows = ',\n  '.join(', '.join(f'{n}: {p}' for n, p in pads[i:i + 8]) for i in range(0, len(pads), 8))
-    (ROOT / 'js/paper-pads.js').write_text(f'// tools/cuts/puppet.py cut이 쓴다. 부품마다 흰 종이 테두리의 너비\nexport const PAD = {{\n  {rows},\n}};\n')
+    (ROOT / 'books/hell/pads.js').write_text(f'// tools/cuts/puppet.py cut이 쓴다. 부품마다 흰 종이 테두리의 너비\nexport const PAD = {{\n  {rows},\n}};\n')
     print(len(pads), '장')
 
 

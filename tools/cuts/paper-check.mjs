@@ -77,7 +77,7 @@ const PLAYER = (o) => `(() => {
   const key = (k, up) => dispatchEvent(new KeyboardEvent(up ? 'keyup' : 'keydown', { key: k, bubbles: true, cancelable: true }));
   const holdKey = (k) => { if (down === k) return; if (down) key(down, true); down = k; if (k) key(k); };
   addEventListener('DOMContentLoaded', async () => {
-    const stage = await import('/js/paper-stage.js'), { run, lastSave } = await import('/js/play-engine.js'); let quiet = 0, before = '', order = ['벽', '나무 의자', '아래 침대', '담요 더미', '위 침대'];
+    const stage = await import('/engine/stage.js'), { run, lastSave } = await import('/engine/core.js'); let quiet = 0, before = '', order = ['벽', '나무 의자', '아래 침대', '담요 더미', '위 침대'];
     const look = () => {
       const s = stage.inspect(), b = s.bubble; if (!b || seen.has(b.text) || stage.cam.k !== 1) return; seen.add(b.text);
       const pad = 2 / b.size; if (b.x - b.w / 2 < b.x0 || b.x + b.w / 2 > b.x1 || b.y < b.y0 || b.y + b.h > b.y1) log.bad.push('밖으로 나감: ' + b.text);

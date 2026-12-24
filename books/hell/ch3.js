@@ -1,7 +1,8 @@
 // 3장 「폭동의 밤」, 종이 인형극. 줄거리, 갈림길, 저장하는 값은 play-ch3.js와 같다.
-import { onward, run, rain, alertBy, hurt, ask, choose, keep, report, startFresh, route } from './play-engine.js';
-import { scene, cue } from './paper-stage.js';
-import { saw, throwShirt, tower, climb, haul } from './paper-games.js';
+import { onward, run, rain, alertBy, hurt, ask, keep, report, startFresh, route } from '../../engine/core.js';
+import { choose } from './text.js';
+import { scene, cue } from '../../engine/stage.js';
+import { saw, throwShirt, tower, climb, haul } from './games.js';
 
 /** 이 장에서 쓰는 인형과 종이 */
 export const ART = 'isamu gab thug guard killer mate sitL sitR men back front run1 run2 run3 run4 run5 run6 leader doctor thin big climbB climbA climbL cot grille tray knife photo keys shirt strip register baton lamp bars bunk wall room corridor gate court ward yard slum';

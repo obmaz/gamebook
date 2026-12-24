@@ -1,8 +1,8 @@
 // 종이 인형극에서 손으로 하는 놀이. 모두 글쇠나 숨은 단추(.aid)로도 할 수 있다.
 // cv.dataset.cue에는 지금 해야 할 손짓이 적힌다. 점검 도구(tools/cuts/paper-check.mjs)가 이것을 보고 논다.
-import { run, stage, ui, wait, make, clamp, loop, play, hiss, calm, flash, alertBy, hurt, keys, hold, ask, hint, button } from './play-engine.js';
-import { cv, at, spot, scene, change, dolls, cards, over, hands, deep, picture, straw, arrow, tab, lightAt, burst, shake, buzz, mix, pop, COLOR } from './paper-stage.js';
-import { POSE } from './paper-parts.js';
+import { run, stage, ui, wait, make, clamp, loop, play, hiss, calm, flash, alertBy, hurt, keys, hold, ask, hint, button } from '../../engine/core.js';
+import { cv, at, spot, scene, change, dolls, cards, over, hands, deep, picture, straw, arrow, tab, lightAt, burst, shake, buzz, mix, pop, COLOR } from '../../engine/stage.js';
+import { POSE } from '../../engine/poses.js';
 
 const aid = (text) => { const b = make('button', 'aid', text); b.type = 'button'; return b; };
 const expect = (what = '') => { cv.dataset.cue = what; };

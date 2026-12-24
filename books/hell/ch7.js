@@ -1,7 +1,7 @@
 // 7장 「바다」, 종이 인형극. 줄거리, 갈림길, 저장하는 값은 play-ch7.js와 같다.
-import { run, rain, alertBy, hurt, onward, ask, keep, report, finale, route } from './play-engine.js';
-import { scene, cue } from './paper-stage.js';
-import { sail } from './paper-games.js';
+import { run, rain, alertBy, hurt, onward, ask, keep, report, finale, route } from '../../engine/core.js';
+import { scene, cue } from '../../engine/stage.js';
+import { sail } from './games.js';
 
 /** 이 장에서 쓰는 인형과 종이 */
 export const ART = 'isamu priest officer tee suit dad gab alice cort soldier soldierS raft raftS chaser rock fin drum can ship uniform fishnews net rack calendar bag ledger news cart hug rocks sea beach village street lounge cabin station reeds';

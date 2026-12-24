@@ -12,7 +12,10 @@
 
 - `js/book.js`: 책 데이터 (페이지 연결, 선택지, 배드 마크, 마크 시트 위치)와 규칙
 - `js/app.js`: 첫 화면과 오리지널
-- `js/cover.js`, `css/cover.css`: 인터랙티브와 종이 인형극의 첫 화면(장 고르기, 모은 엔딩). 스타일은 `index.html`도 함께 쓴다. 장 이름과 시작 상태는 `js/chapters.js`
+- `engine/`: 어느 책에나 쓰는 것. 상태와 저장, 소리, 갈림길(`core.js`), 첫 화면(`cover.js`), 메뉴, 인형극의 무대. 책의 이름이나 인물은 적지 않는다 (`npm test`가 살핀다)
+- `books/hell/`: 『지옥섬 대탈출』에만 있는 것. 장, 단서, 엔딩의 이름(`book.js`)과 종이 인형극
+- `js/play-*.js`: 인터랙티브의 만화 칸. 상태와 갈림길은 `engine/core.js`를 쓴다
+- `engine/cover.js`, `css/cover.css`: 인터랙티브와 종이 인형극의 첫 화면(장 고르기, 모은 엔딩). 스타일은 `index.html`도 함께 쓴다. 장 이름과 시작 상태는 `books/hell/book.js`
 - `js/play*.js`: 인터랙티브 모드. 놀이판(`play-engine.js`), 쓰는 쪽과 칸(`play-pages.js`), 말풍선(`play-bubbles.js`), 움직임(`play-motion.js`, `play-faces.js`), 장(`play-ch*.js`), 시작점(`play.js`), 메뉴(`play-menu.js`)
 - `test/`: 모든 길을 탐색해 막다른 길이 없는지, 최악의 코스가 책에 적힌 대로 32개인지, 인터랙티브 모드의 칸·말풍선·장면 이름이 맞는지 검사 (`npm test`)
 
@@ -20,7 +23,7 @@
 
 ## 첫 화면 그림
 
-`images/ui/`에 있다. 시작 화면 네 곳의 큰 그림(`home`, `book`, `play`, `paper`. `-t`는 세로 화면, `-w`는 가로 화면), 제목 글자(`logo`), 단추 재질(`plate-*`), 방식 카드(`mode-*`)는 `tools/cuts/covers.py draw`로 그리고 `put`으로 옮긴다. `play-c1` 같은 장 그림은 인터랙티브의 칸에 색조를 입힌 것, `paper-c1` 같은 것은 종이 무대를 찍은 것이고, `end-*`는 엔딩 그림이다. 장 그림 이름의 끝은 `js/chapters.js`의 첫 장면 이름과 같다.
+`images/ui/`에 있다. 시작 화면 네 곳의 큰 그림(`home`, `book`, `play`, `paper`. `-t`는 세로 화면, `-w`는 가로 화면), 제목 글자(`logo`), 단추 재질(`plate-*`), 방식 카드(`mode-*`)는 `tools/cuts/covers.py draw`로 그리고 `put`으로 옮긴다. `play-c1` 같은 장 그림은 인터랙티브의 칸에 색조를 입힌 것, `paper-c1` 같은 것은 종이 무대를 찍은 것이고, `end-*`는 엔딩 그림이다. 장 그림 이름의 끝은 `books/hell/book.js`의 첫 장면 이름과 같다.
 
 ## 인물 그림
 
@@ -53,12 +56,29 @@
 
 `puppet.html`은 인터랙티브 모드를 관절 있는 종이 인형극으로 옮긴 판이다. 1장부터 8장, 엔딩 7개까지 있다.
 
-- `js/paper-stage.js`: 무대, 깊이와 그림자, 인형, 말풍선, 손 조작. `js/paper-games.js`: 손으로 하는 놀이. `js/paper-ch*.js`: 장면
+- `engine/stage.js`: 무대, 깊이와 그림자, 인형, 말풍선, 손 조작. `engine/poses.js`: 자세. `books/hell/games.js`: 손으로 하는 놀이. `books/hell/ch*.js`: 장면
 - 글에 나온 행동과 물건은 화면에도 있어야 한다. 이야기의 열쇠가 되는 물건은 마디에 `show: '그림'` 또는 `show: ['그림', '이름표']`를 적어 가운데에 크게 보여 준다 (`then` 안에도 쓸 수 있고, `stay: true`면 다음 마디까지 남는다). 강조는 위에서 내려오는 조명 하나로 한다. 사방으로 퍼지는 빛살은 욱일기로 보이므로 어디에도 쓰지 않는다
-- `js/paper-life.js`: 살아 움직이는 배경. 장소마다 새, 구름, 나무, 파도, 매달린 물건, 지나가는 사람을 적은 표(`LIFE`)와 군중의 두 번째 동작(`CROWD`, 그림 이름 뒤에 `_2`), 종이에 매달린 물건(`HANG`)이 있다. 움직임은 시각만으로 셈하므로 저장할 것이 없고, 움직임을 줄인 화면에서는 멈춘다
-- `js/paper-parts.js`: 인물마다 관절 자리와 표정, 자세 표
+- `engine/life.js`, `books/hell/scenery.js`: 살아 움직이는 배경. 움직임은 엔진에 있고, 책에는 장소마다 새, 구름, 나무, 파도, 매달린 물건, 지나가는 사람을 적은 표(`LIFE`)와 군중의 두 번째 동작(`CROWD`, 그림 이름 뒤에 `_2`), 종이에 매달린 물건(`HANG`)이 있다. 움직임은 시각만으로 셈하므로 저장할 것이 없고, 움직임을 줄인 화면에서는 멈춘다
+- `books/hell/cast.js`: 인물마다 관절 자리와 옷과 표정. `books/hell/props.js`: 손에 드는 소품
 - 부품 그림은 `images/puppet/`에 있다. `tools/cuts/puppet.py`의 `draw`가 그리고 `cut`이 오린다
 - `node tools/cuts/paper-check.mjs`: 마흔여덟 갈래를 놀아 보며 오류, 멈춤, 가려진 얼굴, 끝난 값을 살핀다. 한 번에 셋씩 이름을 적어 돌린다 (한꺼번에 돌리면 느려져 시간 초과가 난다). `--again`을 붙이면 마디마다 움직임이 멈추는지, 다시 보기를 누른 뒤 같은 모습으로 끝나는지도 본다
+
+### 새 책 만들기
+
+`books/새책/`에 아래 파일을 두고, `puppet.html`을 복사해 제목과 시작 파일(`books/새책/puppet.js`)만 바꾼다.
+
+| 파일 | 적는 것 |
+|---|---|
+| `book.js` | `open({ id, title, hero, ui, chapters, clues, endings, state, words })`. `id`는 저장 이름이 되므로 책마다 다르게 하고 나중에 바꾸지 않는다. `hero`는 다친 자국이 보이는 주인공 |
+| `cast.js` | `RIG`(관절), `WEAR`(옷), `SKULL`(한 장짜리 인물의 머리), `FACE`(표정) |
+| `scenery.js` | `LIFE`(장소마다 움직이는 것), `CROWD`, `ACT`, `STRIDE`, `FLOAT`, `HANG`, `SMOKE`. 없으면 `{}` |
+| `props.js` | `items`(손에 드는 것), `drawn`(코드로 그리는 종이) |
+| `pads.js` | 그림마다 흰 테두리의 너비 |
+| `kit.js` | 위의 것을 `open`으로 엔진에 건네준다. `art`는 그림 폴더 |
+| `ch*.js` | `ART`(쓰는 그림 이름들)와 `scenes`(장면) |
+| `puppet.js` | 첫 줄에서 `kit.js`를 불러오고 `perform`에 장을 차례로 넘긴다 |
+
+엔진은 불러오는 순간 열린 책을 읽으므로 `kit.js`가 반드시 맨 먼저여야 한다. 첫 화면과 엔딩의 그림은 `ui` 폴더에 `books/hell`과 같은 이름으로 둔다. 손으로 하는 놀이(`games.js`)와 `tools/cuts/`의 그림 도구는 아직 『지옥섬 대탈출』에 맞춰져 있다.
 
 ## 글자 층과 번역
 

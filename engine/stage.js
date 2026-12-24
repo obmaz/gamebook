@@ -1,9 +1,11 @@
 // 종이 인형극의 무대. 겹쳐 세운 종이, 그림자, 관절 인형, 종이 말풍선, 손잡이를 그린다.
-// 장면은 paper-ch*.js, 손으로 하는 놀이는 paper-games.js, 저장과 소리와 갈림길은 play-engine.js에 있다.
-import { run, stage, ui, make, clamp, loop, play, calm, wait, talk, typing, press, flash, alertBy, set, replay } from './play-engine.js';
-import { RIG, WEAR, SKULL, PART, POSE, FACE } from './paper-parts.js';
-import { PAD } from './paper-pads.js';
-import { LIFE, CROWD, ACT, STRIDE, FLOAT, HANG, SMOKE, alive, needs } from './paper-life.js';
+// 인물, 소품, 장소는 책(books/)이 kit.js로 건네준다. 저장과 소리와 갈림길은 core.js에 있다.
+import { run, stage, ui, make, clamp, loop, play, calm, wait, talk, typing, press, flash, alertBy, set, replay } from './core.js';
+import { PART, POSE } from './poses.js';
+import { alive, needs } from './life.js';
+import { book } from './book.js';
+
+const { RIG, WEAR, SKULL, FACE } = book.cast, { LIFE, CROWD, ACT, STRIDE, FLOAT, HANG, SMOKE } = book.scenery, PAD = { ...book.pads };
 
 const INK = '#14120e', PAPER = '#faf7ee', EDGE = '#a89a7d', BEAM = '#ffe95c', FONT = '"Gothic A1", "Apple SD Gothic Neo", sans-serif', HEAD = '"Black Han Sans", "Apple SD Gothic Neo", sans-serif';
 export const COLOR = { INK, PAPER, EDGE, BEAM };
@@ -225,7 +227,7 @@ export function shake(n = 1) { if (!calm.matches) quake = n; buzz(n * 60); }
 
 /** 인형 하나에게 시킨다. x, pose, face, dir(1 오른쪽, -1 왼쪽), back(고개만 뒤로), item, z, from(나오는 쪽), out(들어가는 쪽), fast, lift, at(바로 그 자리에) */
 /** 이사무의 몸에는 지금까지 입은 상처만큼 테이프가 붙어 있다. */
-function mend() { const d = dolls.get('isamu'); if (d) d.tears = Array.from({ length: run.wound }, (_, i) => d.tears[i] ?? { tape: 0 }).map((t) => Object.assign(t, { taped: true })); }
+function mend() { const d = dolls.get(book.hero); if (d) d.tears = Array.from({ length: run.wound }, (_, i) => d.tears[i] ?? { tape: 0 }).map((t) => Object.assign(t, { taped: true })); }
 function direct(who, o) {
   if (o === null) { dolls.delete(who); return; }
   let d = dolls.get(who);
@@ -357,9 +359,16 @@ function measure(c, b) {
   const d = dolls.get(b.who), card = cards.get(b.who);
   let tip, from;
   if (d?.parts) { tip = at(...d.mouth, d.z); from = heads.find((q) => q.d === d); } else if (card && SKULL[card.img]) { from = heads.find((q) => q.who === b.who) ?? { x: card.x, y: card.top, r: 60 }; tip = [from.x, from.y + from.r * 0.9]; } else { const q = card ? [card.x, card.top + 40, card.z] : [...b.who, 200]; tip = at(...q); from = { x: tip[0], y: tip[1], r: 60 }; }
-  const { x, y } = b.t > 0.4 && b.spot?.of === `${W}x${H}` ? b.spot : (b.spot = { of: `${W}x${H}`, ...settle({ w, h, from, heads, x0: x0 + 14 / U, x1: x1 - 14 / U, y0: y0 + 14 / U, y1 }) });
+  // 자리는 0.4초에 굳는다. 말하는 동안 누가 움직여 얼굴이 가려지면 새 자리로 미끄러지듯 옮긴다
+  const fixed = b.t > 0.4 && b.spot?.of === `${W}x${H}` ? b.spot : null, due = fixed && b.t > (b.look ?? 0) && hides(fixed, w, h, heads), was = due && { x: fixed.x, y: fixed.y };
+  if (fixed && !due) { const u = b.was && !calm.matches ? ease((b.t - b.moved) / 0.35) : 1; return { x: mix(b.was?.x ?? fixed.x, fixed.x, u), y: mix(b.was?.y ?? fixed.y, fixed.y, u), w, h, tip, step, size, y0, y1, x0, x1, heads }; }
+  if (due) Object.assign(b, { was, moved: b.t, look: b.t + 0.6 });
+  const { x, y } = due && !calm.matches ? (seat(), was) : seat();
+  function seat() { return (b.spot = { of: `${W}x${H}`, ...settle({ w, h, from, heads, x0: x0 + 14 / U, x1: x1 - 14 / U, y0: y0 + 14 / U, y1 }) }); }
   return { x, y, w, h, tip, step, size, y0, y1, x0, x1, heads };
 }
+/** 이 자리의 말풍선이 누군가의 눈과 입을 가리는가 */
+const hides = (s, w, h, heads) => heads.some((q) => q.who !== '*' && Math.abs(q.x - s.x) - w / 2 < q.r * 0.5 && s.y < q.y + q.r * 1.65 && s.y + h > q.y + q.r * 0.35);
 /** 빈자리를 훑어 얼굴을 덜 가리고 말하는 이의 머리 위에 가까운 곳을 고른다. */
 function settle({ w, h, from, heads, x0, x1, y0, y1 }) {
   let best = { cost: Infinity };
@@ -400,17 +409,10 @@ export function straw(c, x, y, a, len, black, w = 11) {
 /** 수화기: 귀에 대고 있는 손에 코드로 그린다 */
 const handset = (c, d) => { c.scale(Math.sign(d.p.way * d.rig.d), 1); c.rotate(-0.25); c.lineJoin = 'round'; for (const [w, col] of [[20, PAPER], [13, INK]]) { c.lineWidth = w; c.strokeStyle = col; c.beginPath(); c.moveTo(-26, -46); c.lineTo(-8, -46); c.lineTo(-8, 40); c.lineTo(-26, 40); c.stroke(); } };
 const held = (n, k, dy = 0) => (c, d) => { const i = art[n]; c.scale(k, k); c.drawImage(rim(n), -i.width / 2 + 3, -i.height / 2 + dy + 6); c.drawImage(i, -i.width / 2, -i.height / 2 + dy); };
-export const ITEM = {
-  bread: held('bread', 0.6), half: held('half', 0.6), bowl: held('bowl', 0.6, 20), can: held('can', 0.42, -40), money: held('money', 0.62), cigars: held('cigars', 0.6), iron: held('iron', 0.55),
-  tray: held('tray', 0.9), knife: held('knife', 0.6, -30), photo: held('photo', 0.6), baton: held('baton', 0.7, -50), shirt: held('shirt', 0.5, 90),
-  passport: held('passport', 0.6), pistol: held('pistol', 0.75), wire: held('wire', 0.8), ledger: held('ledger', 0.55), news: held('news', 0.7), soap: held('soap', 0.6), letter: held('letter', 0.3), rice: held('rice', 0.6, 20), pkey: held('pkey', 0.55), tin: held('tin', 0.6), shoes: held('shoes', 0.7), clay: held('clay', 0.7, -30), report: held('report', 0.55, 20), sealed: held('sealed', 0.7), cuffs: held('cuffs', 0.6, 20), handset,
-  hammer: held('hammer', 0.7, -60), bottle: held('bottle', 0.62, 20), bag: held('bag', 0.85, 70), uniform: held('uniform', 0.5), deed: held('deed', 0.32, 20), key8: held('key8', 0.28, 20), coke: held('coke', 0.3, 30), register: held('register', 0.4),
-  pen: (c) => straw(c, 0, 14, 0.5, 62, true, 7), stick: (c, d) => straw(c, 0, 250, 0.1 * Math.sign(d.p.way * d.rig.d), 330, false, 12),
-  black: (c, d) => straw(c, 0, 20, 0.25 * Math.sign(d.p.way * d.rig.d), 110, true), white: (c, d) => straw(c, 0, 20, 0.25 * Math.sign(d.p.way * d.rig.d), 110, false),
-};
-
-// 제비는 그림이 없어 여기서 종이로 만들어 둔다
-for (const [n, black] of [['lotB', true], ['lotW', false]]) { const o = make('canvas'); o.width = 90; o.height = 460; straw(o.getContext('2d'), 45, 435, 0, 410, black, 34); art[n] = o; PAD[n] = 8; }
+/** 손에 드는 것: 이름 → 그리는 함수(c, 인형). 책의 props.js가 적는다 */
+export const ITEM = book.props.items({ held, straw, handset });
+// 그림 파일이 없는 종이는 책이 알려 준 대로 코드로 그려 둔다
+for (const [n, { w, h, pad, draw }] of Object.entries(book.props.drawn({ straw }))) { const o = make('canvas'); o.width = w; o.height = h; draw(o.getContext('2d')); art[n] = o; PAD[n] = pad; }
 
 /* ---------- 그리기 ---------- */
 const low = make('canvas'); low.width = 250; low.height = 325;
@@ -557,7 +559,7 @@ function tick(dt) {
 /** 이름이 적힌 인형과 종이의 그림을 받는다. 인형은 부품과 표정을 모두 받는다. */
 const coming = {}, wants = (who) => [...(LIFE[who] ? needs(who) : []), ...(HANG[who] ?? []).map(([n]) => n), ...(SMOKE[who] ? ['puff'] : [])];
 export const stock = (names) => Promise.all(names.split(' ').flatMap((who) => Object.keys(PAD).filter((n) => n === who || n === `${who}_2` || n === `${who}_l` || wants(who).includes(n) || ((RIG[who] || WEAR[who]) && n.startsWith(who) && /^\d/.test(n.slice(who.length)))))
-  .map((n) => coming[n] ??= new Promise((ok, no) => { const i = new Image(); i.onload = () => { art[n] = i; ok(); }; i.onerror = () => { delete coming[n]; no(new Error(`${n} 그림을 받지 못했다`)); }; i.src = `images/puppet/${n}.webp`; })));
+  .map((n) => coming[n] ??= new Promise((ok, no) => { const i = new Image(); i.onload = () => { art[n] = i; ok(); }; i.onerror = () => { delete coming[n]; no(new Error(`${n} 그림을 받지 못했다`)); }; i.src = `${book.art}${n}.webp`; })));
 export function raise() {
   stage.replaceChildren(cv); new ResizeObserver(fit).observe(stage); fit();
   loop((dt) => { tick(dt); if (cv.isConnected) render(); return false; });

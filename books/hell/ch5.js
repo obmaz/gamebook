@@ -1,7 +1,7 @@
 // 5장 「지옥섬」, 종이 인형극. 줄거리, 갈림길, 저장하는 값은 play-ch5.js와 같다.
-import { run, clamp, rain, alertBy, hurt, onward, ask, keep, report, route } from './play-engine.js';
-import { scene, cue } from './paper-stage.js';
-import { knock, pick, rust } from './paper-games.js';
+import { run, clamp, rain, alertBy, hurt, onward, ask, keep, report, route } from '../../engine/core.js';
+import { scene, cue } from '../../engine/stage.js';
+import { knock, pick, rust } from './games.js';
 
 /** 이 장에서 쓰는 인형과 종이 */
 export const ART = 'isamu cort luis dad guard gab baton cuffs keys rice pistol wire pot hatch cot sacks ship shirt drum uniform nametag claysole tablet boltcuff hammer key8 grip desk van pier isle dblock stone oak rocks yard hills';

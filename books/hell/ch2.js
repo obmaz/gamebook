@@ -1,7 +1,7 @@
 // 2장 「우리 속」, 종이 인형극. 줄거리, 갈림길, 저장하는 값은 play-ch2.js와 같다.
-import { run, clamp, rain, hurt, ask, keep, report, heal, onward, route } from './play-engine.js';
-import { scene, cue, dolls } from './paper-stage.js';
-import { search, drawLot, swap, brawl } from './paper-games.js';
+import { run, clamp, rain, hurt, ask, keep, report, heal, onward, route } from '../../engine/core.js';
+import { scene, cue, dolls } from '../../engine/stage.js';
+import { search, drawLot, swap, brawl } from './games.js';
 
 const ROUTES = { swap: '제비를 바꿔치기했다', stand: '두목에게 맞섰다', silent: '나서지 않았다' };
 const bond = (n) => { run.flags.bond = clamp((run.flags.bond ?? 0) + n, 0, 3); };

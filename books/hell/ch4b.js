@@ -1,7 +1,7 @@
 // 4B장 「도망자」, 종이 인형극. 줄거리, 갈림길, 저장하는 값은 play-ch4b.js와 같다.
-import { run, wait, clamp, tone, rain, hurt, onward, finale, ask, keep, report, startFresh, route } from './play-engine.js';
-import { scene, cue } from './paper-stage.js';
-import { hop, dodge, leap } from './paper-games.js';
+import { run, wait, clamp, tone, rain, hurt, onward, finale, ask, keep, report, startFresh, route } from '../../engine/core.js';
+import { scene, cue } from '../../engine/stage.js';
+import { hop, dodge, leap } from './games.js';
 
 /** 이 장에서 쓰는 인형과 종이 */
 export const ART = 'isamu tee gab alice guard baton report boxcar loco straw crate barrel tarp poster map passport claysole blackcar coffee bag register sacks plane truck marker reeds gabwork dianaC tablet phone table bunk slum hall hills shore swamp carin airfield tunnel junction station border coast dig';

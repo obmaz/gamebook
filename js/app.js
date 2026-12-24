@@ -2,8 +2,9 @@ import {
   BAD, SHEET, RETRY_AT, WORST, LAST, HAPPY, FAILED,
   isFork, partOf, imageOf, choices, marksIn, verdict,
 } from './book.js?v=4';
-import './keys.js';
-import { nameOf } from './chapters.js';
+import '../engine/keys.js';
+import '../books/hell/book.js';
+import { nameOf } from '../engine/book.js';
 
 const LANGS = ['ko']; // 번역을 추가하면 text/<언어>.json을 만들고 여기에 적는다. 주소 뒤에 ?lang=<언어>로 연다.
 const lang = LANGS.find((l) => l === new URLSearchParams(location.search).get('lang')) ?? LANGS[0];

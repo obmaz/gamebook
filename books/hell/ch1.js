@@ -1,7 +1,7 @@
 // 1장 「함정」, 종이 인형극. 줄거리, 갈림길, 저장하는 값은 play-ch1.js와 같다.
-import { run, rain, alertBy, hurt, ask, keep, report, onward, route } from './play-engine.js';
-import { scene, cue } from './paper-stage.js';
-import { identikit, findLie, stayAwake } from './paper-games.js';
+import { run, rain, alertBy, hurt, ask, keep, report, onward, route } from '../../engine/core.js';
+import { scene, cue } from '../../engine/stage.js';
+import { identikit, findLie, stayAwake } from './games.js';
 
 /** 이 장에서 쓰는 인형과 종이 */
 export const ART = 'isamu suit tee det1 det2 alice guard baton father diana dianaT vendor vendorS chief chiefD envoy envoyS lawyer judge pFather pMother pElder clay tablet report cuffs phone sealed lamp1 table woodchair stall vitrine van patrol tourists digA digC mug1 mug2 mug3 mug4 money bunk bars sofa trunk coke claysole evidence plane sea museum store dig market hotel police hall trial castle wall gate';

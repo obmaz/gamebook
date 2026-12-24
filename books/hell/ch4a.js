@@ -1,7 +1,7 @@
 // 4A장 「여덟 밤」, 종이 인형극. 줄거리, 갈림길, 저장하는 값은 play-ch4a.js와 같다.
-import { run, ui, make, loop, play, rain, alertBy, hurt, onward, ask, hint, keep, report, startFresh, heal, route } from './play-engine.js';
-import { scene, cue, cv } from './paper-stage.js';
-import { press, carve, slip, chimney } from './paper-games.js';
+import { run, ui, make, loop, play, rain, alertBy, hurt, onward, ask, hint, keep, report, startFresh, heal, route } from '../../engine/core.js';
+import { scene, cue, cv } from '../../engine/stage.js';
+import { press, carve, slip, chimney } from './games.js';
 
 /** 이 장에서 쓰는 인형과 종이 */
 export const ART = 'isamu guard alice baton keys cuffs report money photo cot table woodchair desk chair bars sboss sbossT hug matron lock palm soap letter rice pkey tin mesh shoes bucket sketch palmkey bag rat0 rat1 truck reeds van dianaT solitary passage tower roof plain track visit office swamp coast hills hall junction';

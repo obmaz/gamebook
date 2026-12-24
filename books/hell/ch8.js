@@ -1,8 +1,8 @@
 // 8장 「호머 미술관」과 엔딩, 종이 인형극. 줄거리, 갈림길, 저장하는 값은 play-ch8.js와 같다.
-import { run, rain, alertBy, ask, keep, finale } from './play-engine.js';
-import { scene, cue } from './paper-stage.js';
-import { ripLie } from './paper-games.js';
-import { luis } from './paper-ch5.js';
+import { run, rain, alertBy, ask, keep, finale } from '../../engine/core.js';
+import { scene, cue } from '../../engine/stage.js';
+import { ripLie } from './games.js';
+import { luis } from './ch5.js';
 
 /** 이 장에서 쓰는 인형과 종이 */
 export const ART = 'isamu officer suit guard alice dad gab dianaG dianaX dianaB bouncer guests podium feast freed dadalice clayopen clay phone deed gavel blackcar photo sealed register ledgeropen bag key8 table woodchair chair desk mfront study auction dining kitchen freegate hall isle sea ship';
