@@ -2,19 +2,25 @@
 
 책장을 넘나들며 탈옥하는 90년대 게임북의 웹 버전. 빌드 과정 없는 정적 페이지라 `main`에 올리면 GitHub Pages로 바로 배포된다.
 
-첫 화면에서 두 가지 방식을 고른다.
+첫 화면(`index.html`)에서 세 가지 방식을 고른다. 저장은 저마다 따로 한다.
 
-- **게임북** (`index.html`): 원작 그대로 쪽을 넘나들며 읽는다
+- **오리지널** (`index.html`): 원작 그대로 쪽을 넘나들며 읽는다. 그림은 새로 그린 것과 원본 스캔 가운데 고르고, 읽는 중에도 바꿀 수 있다
 - **인터랙티브** (`play.html`): 원작을 넓힌 새 이야기. 미니게임이 있고, 잘못 골라도 끝나지 않으며, 엔딩이 7개다. 줄거리와 규칙은 `docs/story-plan.md`
+- **종이 인형극** (`puppet.html`): 인터랙티브와 같은 이야기를 관절 있는 종이 인형과 손 조작으로 한다. 설계는 `docs/puppet-plan.md`
 
 코드는 이렇게 나뉜다.
 
 - `js/book.js`: 책 데이터 (페이지 연결, 선택지, 배드 마크, 마크 시트 위치)와 규칙
-- `js/app.js`: 게임북 화면
-- `js/play*.js`: 인터랙티브 모드. 놀이판(`play-engine.js`), 쓰는 쪽과 칸(`play-pages.js`), 말풍선(`play-bubbles.js`), 움직임(`play-motion.js`, `play-faces.js`), 장(`play-ch*.js`), 첫 화면과 메뉴(`play.js`)
+- `js/app.js`: 첫 화면과 오리지널
+- `js/cover.js`, `css/cover.css`: 인터랙티브와 종이 인형극의 첫 화면(장 고르기, 모은 엔딩). 스타일은 `index.html`도 함께 쓴다. 장 이름과 시작 상태는 `js/chapters.js`
+- `js/play*.js`: 인터랙티브 모드. 놀이판(`play-engine.js`), 쓰는 쪽과 칸(`play-pages.js`), 말풍선(`play-bubbles.js`), 움직임(`play-motion.js`, `play-faces.js`), 장(`play-ch*.js`), 시작점(`play.js`), 메뉴(`play-menu.js`)
 - `test/`: 모든 길을 탐색해 막다른 길이 없는지, 최악의 코스가 책에 적힌 대로 32개인지, 인터랙티브 모드의 칸·말풍선·장면 이름이 맞는지 검사 (`npm test`)
 
 로컬 실행: `python3 -m http.server` 후 http://localhost:8000
+
+## 첫 화면 그림
+
+`images/ui/`에 있다. `hero`와 `logo`는 표지에서 떼었고, `play-*`는 인터랙티브의 칸에 색조를 입힌 것, `paper-*`는 종이 무대를 찍은 것이다. 파일 이름의 끝은 `js/chapters.js`의 첫 장면 이름과 같다.
 
 ## 인물 그림
 
@@ -45,7 +51,7 @@
 
 ### 종이 인형극
 
-`puppet.html`은 인터랙티브 모드를 관절 있는 종이 인형극으로 옮긴 새 판이다. 1장부터 8장, 엔딩 7개까지 있다. 아직 책이나 인터랙티브에서 이어지지 않아 주소로만 연다. 저장도 따로 한다. 전체 계획은 `docs/puppet-plan.md`에 있다.
+`puppet.html`은 인터랙티브 모드를 관절 있는 종이 인형극으로 옮긴 판이다. 1장부터 8장, 엔딩 7개까지 있다.
 
 - `js/paper-stage.js`: 무대, 깊이와 그림자, 인형, 말풍선, 손 조작. `js/paper-games.js`: 손으로 하는 놀이. `js/paper-ch*.js`: 장면
 - `js/paper-parts.js`: 인물마다 관절 자리와 표정, 자세 표
@@ -54,7 +60,7 @@
 
 ## 글자 층과 번역
 
-페이지는 글자를 지우고 인물을 새로 그린 그림(`images/modern/`) 위에 진짜 텍스트를 얹어 보여준다. 새로 그리지 않은 20쪽(`js/book.js`의 `CLASSIC`)과 본문 앞 안내·프롤로그 3쪽은 글자만 지운 그림(`images/clean/`)을 쓴다. 화면 아래 **원본 그림** 버튼을 누르면 글자가 인쇄된 원래 그림(`images/hell/`)으로 바뀌고, 다시 누르면 돌아온다.
+페이지는 글자를 지우고 인물을 새로 그린 그림(`images/modern/`) 위에 진짜 텍스트를 얹어 보여준다. 새로 그리지 않은 20쪽(`js/book.js`의 `CLASSIC`)과 본문 앞 안내·프롤로그 3쪽은 글자만 지운 그림(`images/clean/`)을 쓴다. 화면 위 **원본** 버튼을 누르면 글자가 인쇄된 원래 그림(`images/hell/`)으로 바뀌고, 다시 누르면 돌아온다.
 
 - `text/ko.json`: 모든 문구. `ui`(버튼 등), `choices`(선택지), `questions`(갈림길 질문, 번역 참고용), `pages`(페이지별 글상자)
 - `text/layout.json`: 글상자의 위치와 크기. `pages`와 순서가 같다. 언어와 무관하므로 번역할 때 건드리지 않는다.

@@ -13,7 +13,7 @@ if (dir) mkdirSync(dir, { recursive: true });
 /** picks: 갈림길에서 고를 번호를 차례로. lot: 뽑을 제비(0번이 검은 제비다). size: 화면. broke: 돈 없이 시작.
  *  ch: 시작하는 장(없으면 2). flags: 앞 장에서 가져온 값. drop: 끌어올리기를 못한다. at, upto: 장의 한가운데서 시작하거나 끝낸다. on: 다음 장으로 넘어가는지도 본다.
  *  clumsy: 놀이를 일부러 못한다. straw: 뒤지기에서 제비를 만들지. ends: 끝났을 때 남아야 할 값 */
-const SOLO = '4장을 혼자 시작한다', READY = { day: 8, mold: 2, paper: true, glue: true, tested: true, patrol: true, letter: 8, met: true };
+const SOLO = 'e1', READY = { day: 8, mold: 2, paper: true, glue: true, tested: true, patrol: true, letter: 8, met: true };
 const ROUTES = {
   '나눔-나섬-남음': { size: [390, 844], picks: [0, 1, 0, 1], lot: 1, straw: true, on: true, ends: { next: 's28', path: 'stand', bond: 3, hangar: true, wound: 1 } },
   '나눔-바꿈-옮김': { size: [360, 640], picks: [0, 1, 2, 0], lot: 1, straw: true, ends: { path: 'swap', bond: 2, paid: true, wound: 0 } },
@@ -70,7 +70,7 @@ const PLAYER = (o) => `(() => {
   performance.now = () => t0 + (real() - t0) * X; window.setTimeout = (f, ms, ...a) => later(f, (ms || 0) / X, ...a); window.requestAnimationFrame = (f) => frame(() => f(performance.now()));
   Math.random = () => 0.1;
   localStorage.setItem('hell-play-set-v1', JSON.stringify({ timed: true, muted: true, speed: 0 }));
-  if (o.at && !localStorage.getItem('hell-play-save-v1-paper')) { const kept = { alert: 10, wound: 0, ally: true, clues: [], path: '', flags: o.flags ?? {} }, first = { 1: 'c1', 2: 'c2', 3: 's28', 4: 'd1', 5: 'f1', '4장을 혼자 시작한다': 'e1' }[o.ch]; localStorage.setItem('hell-play-save-v1-paper', JSON.stringify({ back: o.at, saved: kept, first, begin: kept })); }
+  if (o.at && !localStorage.getItem('hell-play-save-v1-paper')) { const kept = { alert: 10, wound: 0, ally: true, clues: [], path: '', flags: o.flags ?? {} }, first = { 1: 'c1', 2: 'c2', 3: 's28', 4: 'd1', 5: 'f1', e1: 'e1' }[o.ch]; localStorage.setItem('hell-play-save-v1-paper', JSON.stringify({ back: o.at, saved: kept, first, begin: kept })); }
   const log = window.__log = { cues: 0, bad: [], done: false, last: '' }, seen = new Set(), picks = [...o.picks], chosen = {}; let down = '';
   const key = (k, up) => dispatchEvent(new KeyboardEvent(up ? 'keyup' : 'keydown', { key: k, bubbles: true, cancelable: true }));
   const holdKey = (k) => { if (down === k) return; if (down) key(down, true); down = k; if (k) key(k); };
@@ -90,7 +90,7 @@ const PLAYER = (o) => `(() => {
       const now = (document.getElementById('say').textContent || '') + cue + q('.card h1').map((e) => e.textContent); quiet = now === before ? quiet + 1 : 0; before = now; log.last = now;
       if (quiet > 250 && !log.done) { log.bad.push('멈춤: ' + now); log.done = true; }
       if (log.done) return;
-      if (card) { const title = card.querySelector('h1').textContent; if (['함정', '우리 속', '돌아가는 길', '여덟 밤', '지옥섬', '여덟 번째 방', '바다'].includes(title) || card.classList.contains('finale') || /넘었다$/.test(title)) { if (!log.ends) ending(title); if (o.on) q('.card .ribbon')[0].click(); else log.done = true; return; } const want = q('.card .ribbon').find((b) => b.textContent.includes(o.at ? '이어서' : o.broke ? '빈털터리' : typeof o.ch === 'string' ? o.ch : (o.ch ?? 2) + '장을 시작')); if (!want) { q('.card .ribbon').find((b) => b.textContent.includes('장 고르기'))?.click(); return; } want.click(); later(() => { Object.assign(run.flags, o.flags); if (o.clues) run.clues = [...o.clues]; }, 0); return; }
+      if (card) { const title = card.querySelector('h1').textContent; if (['함정', '우리 속', '돌아가는 길', '여덟 밤', '지옥섬', '여덟 번째 방', '바다'].includes(title) || card.classList.contains('finale') || /넘었다$/.test(title)) { if (!log.ends) ending(title); if (o.on) q('.card .ribbon')[0].click(); else log.done = true; return; } if (!card.matches('.cover')) return; const first = typeof o.ch === 'string' ? o.ch : ['', 'c1', 'c2', 's28', 'd1', 'f1', 'g1', 'h1', 'i1'][o.ch ?? 2], want = o.at ? q('.main-go')[0] : q('.tile[data-scene=' + first + ']')[0]; if (!want) { q('.cover .row').find((b) => b.textContent.includes('장 고르기'))?.click(); return; } want.click(); later(() => { Object.assign(run.flags, o.flags, o.broke && { broke: true }); if (o.clues) run.clues = [...o.clues]; }, 0); return; }
       if (log.ends && run.first !== log.from) { log.ends.next = run.first; log.done = true; return; }
       if (cue === 'search') { if (!o.straw) q('.ui .next')[0].click(); else if (quiet > 4 || !log.search) { log.search = true; const n = order.shift(); q('.spot').find((b) => b.textContent === n)?.click(); } return; }
       if (cue === 'lot') { if (quiet > 25) q('.aid')[o.lot]?.click(); return; }

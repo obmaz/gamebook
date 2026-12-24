@@ -19,15 +19,16 @@ export function menu(nameOf) {
     };
     const item = (text, act) => { const b = make('button', 'line', text); b.onclick = act; return b; };
     const pickRow = (name, options, now, act) => {
-      const row = make('div', 'pick'); row.append(make('span', '', name)); row.setAttribute('role', 'group'); row.setAttribute('aria-label', name);
-      for (const [text, v] of options) { const b = make('button', '', text); b.setAttribute('aria-pressed', v === now); b.onclick = () => { act(v); row.querySelectorAll('button').forEach((o) => o.setAttribute('aria-pressed', o === b)); }; row.append(b); }
+      const row = make('div', 'pick'), seg = make('div', 'seg'); row.append(make('span', '', name), seg); row.setAttribute('role', 'group'); row.setAttribute('aria-label', name);
+      for (const [text, v] of options) { const b = make('button', '', text); b.setAttribute('aria-pressed', v === now); b.onclick = () => { act(v); row.querySelectorAll('button').forEach((o) => o.setAttribute('aria-pressed', o === b)); }; seg.append(b); }
       return row;
     };
     const clues = make('div', 'clues'); clues.append(make('h3', '', `단서 ${run.clues.length}/${Object.keys(CLUES).length}`));
     const ul = make('ul'); for (const c of run.clues) ul.append(make('li', '', CLUES[c])); if (!run.clues.length) ul.append(make('li', 'dimmed', '아직 찾지 못했다'));
     clues.append(ul);
-    pane.append(make('h2', '', nameOf(run.first) || '메뉴'), item('계속한다', close),
-      ...(run.saved ? [item('마지막 갈림길로', () => leave('fork'))] : []), item('첫 화면으로', () => leave('title')),
+    const go = item('계속한다', close); go.classList.add('go');
+    pane.append(make('h2', '', nameOf(run.first) || '메뉴'), go, 
+      ...(run.saved ? [item('마지막 갈림길로', () => leave('fork'))] : []), item('이 방식의 첫 화면으로', () => leave('title')), item('다른 방식으로 즐기기', () => { location.href = './'; }),
       pickRow('소리', [['켜기', false], ['끄기', true]], set.muted, (muted) => change({ muted })),
       pickRow('글 빠르기', [['보통', 1], ['빠르게', 2.5], ['한꺼번에', 0]], set.speed, (speed) => change({ speed })),
       pickRow('시간제한', [['있음', true], ['없음', false]], set.timed, (timed) => change({ timed })), clues);

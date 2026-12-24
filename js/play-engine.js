@@ -528,6 +528,8 @@ export function card(title, body, buttons, cls = '', foot = []) {
     row.firstChild.focus({ preventScroll: true });
   });
 }
+/** 끝낸 장의 그림 */
+const photo = () => { const i = make('img', 'card-pic'); i.src = `images/ui/${SLOT ? 'paper' : 'play'}-${run.first || 'c1'}.webp`; i.alt = ''; return i; };
 const stats = (rows) => { const dl = make('dl', 'stats'); for (const [k, v] of rows) dl.append(make('dt', '', k), make('dd', '', v)); return dl; };
 const clueCount = () => `${run.clues.length}/${Object.keys(CLUES).length}`;
 /** 장을 마친 화면. next: 다음 장 단추(onward). more: 덧붙일 단추 [문구, 할 일] */
@@ -538,7 +540,7 @@ export async function report(title, rows, lines, routes, clues, next, ...more) {
   const n = (kind, ids) => `${ids.filter((i) => found[kind].includes(i)).length}/${ids.length}`;
   const go = await card(title, [dl, ...lines.map((l) => make('p', '', l)),
     make('p', 'dimmed', `이 장에서 찾은 길 ${n('routes', routes)}${clues.length ? `, 단서 ${n('clues', clues)}` : ''}`)],
-  [next, ['다른 길로 다시 한다', startOver], ['마지막 갈림길로', resume], ...more]);
+  [next, ['다른 길로 다시 한다', startOver], ['마지막 갈림길로', resume], ...more], 'report', [photo()]);
   clear();
   return go();
 }
@@ -547,7 +549,7 @@ export async function report(title, rows, lines, routes, clues, next, ...more) {
 export async function finale(n, rows, line) {
   mark('routes', `end${n}`); ui.replaceChildren(); play('win');
   const go = await card(ENDINGS[n], [make('p', 'kicker', `엔딩 ${n}`), stats([...rows, ['단서', clueCount()]]), make('p', '', line), make('p', 'dimmed', `모은 엔딩 ${endings()}`)],
-    [['마지막 갈림길로', resume], ['이 장을 다시 한다', startOver], ['첫 화면으로', leave]], 'finale');
+    [['마지막 갈림길로', resume], ['이 장을 다시 한다', startOver], ['첫 화면으로', leave]], 'finale', [photo()]);
   clear();
   return go();
 }

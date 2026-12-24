@@ -2,10 +2,12 @@ import {
   BAD, SHEET, RETRY_AT, WORST, LAST, HAPPY, FAILED,
   isFork, partOf, imageOf, choices, marksIn, verdict,
 } from './book.js?v=4';
+import './keys.js';
+import { nameOf } from './chapters.js';
 
 const LANGS = ['ko']; // 번역을 추가하면 text/<언어>.json을 만들고 여기에 적는다. 주소 뒤에 ?lang=<언어>로 연다.
 const lang = LANGS.find((l) => l === new URLSearchParams(location.search).get('lang')) ?? LANGS[0];
-const json = (f) => fetch(`text/${f}.json?v=4`).then((r) => { if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); });
+const json = (f) => fetch(`text/${f}.json?v=6`).then((r) => { if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); });
 const [layout, ko, text] = await Promise.all([json('layout'), json('ko'), json(lang)]);
 /** 화면 문구. 번역이 없으면 한국어로. */
 const t = (key, v = {}) => (text.ui?.[key] ?? ko.ui[key]).replace(/\{(\w+)\}/g, (_, k) => v[k]);
@@ -50,19 +52,31 @@ function show(id) {
   scrollTo(0, 0);
 }
 
-/* ---------- 표지: 무엇으로 즐길지 고른다 ---------- */
+/* ---------- 첫 화면: 무엇으로 즐길지 고른다 ---------- */
+/** 인터랙티브와 종이 인형극이 남긴 기록. slot: puppet.html의 data-slot */
+function played(slot) {
+  const read = (key) => { try { return JSON.parse(localStorage.getItem(key + slot)); } catch { return null; } };
+  const at = nameOf(read('hell-play-save-v1')?.first), ends = new Set((read('hell-play-v1')?.routes ?? []).filter((r) => /^end[1-7]$/.test(r))).size;
+  return [at, ends && t('ends', { n: ends })].filter(Boolean).join(' · ');
+}
 function showTitle() {
-  const saved = state.path.length > 0, p = here()?.p;
-  $('bookNote').textContent = saved && typeof p === 'number' ? t('at', { n: p }) : '';
-  $('openBook').onclick = () => (saved ? showBook() : start());
-  $('modes').hidden = false; $('bookMenu').hidden = true;
+  const p = here()?.p;
+  $('bookNote').textContent = state.path.length ? (typeof p === 'number' ? t('at', { n: p }) : t('reading')) : '';
+  $('playNote').textContent = played(''); $('paperNote').textContent = played('-paper');
+  page(false);
   show('title');
 }
-/** 읽던 책이 있으면 이어서 읽을지 묻는다. */
+function page(book) { $('modes').hidden = book; $('bookMenu').hidden = !book; $('toModes').hidden = !book; scrollTo(0, 0); }
+/** 오리지널: 그림을 고르고 책을 편다. */
 function showBook() {
-  $('titleButtons').replaceChildren(ribbon({ label: t('resume'), page: $('bookNote').textContent, onClick: resume }), ribbon({ label: t('restart'), onClick: () => start() }));
-  $('toModes').onclick = showTitle;
-  $('modes').hidden = true; $('bookMenu').hidden = false;
+  const button = (cls, text, note, act) => {
+    const b = document.createElement('button'); b.className = cls;
+    b.innerHTML = `<span>${text}</span>${note ? `<small>${note}</small>` : ''}<svg class="go-on" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3"/></svg>`;
+    b.onclick = act; return b;
+  };
+  $('titleButtons').replaceChildren(...(state.path.length
+    ? [button('main-go', t('resume'), $('bookNote').textContent, resume), button('row', t('restart'), '', start)] : [button('main-go', t('open'), '', start)]));
+  page(true); drawArts();
   $('titleButtons').firstChild.focus({ preventScroll: true });
 }
 function start() {
@@ -152,7 +166,8 @@ function render() {
   const { p, pick } = here();
   $('art').src = imageOf(p, state.original);
   $('art').alt = typeof p === 'number' ? t('at', { n: p }) : '';
-  renderWords(p);
+  $('where').textContent = typeof p === 'number' ? t('at', { n: p }) : '';
+  renderWords(p); drawArts();
   $('crop').style.setProperty('--cut', cut(p));
   $('page').classList.toggle('tap', !isFork(p) && p !== LAST);
   renderDice(p, pick);
@@ -163,7 +178,6 @@ function render() {
 
 /** 글자를 지운 그림 위에 text/<언어>.json의 글을 얹는다. 좌표는 640×938 기준. */
 function renderWords(p, box = $('words')) {
-  $('toggle').textContent = t(state.original ? 'separated' : 'original');
   box.classList.toggle('halo', p !== FAILED); // 171페이지는 바탕이 회색이라 테두리가 도드라진다
   if (state.original) { box.replaceChildren(); return; }
   const w = (n) => `${(n / 640) * 100}%`, h = (n) => `${(n / 938) * 100}%`, c = (n) => `${(n / 640) * 100}cqw`;
@@ -202,7 +216,7 @@ function renderChoices() {
   if (p === 15) list = preview ? [list[preview - 1]] : [];
   const btns = list.map((c) => ribbon({
     key: isFork(p) && list.length > 1 ? 'ABCD'[all.indexOf(c)] : '',
-    label: isFork(p) ? say('choices', p)[c.i] : p === 'b1' ? t('manual') : '',
+    label: isFork(p) ? say('choices', p)[c.i] : p === 'b1' ? t('manual') : t('next'),
     marks: BAD[p],
     page: typeof c.to === 'number' ? t('goto', { n: c.to }) : '',
     onClick: () => go(c),
@@ -321,13 +335,22 @@ function finish() {
 $('art').onclick = () => { if ($('page').classList.contains('tap')) go(choices(state.path)[0]); };
 $('back').onclick = () => { if (state.path.length > 1) rewind(state.path.length - 2); else if (!turning) showTitle(); };
 $('toTitle').onclick = () => { if (!turning) showTitle(); };
-$('toggle').onclick = () => {
-  if (turning) return;
-  state.original = !state.original;
-  save();
-  $('art').src = imageOf(here().p, state.original);
-  renderWords(here().p);
-};
+/** 그림 고르기: 첫 화면과 읽는 화면에 같은 단추가 있다. */
+const arts = [...document.querySelectorAll('[data-art]')];
+function drawArts() { for (const b of arts) b.setAttribute('aria-pressed', (b.dataset.art === 'old') === state.original); }
+for (const b of arts) {
+  (b.querySelector('span') ?? b).textContent = t(b.dataset.art === 'old' ? 'original' : 'separated');
+  b.onclick = () => {
+    if (turning) return;
+    state.original = b.dataset.art === 'old';
+    save(); drawArts();
+    if ($('game').hidden) return;
+    $('art').src = imageOf(here().p, state.original);
+    renderWords(here().p);
+  };
+}
+$('openBook').onclick = showBook;
+$('toModes').onclick = () => { page(false); $('openBook').focus({ preventScroll: true }); };
 addEventListener('keydown', (e) => {
   if ($('game').hidden || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
   const btns = [...$('choices').children];
