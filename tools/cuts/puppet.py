@@ -210,6 +210,42 @@ def draw():
          ('set_dining', 'A long dim mansion dining room: tall curtained windows, a very long table seen from its end with empty high-back chairs' + ROOM, seen('213B')),
          ('set_kitchen', 'A bright friendly kitchen with a big window, morning sun, potted plants and shelves' + ROOM, seen('265A')),
          ('set_freegate', 'The open gate of an old island fortress in bright sun, two watchtowers, the big iron doors wide open' + far, seen('266A'))]]
+    crowd, two = made('toy_crowd1'), ' Every figure is drawn twice as two key poses of a two-frame animation loop: the very same person, clothes and size, only the pose changes.'
+    again = lambda what: ('Redraw the attached picture as the SECOND key frame of a two-frame paper puppet animation. Exactly the same people, faces, clothes, sizes, places and picture size as the reference; '
+                          f'only this changes: {what} Feet stay on the same spots. Nothing added, nothing removed.' + INK)
+    steps += [  # 살아 움직이는 배경: 장소마다 세우는 조각과 군중의 두 번째 동작
+        [('life_dig', group('Exactly SIX separate full figures, three columns and two rows.' + two + ' Column 1: a digger in a sun hat with a shovel, side view facing right; top: bent low, shovel pushed into the ground; bottom: straightened up, shovel lifted with earth. '
+                            'Column 2: a digger in a sun hat carrying a big wicker basket, side view facing left, walking; top: left leg forward; bottom: right leg forward. Column 3: a digger in a sun hat with a pickaxe, side view facing left; top: pickaxe raised over the shoulder; bottom: pickaxe struck into the ground, back bent.'), [crowd]),
+         ('life_town', group('Exactly SIX separate full figures of 1970s southern Mexican townsfolk, all side view facing right and walking, three columns and two rows.' + two + ' Top row: left leg forward; bottom row: right leg forward. Column 1: a woman in a long skirt balancing a basket of fruit on her head. '
+                             'Column 2: an old man in a straw hat with a sack over the shoulder. Column 3: a small boy running with a loaf of bread under the arm.'), [crowd]),
+         ('life_work', group('Exactly SIX separate full figures, three columns and two rows, side view facing right.' + two + ' Column 1: a prison guard in dark uniform and peaked cap with a rifle on the shoulder, walking patrol, top: left leg forward, bottom: right leg forward. '
+                             'Column 2: a prisoner in grey shirt and trousers sweeping the ground with a long broom, top: broom pulled close, bottom: broom pushed far forward. Column 3: a prisoner in grey shirt and trousers trudging with hands behind the back, top: left leg forward, bottom: right leg forward.'), [crowd, made('rig_guard')]),
+         ('life_birds', things('Exactly NINE birds, three columns and three rows, side view flying to the right. Columns are three wing positions of the same bird: wings raised high; wings spread level; wings pressed down. Row 1: a white seagull. Row 2: a black crow. Row 3: a macaw parrot with a long tail.'), [crowd]),
+         ('life_small', things('Exactly EIGHT small animals, four columns and two rows. Top row: a pigeon standing, facing right; the same pigeon pecking the ground; a running rat facing right with legs stretched; the same rat with legs gathered. '
+                               'Bottom row: a flying bat with wings up; the same bat with wings down; a moth with wings open seen from above; the same moth with wings half closed.'), [crowd]),
+         ('life_hang', things('Exactly EIGHT hanging objects, four columns and two rows, each hanging straight down from a short cord at its top. Top row: a paper star lantern with tassels; a round paper lantern; a factory lamp with a wide enamel shade and bulb; a wooden shop sign board with a blank face, on two short chains joined at the top. '
+                              'Bottom row: a vertical string of three painted clay masks; a vertical string of four small clay dolls; a bird cage with a small bird; a bunch of dried chillies and garlic.'), [made('toy_place'), crowd]),
+         ('life_long', things('Exactly FOUR very long horizontal strips stacked in four rows, each strip nearly as wide as the picture. Row 1: a sagging cord with a row of fluttering triangular pennants, all joined to the cord. Row 2: a sagging clothes line with shirts, trousers and a sheet, all joined to the line. '
+                              'Row 3: a long low strip of sea waves with curling crests along the top edge and a straight bottom edge. Row 4: another long strip of sea waves with different crests and a straight bottom edge.'), [crowd]),
+         ('life_sky', things('Exactly NINE objects, three columns and three rows. Row 1: a small puffy cloud; a long flat cloud; a big heaped cloud. Row 2: a tall palm tree, trunk slightly curved; a second palm tree leaning the other way; a big-leaved jungle bush. '
+                             'Row 3: a small sailing boat; a small rowing boat with a fisherman in a straw hat; a round puff of smoke.'), [made('set_dig')])],
+        [('toy_men2', again('both men raise their fists higher, lean the other way and open their mouths in a shout.'), [made('toy_men')]),
+         ('toy_sit2', again('the seated men shift: some heads turn or tilt to a neighbour, one whispers, one lowers his head on his arms.'), [made('toy_sit')]),
+         ('toy_laugh2', again('they rock back with laughter, heads thrown back, pointing arms lower, one slaps his thigh.'), [made('toy_laugh')]),
+         ('rig_crowd2', again('the running step: in every figure the OTHER leg is forward and the arms are swapped, mirrored stride.'), [made('rig_crowd')]),
+         ('toy_crowd2', again('the tourists on the left look around: heads turned to the other side, one points, bags swing. The diggers on the right change nothing.'), [crowd]),
+         ('toy_freed2', again('the freed prisoners wave: raised arms go down and other arms go up, the hugging pair stays; in the row of seated guests a few heads lean to each other and one raises a hand.'), [made('toy_freed')]),
+         ('toy_feast2', again('the four people at the table move: one lifts a cup, one leans over to talk, heads turn to each other, still laughing. Table and food stay.'), [made('toy_feast')]),
+         ('toy_vendor2', again('left man: pulls the figure closer and tilts his head with a grin. Right man: rubs his hands the other way and bows deeper.'), [made('toy_vendor')]),
+         ('toy_court2', again('left man: the arm swings down and the finger points forward. Right man, the judge: the gavel is raised high above the block. The desk stays.'), [made('toy_court')]),
+         ('toy_piggy2', again('left pair: the walking step changes, the OTHER leg is forward. Right pair: the crawling arm is pulled in.'), [made('toy_piggy')]),
+         ('life_hang2', things('Exactly EIGHT hanging objects, four columns and two rows, each hanging straight down from its top. Top row: a small crystal chandelier with candles on a chain; a leather hand strap of an old train; an iron hook on a chain; a spider on a long thread. '
+                               'Bottom row: a bronze church bell in its yoke; a prison shirt on a wire hanger; an old gas lantern with a handle; a small barred ship lamp on a cord.'), [made('toy_place'), crowd]),
+         ('toy_stall2', things('Exactly ONE object: the striped-awning market stall of the reference (top right object), the very same stall, same shape, counter, pots and clay figures, but WITHOUT the masks: the space under the awning above the goods is empty plain dark grey shade.'), [made('toy_place')]),
+         ('life_masks', things('Exactly FOUR separate hanging folk masks in one row, front view, each on its own short string loop at the top: a sun face, a jaguar, a smiling old man, a young woman with flowers. Same style as the masks of the market stall in the reference.'), [made('toy_place')]),
+         *((f'set_{w}2', f'Edit the attached picture: remove {what} completely and complete the plain background behind. Everything else stays exactly the same, same framing and size.' + EDIT, [made(f'set_{w}')]) for w, what in (
+             ('dig', 'the palm trees and the bushes on both sides of the pyramid, leaving empty sky and low flat jungle on the horizon'), ('market', 'the two strings of pennants in the sky and the bell in the tower'),
+             ('police', 'the hanging ceiling lamp'), ('village', 'the rowing boat'), ('auction', 'both chandeliers')))]]
     for step in steps:
         with ThreadPoolExecutor(8) as pool:
             for (name, *_), ok in zip(step, pool.map(lambda j: paint(WORK / f'{j[0]}.png', *j[1:]), step)):
@@ -269,8 +305,8 @@ SINGLE = [('toy_men', 1, [('men', 560)]), ('toy_sit', 1, [('sitL', 400), ('sitR'
           ('toy_family', 1, [('father', 720), ('diana', 700), ('dianaT', 700)]), ('toy_vendor', 1, [('vendor', 700), ('vendorS', 680)]), ('toy_chief', 1, [('chief', 730), ('chiefD', 730)]),
           ('toy_envoy', 1, [('envoy', 610), ('envoyS', 720)]), ('toy_court', 1, [('lawyer', 710), ('judge', 690)]), ('toy_frames', 1, [('pFather', 520), ('pMother', 520), ('pElder', 520)]),
           ('toy_case', 2, [('clay', 190), ('tablet', 240), ('report', 260), ('cuffs', 150), ('phone', 330), ('sealed', 170), ('lamp1', 240), ('gavel', 160)]),
-          ('toy_place', 2, [('table', 300), ('woodchair', 330), ('stall', 640), ('vitrine', 460)]), ('toy_cars', 2, [('van', 340), ('patrol', 260)]),
-          ('toy_crowd1', 1, [('tourists', 620), ('diggers', 600)]), ('toy_faces', 1, [(f'mug{i}', 560) for i in range(1, 5)]),
+          ('toy_place', 2, [('table', 300), ('woodchair', 330), ('', 640), ('vitrine', 460)]), ('toy_cars', 2, [('van', 340), ('patrol', 260)]),
+          ('toy_crowd1', 1, [('tourists', 620), ('', 600)]), ('toy_faces', 1, [(f'mug{i}', 560) for i in range(1, 5)]),
           ('toy_train', 2, [('boxcar', 400), ('loco', 420)]), ('toy_hide', 2, [('straw', 230), ('crate', 260), ('barrel', 290), ('tarp', 230), ('poster', 260), ('map', 250), ('passport', 150), ('sacks', 280)]),
           ('toy_field', 2, [('plane', 330), ('truck', 380), ('marker', 330), ('reeds', 330)]), ('toy_gabwork', 1, [('gabwork', 700), ('dianaC', 700)]),
           ('toy_sboss', 1, [('sboss', 700), ('sbossT', 700)]), ('toy_hug', 1, [('hug', 690), ('matron', 690)]), ('toy_lock', 1, [('lock', 700), ('palm', 760)]),
@@ -279,10 +315,52 @@ SINGLE = [('toy_men', 1, [('men', 560)]), ('toy_sit', 1, [('sitL', 400), ('sitR'
           ('toy_dadhug', 1, [('dadhug', 480), ('dadalice', 710)]), ('toy_feast', 1, [('feast', 560)]), ('toy_freed', 1, [('freed', 600), ('guests', 300)]),
           ('toy_sea', 2, [('raft', 200), ('raftS', 180), ('ship', 360), ('chaser', 420), ('rock', 260), ('fin', 160)]),
           ('toy_isle', 2, [('pistol', 130), ('wire', 60), ('pot', 200), ('hatch', 420), ('clayopen', 200), ('ledger', 170), ('news', 170), ('drum', 260)]),
-          ('toy_big', 1, [('shutter', 620), ('podium', 420), ('cart', 420)])]
-OPEN = ('bars', 'bunk', 'stool', 'cot', 'grille', 'keys', 'table', 'woodchair', 'vitrine', 'phone', 'cuffs', 'boxcar', 'loco', 'plane')
-WALLS = {'wall': 'toy_wall', 'office': 'set_office', 'room': 'set_room', 'corridor': 'bg_corridor', 'gate': 'set_gate', 'court': 'set_court', 'ward': 'set_ward', 'slum': 'set_slum', 'museum': 'set_museum', 'store': 'set_store', 'dig': 'set_dig', 'market': 'set_market', 'hotel': 'set_hotel', 'police': 'set_police', 'hall': 'set_hall', 'trial': 'set_trial', 'castle': 'set_castle',
-         'hills': 'set_hills', 'shore': 'set_shore', 'swamp': 'set_swamp', 'carin': 'set_boxcar', 'airfield': 'set_airfield', 'tunnel': 'set_tunnel', 'junction': 'set_junction', 'station': 'set_station', 'border': 'set_border', 'coast': 'set_coast', 'solitary': 'set_solitary', 'passage': 'set_passage', 'tower': 'set_tower', 'roof': 'set_roof', 'plain': 'set_plain', 'track': 'set_track', 'visit': 'set_visit', 'pier': 'set_pier', 'isle': 'set_isle', 'dblock': 'set_dblock', 'stone': 'set_stone', 'oak': 'set_oak', 'laundry': 'set_laundry', 'seagate': 'set_seagate', 'rocks': 'set_rocks', 'sea': 'set_sea', 'beach': 'set_beach', 'village': 'set_village', 'street': 'set_street', 'lounge': 'set_lounge', 'cabin': 'set_cabin', 'mfront': 'set_mfront', 'study': 'set_study', 'auction': 'set_auction', 'dining': 'set_dining', 'kitchen': 'set_kitchen', 'freegate': 'set_freegate', 'yard': ROOT / 'images/play/wall.webp'}
+          ('toy_stall2', 1, [('stall', 570)]), ('toy_big', 1, [('shutter', 620), ('podium', 420), ('cart', 420)])]
+OPEN = ('gas', 'cage', 'strap', 'chandelier', 'bars', 'bunk', 'stool', 'cot', 'grille', 'keys', 'table', 'woodchair', 'vitrine', 'phone', 'cuffs', 'boxcar', 'loco', 'plane')
+WALLS = {'wall': 'toy_wall', 'office': 'set_office', 'room': 'set_room', 'corridor': 'bg_corridor', 'gate': 'set_gate', 'court': 'set_court', 'ward': 'set_ward', 'slum': 'set_slum', 'museum': 'set_museum', 'store': 'set_store', 'dig': 'set_dig2', 'market': 'set_market2', 'hotel': 'set_hotel', 'police': 'set_police2', 'hall': 'set_hall', 'trial': 'set_trial', 'castle': 'set_castle',
+         'hills': 'set_hills', 'shore': 'set_shore', 'swamp': 'set_swamp', 'carin': 'set_boxcar', 'airfield': 'set_airfield', 'tunnel': 'set_tunnel', 'junction': 'set_junction', 'station': 'set_station', 'border': 'set_border', 'coast': 'set_coast', 'solitary': 'set_solitary', 'passage': 'set_passage', 'tower': 'set_tower', 'roof': 'set_roof', 'plain': 'set_plain', 'track': 'set_track', 'visit': 'set_visit', 'pier': 'set_pier', 'isle': 'set_isle', 'dblock': 'set_dblock', 'stone': 'set_stone', 'oak': 'set_oak', 'laundry': 'set_laundry', 'seagate': 'set_seagate', 'rocks': 'set_rocks', 'sea': 'set_sea', 'beach': 'set_beach', 'village': 'set_village2', 'street': 'set_street', 'lounge': 'set_lounge', 'cabin': 'set_cabin', 'mfront': 'set_mfront', 'study': 'set_study', 'auction': 'set_auction2', 'dining': 'set_dining', 'kitchen': 'set_kitchen', 'freegate': 'set_freegate', 'yard': ROOT / 'images/play/wall.webp'}
+
+# 살아 움직이는 배경의 조각: 그림, 줄 수, 모두 몇 개, [이름들(같은 것의 동작 차례), 그림에서 몇 번째, 높이(음수면 너비)]
+LIVES = [('life_dig', 2, 6, [(('digA', 'digA_2'), (0, 3), 480), (('digB0', 'digB1'), (1, 4), 560), (('digC', 'digC_2'), (2, 5), 600)]),
+         ('life_town', 2, 6, [(('lady0', 'lady1'), (0, 3), 620), (('sack0', 'sack1'), (1, 4), 560), (('boy0', 'boy1'), (2, 5), 460)]),
+         ('life_work', 2, 6, [(('sentry0', 'sentry1'), (0, 3), 620), (('sweep0', 'sweep1'), (1, 4), 560), (('inmate0', 'inmate1'), (2, 5), 560)]),
+         ('life_birds', 3, 9, [((f'{b}0', f'{b}1', f'{b}2'), (i, i + 1, i + 2), -300) for b, i in (('gull', 0), ('crow', 3), ('macaw', 6))]),
+         ('life_small', 2, 8, [(('pigeon0', 'pigeon1'), (0, 1), 200), (('rat0', 'rat1'), (2, 3), -300), (('bat0', 'bat1'), (4, 5), -300), (('moth0', 'moth1'), (6, 7), -200)]),
+         ('life_hang', 2, 8, [((n,), (i,), h) for i, n, h in ((0, 'star', 280), (2, 'bulb', 300), (3, 'sign', 240), (4, 'masks', 420), (5, 'dollstring', 420), (7, 'chili', 340))]),
+         ('life_hang2', 2, 8, [((n,), (i,), h) for i, n, h in ((0, 'chandelier', 380), (1, 'strap', 260), (2, 'hook', 320), (3, 'spider', 460), (4, 'bell', 220), (6, 'gas', 300), (7, 'lamp2', 260))]),
+         ('life_masks', 1, 4, [((f'mask{i}',), (i,), 220) for i in range(4)]),
+         ('life_long', 4, 4, [((n,), (i,), -w) for i, (n, w) in enumerate((('pennants', 920), ('clothes', 920), ('wave0', 1060), ('wave1', 1060)))]),
+         ('life_sky', 3, 9, [((n,), (i,), h) for i, (n, h) in enumerate((('cloud0', 150), ('cloud1', 100), ('cloud2', 200), ('palm0', 640), ('palm1', 640), ('bush', 260), ('sailboat', 300), ('rowboat', 260), ('puff', 170)))])]
+# 두 번째 동작: 첫 그림과 같은 자리의 것을 이름 뒤에 _2를 붙여 넣는다
+SECOND = {'toy_men': 'toy_men2', 'toy_sit': 'toy_sit2', 'toy_laugh': 'toy_laugh2', 'rig_crowd': 'rig_crowd2', 'toy_crowd1': 'toy_crowd2', 'toy_freed': 'toy_freed2', 'toy_feast': 'toy_feast2', 'toy_vendor': 'toy_vendor2', 'toy_court': 'toy_court2', 'toy_piggy': 'toy_piggy2'}
+
+
+def register(first, other):
+    """동작이 바뀌어도 몸이 튀지 않게, other를 first와 가장 잘 겹치는 자리로 옮길 거리"""
+    m = 60
+    flat = lambda p: 255 - ((255 - p[..., :3].mean(2)) * (p[..., 3] / 255) + p[..., 3] * .4).clip(0, 255)
+    h, w = max(first.shape[0], other.shape[0]), max(first.shape[1], other.shape[1])
+    a, b = np.full((h + 4 * m, w + 4 * m), 255, np.float32), np.full((h + 2 * m, w + 2 * m), 255, np.float32)
+    a[2 * m:2 * m + first.shape[0], 2 * m:2 * m + first.shape[1]] = flat(first)
+    b[m:m + other.shape[0], m:m + other.shape[1]] = flat(other)
+    a, b = (cv2.GaussianBlur(v, (0, 0), 5)[::2, ::2] for v in (a, b))
+    x, y = cv2.minMaxLoc(cv2.matchTemplate(a, b, cv2.TM_SQDIFF))[2]
+    return x * 2 - m, y * 2 - m
+
+
+def together(parts, low=False):
+    """여러 동작을 같은 크기의 판에 맞춰 얹는다. low: 첫 그림은 그대로 두고 아래 가운데를 맞춘다"""
+    at = [(0, 0)] + [register(parts[0], p) for p in parts[1:]]
+    if low:  # 발은 늘 바닥에 닿는다
+        at = [(x, parts[0].shape[0] - p.shape[0]) for (x, _), p in zip(at, parts)]
+    x0, y0 = min(x for x, _ in at), min(y for _, y in at)
+    x1, y1 = max(x + p.shape[1] for (x, _), p in zip(at, parts)), max(y + p.shape[0] for (_, y), p in zip(at, parts))
+    if low:
+        mid = parts[0].shape[1] / 2; r = int(np.ceil(max(mid - x0, x1 - mid))); x0, x1 = int(mid) - r, int(mid) + r
+    out = []
+    for (x, y), p in zip(at, parts):
+        o = np.zeros((y1 - y0, x1 - x0, 4), np.uint8); o[y - y0:y - y0 + p.shape[0], x - x0:x - x0 + p.shape[1]] = p; out.append(o)
+    return out
 
 
 def cut():
@@ -304,7 +382,23 @@ def cut():
     for sheet, rows, names in SINGLE:
         for (name, tall), p in zip(names, pieces(sheet, len(names), rows)):
             k = tall / p.shape[0]
-            pads.append(paper(name, p, k, max(4, round(8 / k))))
+            if name: pads.append(paper(name, p, k, max(4, round(8 / k))))
+        if sheet in SECOND:
+            for (name, tall), p, q in zip(names, pieces(sheet, len(names), rows), pieces(SECOND[sheet], len(names), rows)):
+                if name:
+                    k = tall / p.shape[0]
+                    pads.append(paper(f'{name}_2', together([p, q], True)[1], k, max(4, round(8 / k))))
+    for sheet, rows, count, groups in LIVES:
+        found = pieces(sheet, count, rows)
+        if sheet == 'life_hang2':  # 종은 나무틀에서 떼어 낸다
+            b = found[4]; b[:int(b.shape[0] * .2)] = 0
+            n, label, stat, _ = cv2.connectedComponentsWithStats((b[..., 3] > 128).astype(np.uint8)); i = min(range(1, n), key=lambda i: abs(stat[i][0] + stat[i][2] / 2 - b.shape[1] / 2) - stat[i][4] / 1e3)
+            x, y, w, h, _ = stat[i]; b[label != i] = 0; found[4] = b[y:y + h, x:x + w]
+        for names, which, tall in groups:
+            parts = [found[i] for i in which]
+            k = tall / parts[0].shape[0] if tall > 0 else -tall / parts[0].shape[1]
+            for name, p in zip(names, together(parts, tall > 0) if len(parts) > 1 else parts):
+                pads.append(paper(name, p, k, max(4, round(7 / k))))
     for name, sheet in WALLS.items():
         wall = cv2.imread(str(WORK / f'{sheet}.png' if isinstance(sheet, str) else sheet))
         wall = cv2.cvtColor(wall[:wall.shape[1]], cv2.COLOR_BGR2RGB) * np.array([1, .985, .945])

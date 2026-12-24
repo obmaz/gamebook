@@ -3,6 +3,7 @@
 import { run, stage, ui, make, clamp, loop, play, calm, wait, talk, typing, press, flash, alertBy, set, replay } from './play-engine.js';
 import { RIG, WEAR, SKULL, PART, POSE, FACE } from './paper-parts.js';
 import { PAD } from './paper-pads.js';
+import { LIFE, CROWD, ACT, STRIDE, FLOAT, HANG, SMOKE, alive, needs } from './paper-life.js';
 
 const INK = '#14120e', PAPER = '#faf7ee', EDGE = '#a89a7d', BEAM = '#ffe95c', FONT = '"Gothic A1", "Apple SD Gothic Neo", sans-serif', HEAD = '"Black Han Sans", "Apple SD Gothic Neo", sans-serif';
 export const COLOR = { INK, PAPER, EDGE, BEAM };
@@ -59,7 +60,7 @@ const inner = (n) => [art[n].width - 2 * PAD[n], art[n].height - 2 * PAD[n]];
 const TEARS = [[10, -190, -0.5], [-20, -120, 0.35], [30, -255, 0.2], [0, -70, -0.15]];
 class Doll {
   constructor(who, x) {
-    Object.assign(this, { who, rig: RIG[who], face: '', last: '', faceT: 1, k: 90, damp: 14, tears: [], item: null, z: 150, dir: 1, headBack: false, gait: 0, home: x, clock: Math.random() * 6 });
+    Object.assign(this, { who, rig: RIG[who], face: '', last: '', faceT: 1, k: 90, damp: 14, tears: [], item: null, z: 150, dir: 1, headBack: false, gait: 0, yap: 0, nod: 0, home: x, clock: Math.random() * 6 });
     this.p = { x, size: 0.54, way: 1, look: 1, ...POSE.stand }; this.t = { ...this.p }; this.v = {};
   }
   /** 몸 부품의 그림 이름. 옷을 갈아입으면 몸만 바뀐다 */
@@ -74,6 +75,10 @@ class Doll {
   get going() { return this.gone || Math.abs(this.t.x - this.p.x) > 4 || this.gait > 0.02; }
   step(dt) {
     this.clock += dt * (this.going ? 1 : stir);
+    // 말하는 이는 고개를 까딱이고, 듣는 이는 말이 끝나면 한 번 끄덕이거나 큰 소리에 움찔한다
+    const mine = bubble?.who === this.who, heard = bubble?.end && !mine ? clamp((bubble.t - bubble.end) / 0.55, 0, 1) : 0;
+    this.yap += ((mine && !bubble.end ? 1 : 0) - this.yap) * Math.min(1, dt * 9);
+    this.nod = calm.matches ? 0 : this.yap * (Math.sin(now * 11) * 2.6 + 2) + Math.sin(heard * Math.PI) * (bubble?.loud ? -8 : 7);
     this.t.way = this.dir * this.rig.d; this.t.look = this.headBack ? -1 : 1;
     const far = this.t.x - this.p.x, stride = this.pace && Math.abs(far) > this.pace * dt; // pace: 한결같은 빠르기로 걷거나 달린다
     if (stride) { this.v.x = Math.sign(far) * this.pace; this.p.x += this.v.x * dt; } else if (this.pace) { this.p.x = this.t.x; this.v.x = this.pace = 0; } // 다 왔으면 그 자리에 선다
@@ -104,7 +109,7 @@ class Doll {
     };
     limb('ua', 'fa', p.b1, p.b2, [sho[0] + d * 34 * s, sho[1]], -24, true);
     limb('th', 'sh', m1, p.m2, [hip[0] + d * 14 * s, hip[1]], -16, true);
-    L.push({ b: 'head', q: d * (p.head + lean * 0.6) * RAD, at: neck, z: -4 });
+    L.push({ b: 'head', q: d * (p.head + this.nod + lean * 0.6) * RAD, at: neck, z: -4 });
     limb('th', 'sh', l1, p.l2, [hip[0] - d * 10 * s, hip[1]], -2, false);
     L.push({ b: 'torso', q: T, at: hip, z: 8 });
     limb('ua', 'fa', p.f1, p.f2, sho, 20, false);
@@ -157,29 +162,51 @@ function tear(c, e, s, [x, y, a], tape) {
 
 /* ---------- 한 장짜리 종이: 구경꾼, 가구, 물건 ---------- */
 class Card {
-  constructor(o) { Object.assign(this, { x: 500, y: FLOOR - 10, k: 1, z: 60, flip: 1, up: 0, rot: 0, dx: 0, dy: 0, hop: 0, speed: 7, to: {}, clock: Math.random() * 6 }, o); }
+  constructor(o) { Object.assign(this, { x: 500, y: FLOOR - 10, k: 1, z: 60, flip: 1, up: 0, rot: 0, dx: 0, dy: 0, hop: 0, speed: 7, to: {}, clock: Math.random() * 6, seed: Math.random() * 6 }, o); }
   step(dt) {
     for (const q in this.to) {
       const far = this.to[q] - this[q], least = q === 'x' || q === 'y' ? 30 * dt : 0; // 느린 것도 끝에서 기어가지 않고 다다른다
       this[q] += Math.sign(far) * Math.min(Math.abs(far), Math.max(least, Math.abs(far) * Math.min(1, dt * this.speed)));
     }
-    this.clock += dt * stir; this.up = clamp(this.up + (this.gone ? -dt : dt) * 2.6, 0, 1);
+    this.clock += dt * (CROWD[this.img] ? 1 : stir); this.up = clamp(this.up + (this.gone ? -dt : dt) * 2.6, 0, 1);
   }
   copy() { return Object.assign(Object.create(Card.prototype), this, { to: { ...this.to } }); }
   get going() { const { x = this.x, y = this.y } = this.to; return this.gone || this.up < 1 || Math.hypot(x - this.x, y - this.y) > 0.5; }
+  /** 지금 보일 그림. 군중은 늘, 이름 있는 사람은 장면이 움직이는 동안만 두 동작을 오간다 */
+  get pic() {
+    const p = calm.matches ? 0 : CROWD[this.img] ?? (stir > 0.05 && ACT[this.img]) ?? 0, q = p || (this.going && STRIDE[this.img]) || 0;
+    return q && art[`${this.img}_2`] && Math.floor((now + this.seed) / q) % 2 ? `${this.img}_2` : this.img;
+  }
   get top() { return this.y - (art[this.img].height - PAD[this.img]) * this.k; }
   put(c, i, dx = 0, dy = 0) {
-    const w = art[this.img].width * this.k, h = art[this.img].height * this.k, hop = calm.matches ? 0 : Math.abs(Math.sin(this.clock * 9)) * this.hop * stir;
-    c.save(); c.translate(this.x + this.dx + dx, this.y + this.dy + dy - hop); c.rotate(this.rot); c.scale(this.flip, Math.max(0.001, pop(this.up)));
+    const w = i.width * this.k, h = i.height * this.k, hop = calm.matches ? 0 : Math.abs(Math.sin(this.clock * 9)) * this.hop * (CROWD[this.img] ? 1 : stir);
+    const [deg, up] = calm.matches ? [0, 0] : FLOAT[this.img] ?? [0, 0], u = now * 1.3 + this.seed; // 물에 뜨거나 바람을 받는 것
+    c.save(); c.translate(this.x + this.dx + dx, this.y + this.dy + dy - hop + up * Math.sin(u * 1.2)); c.rotate(this.rot + deg * RAD * Math.sin(u)); c.scale(this.flip, Math.max(0.001, pop(this.up)));
     c.drawImage(i, -w / 2, -h, w, h); c.restore();
   }
   draw(x) {
     layer(x, this.z, (c) => {
       const pull = Math.hypot(this.dx, this.dy);
-      c.save(); c.globalAlpha = 0.3; this.put(c, shade(this.img), 12 + pull * 0.12, 9 + pull * 0.16); c.restore();
-      this.put(c, rim(this.img), 2 - cam.x * 4, 3); this.put(c, art[this.img]);
+      const n = this.pic, w = art[this.img].width * this.k * this.flip, h = art[this.img].height * this.k;
+      if (SMOKE[this.img] && !calm.matches && this.up === 1) for (let j = 0; j < 3; j++) { const q = (now / 2.4 + j / 3) % 1; stamp(c, { img: 'puff', x: this.x + SMOKE[this.img][0] * w - 90 * q * Math.sign(w), y: this.y - SMOKE[this.img][1] * h - 130 * q, k: 0.3 + q * 0.7, hold: 'mid', fade: Math.sin(Math.min(1, q * 1.15) * Math.PI) }); }
+      c.save(); c.globalAlpha = 0.3; this.put(c, shade(n), 12 + pull * 0.12, 9 + pull * 0.16); c.restore();
+      this.put(c, rim(n), 2 - cam.x * 4, 3); this.put(c, art[n]);
+      if (this.up === 1) for (const [img, a, b, k, amp, ph] of HANG[this.img] ?? []) stamp(c, { img, x: this.x + a * w, y: this.y - b * h, k: k * this.k, hold: 'top', rot: calm.matches ? 0 : amp * RAD * Math.sin(now * 1.6 + ph) });
     });
   }
+}
+
+/** 살아 움직이는 배경의 조각 하나를 그림자, 테두리와 함께 놓는다 */
+function stamp(c, { img, x, y, k, rot = 0, lean = 0, flip = 1, hold = 'low', dy = 0, fade = 1, cord }) {
+  const i = art[img]; if (!i) return;
+  const w = i.width * k, h = i.height * k, top = hold === 'top' ? 0 : hold === 'mid' ? -h / 2 : -h;
+  const put = (pic, a, b, al) => { c.save(); c.globalAlpha *= al * fade; c.translate(x + a, y + dy + b); c.rotate(rot); if (lean) c.transform(1, 0, lean, 1, 0, 0); c.scale(flip, 1); c.drawImage(pic, -w / 2, top, w, h); c.restore(); };
+  if (cord) { c.save(); c.strokeStyle = 'rgba(60,45,20,.35)'; c.lineWidth = 2; c.beginPath(); for (const s of [-0.2, 0.2]) { c.moveTo(x + s * w, 0); c.lineTo(x + s * w, y + dy); } c.stroke(); c.restore(); } // 구름은 실에 매달려 있다
+  put(shade(img), 7, 9, 0.28); put(rim(img), 1.5, 2.5, 1); put(i, 0, 0, 1);
+}
+/** 벽 바로 앞의 조각들은 벽의 테두리 안에서만 보인다 */
+function lively(list) {
+  for (const o of list) layer(g, o.z, (c) => { c.beginPath(); c.rect(...(o.clip ?? [48, 48, 904, 868])); c.clip(); stamp(c, o); });
 }
 
 /* ---------- 지금 무대에 있는 것 ---------- */
@@ -305,7 +332,7 @@ async function speak(list) {
     bubble = { who, lines, loud: tone === 'shout', shown: 0, t: 0 };
     document.getElementById('say').textContent = text;
     if (dolls.has(who)) play('tick');
-    said = await typing(text.length, (n) => { bubble.shown = n; });
+    said = await typing(text.length, (n) => { bubble.shown = n; }); bubble.end = bubble.t || 0.01;
     if (i < list.length - 1) { // 이어지는 말이 있으면 그 사이에도 '계속'을 보여 준다
       const next = document.querySelector('.foot > .next'); next.classList.remove('veil');
       await (said.hurry ? press() : said.skip); next.classList.add('veil');
@@ -395,6 +422,8 @@ function render() {
   g.strokeStyle = 'rgba(60,45,20,.22)'; g.lineWidth = 2; g.beginPath(); g.moveTo(...at(500, 905, -30).slice(0, 2)); g.lineTo(...at(500, 1075, 520).slice(0, 2)); g.stroke();
   // 뒷벽: 종이 한 장이 일어선다
   layer(g, -30, (c) => rise(925, wall, () => { c.fillStyle = 'rgba(0,0,0,.4)'; c.fillRect(52, 62, 924, 868); c.fillStyle = EDGE; c.fillRect(38 - cam.x * 4, 40, 926, 890); c.fillStyle = PAPER; c.fillRect(34, 34, 932, 892); c.drawImage(art[place], 40, 60, 920, 900, 48, 48, 904, 866); }));
+  const around = wall > 0.9 ? alive(place, light, now, calm.matches) : [];
+  if (around.length) { g.save(); g.globalAlpha = clamp((open - 0.5) * 4, 0, 1); lively(around.filter((o) => o.z < 0)); g.restore(); }
   // 옆 날개: 앞으로 접힌 종이 기둥
   for (const [X, d] of [[36, 1], [964, -1]]) {
     const a = at(X, 40, -28), b = at(X, 926, -28), c = at(X - d * 52, -4, 150), e = at(X - d * 52, 985, 150), fold = (q, r) => r + (q - r) * wall, G = g.createLinearGradient(a[0], 0, c[0], 0);
@@ -418,7 +447,8 @@ function render() {
       c.save(); c.translate(0, 1000); c.scale(1, 0.13); c.fillStyle = q; c.fillRect(d.p.x - 200, -200, 400, 400); c.restore();
     });
     g.save(); g.beginPath(); g.rect(-75, -900, 1150, 2400); g.clip(); // 무대 옆으로 나간 종이는 날개 뒤로 사라진다
-    for (const o of [...dolls.values(), ...cards.values()].sort((a, b) => a.z - b.z)) {
+    for (const o of [...dolls.values(), ...cards.values(), ...around.filter((q) => q.z >= 0)].sort((a, b) => a.z - b.z)) {
+      if (o.hold) { layer(g, o.z, (c) => stamp(c, o)); continue; }
       if (o.outside) continue;
       if (o instanceof Doll) rise(at(500, 1000, o.z)[1], people, () => o.draw(g)); else if (open > 0.5) o.draw(g); }
     g.restore();
@@ -496,8 +526,8 @@ function tick(dt) {
   cam.fx += (cam.to[0] - cam.fx) * v; cam.fy += (cam.to[1] - cam.fy) * v; cam.k += (cam.to[2] - cam.k) * v;
 }
 /** 이름이 적힌 인형과 종이의 그림을 받는다. 인형은 부품과 표정을 모두 받는다. */
-const coming = {};
-export const stock = (names) => Promise.all(names.split(' ').flatMap((who) => Object.keys(PAD).filter((n) => n === who || ((RIG[who] || WEAR[who]) && n.startsWith(who) && /^\d/.test(n.slice(who.length)))))
+const coming = {}, wants = (who) => [...(LIFE[who] ? needs(who) : []), ...(HANG[who] ?? []).map(([n]) => n), ...(SMOKE[who] ? ['puff'] : [])];
+export const stock = (names) => Promise.all(names.split(' ').flatMap((who) => Object.keys(PAD).filter((n) => n === who || n === `${who}_2` || wants(who).includes(n) || ((RIG[who] || WEAR[who]) && n.startsWith(who) && /^\d/.test(n.slice(who.length)))))
   .map((n) => coming[n] ??= new Promise((ok, no) => { const i = new Image(); i.onload = () => { art[n] = i; ok(); }; i.onerror = () => { delete coming[n]; no(new Error(`${n} 그림을 받지 못했다`)); }; i.src = `images/puppet/${n}.webp`; })));
 export function raise() {
   stage.replaceChildren(cv); new ResizeObserver(fit).observe(stage); fit();

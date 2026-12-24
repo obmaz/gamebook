@@ -4,7 +4,7 @@ import { scene, cue } from './paper-stage.js';
 import { identikit, findLie, stayAwake } from './paper-games.js';
 
 /** 이 장에서 쓰는 인형과 종이 */
-export const ART = 'isamu suit tee det1 det2 alice guard baton father diana dianaT vendor vendorS chief chiefD envoy envoyS lawyer judge pFather pMother pElder clay tablet report cuffs phone sealed lamp1 table woodchair stall vitrine van patrol tourists diggers mug1 mug2 mug3 mug4 money bunk bars museum store dig market hotel police hall trial castle wall gate';
+export const ART = 'isamu suit tee det1 det2 alice guard baton father diana dianaT vendor vendorS chief chiefD envoy envoyS lawyer judge pFather pMother pElder clay tablet report cuffs phone sealed lamp1 table woodchair stall vitrine van patrol tourists digA digC mug1 mug2 mug3 mug4 money bunk bars museum store dig market hotel police hall trial castle wall gate';
 
 const ROUTES = { hold: '끝까지 버텼다', sign: '진술서에 서명했다', bluff: '거짓 자백으로 떠보았다' };
 const TABLE = { table: { x: 500, y: 1035, k: 1, z: 230 } };
@@ -32,7 +32,7 @@ export const scenes = {
     await cue({ sound: 'steps', say: [['alice', '마야의 예술엔\n독특한 품격이\n있네요.']], tell: '조수 앨리스. 마야 숫자를 나보다 빨리 읽는 사람이다.' });
     await cue({ alice: { pose: 'stand', face: '' }, isamu: { pose: 'offer' }, say: [['isamu', '그래. 게다가 마야의\n문화엔 수수께끼가\n많지.']] });
     await cue({ sound: 'beat', isamu: { pose: 'hold' }, alice: { pose: 'point' }, cards: { tablet: { x: 490, y: 700, k: 1, z: 230 } }, tell: '마야 사람들은 점 하나로 1을, 막대 하나로 5를 적었다. 막대 하나에 점 셋이면 8. 아버지가 가장 좋아하는 숫자였다.' });
-    await scene('dig', { light: 'day', isamu: { wear: 'tee', x: 300, pose: 'stand', dir: 1, z: 200, from: 'left', pace: 300, face: '' }, cards: { diggers: { x: 740, y: 940, k: 0.62, z: 40 } } });
+    await scene('dig', { light: 'day', isamu: { wear: 'tee', x: 300, pose: 'stand', dir: 1, z: 200, from: 'left', pace: 300, face: '' }, cards: { digA: { x: 610, y: 930, k: 0.72, z: 30, flip: -1 }, digC: { x: 850, y: 955, k: 0.72, z: 45 } } });
     await cue({ sound: 'steps', tell: '마야 문명은 유카탄 반도의 정글 지대에서 꽃을 피웠다. 나는 발굴 중인 C 유적에 1년간 머무를 예정이었다.' });
     await cue({ isamu: { face: 'smile', pose: 'up' }, tell: '하지만 난 처음 본 마야 유적의 장엄하고 화려한 모습에 완전히 매료되어 체재 기간을 연장했다.' });
     await cue({ sound: 'thunder', light: 'dusk', isamu: { face: '', pose: 'turned' }, tell: '그 무렵, 아버지가 비행기 사고로 갑자기 돌아가셨다. 하지만 난 알지 못했다. 아니, 알려주지 않았던 것이다…' });
