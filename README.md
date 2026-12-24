@@ -45,12 +45,12 @@
 
 ### 종이 인형극
 
-`puppet.html`은 인터랙티브 모드를 관절 있는 종이 인형극으로 옮기고 있는 새 판이다. 지금은 2장과 3장이 있고, 책이나 인터랙티브에서 이어지지 않아 주소로만 연다. 저장도 따로 한다. 전체 계획은 `docs/puppet-plan.md`에 있다.
+`puppet.html`은 인터랙티브 모드를 관절 있는 종이 인형극으로 옮긴 새 판이다. 1장부터 8장, 엔딩 7개까지 있다. 아직 책이나 인터랙티브에서 이어지지 않아 주소로만 연다. 저장도 따로 한다. 전체 계획은 `docs/puppet-plan.md`에 있다.
 
-- `js/paper-stage.js`: 무대, 깊이와 그림자, 인형, 말풍선, 손 조작. `js/paper-games.js`: 손으로 하는 놀이. `js/paper-ch2.js`, `js/paper-ch3.js`: 장면
+- `js/paper-stage.js`: 무대, 깊이와 그림자, 인형, 말풍선, 손 조작. `js/paper-games.js`: 손으로 하는 놀이. `js/paper-ch*.js`: 장면
 - `js/paper-parts.js`: 인물마다 관절 자리와 표정, 자세 표
 - 부품 그림은 `images/puppet/`에 있다. `tools/cuts/puppet.py`의 `draw`가 그리고 `cut`이 오린다
-- `node tools/cuts/paper-check.mjs`: 열세 갈래를 끝까지 놀아 보며 오류, 멈춤, 가려진 얼굴, 끝난 값을 살핀다
+- `node tools/cuts/paper-check.mjs`: 마흔여덟 갈래를 놀아 보며 오류, 멈춤, 가려진 얼굴, 끝난 값을 살핀다. 한 번에 셋씩 이름을 적어 돌린다 (한꺼번에 돌리면 느려져 시간 초과가 난다)
 
 ## 글자 층과 번역
 

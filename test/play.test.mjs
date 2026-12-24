@@ -5,7 +5,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { PANELS, PAGES, imageOf } from '../js/play-pages.js';
 import { MOTION } from '../js/play-motion.js';
 import { FACES } from '../js/play-faces.js';
-import { RIG, PART, POSE, FACE } from '../js/paper-parts.js';
+import { RIG, WEAR, PART, POSE, FACE } from '../js/paper-parts.js';
 import { PAD } from '../js/paper-pads.js';
 import { BUBBLES, outline, spread } from '../js/play-bubbles.js';
 
@@ -84,21 +84,21 @@ test('말풍선이 서로, 그리고 얼굴과 떨어진다', () => {
 test('종이 인형의 부품, 자세, 표정, 물건이 모두 있다', () => {
   assert.deepEqual(readdirSync(new URL('../images/puppet/', import.meta.url)).map((f) => f.replace('.webp', '')).sort(), Object.keys(PAD).sort());
   for (const who of Object.keys(RIG)) for (const n of [...Object.values(PART), ...Object.values(FACE[who]).map((x) => `0${x}`)]) assert.ok(`${who}${n}` in PAD, `${who}${n} 부품이 없다`);
-  const code = ['paper-ch2.js', 'paper-ch3.js', 'paper-games.js', 'paper.js'].map((f) => readFileSync(new URL(f, js), 'utf8')).join('\n'), names = (re) => [...code.matchAll(re)].flatMap((m) => m.slice(1).filter(Boolean));
+  const code = ['paper-ch1.js', 'paper-ch2.js', 'paper-ch3.js', 'paper-ch4a.js', 'paper-ch4b.js', 'paper-ch5.js', 'paper-ch6.js', 'paper-ch7.js', 'paper-ch8.js', 'paper-games.js', 'paper.js'].map((f) => readFileSync(new URL(f, js), 'utf8')).join('\n'), names = (re) => [...code.matchAll(re)].flatMap((m) => m.slice(1).filter(Boolean));
   for (const n of names(/pose: (?:\w+ \? )?'(\w+)'(?: : '(\w+)')?/g)) assert.ok(POSE[n], `${n} 자세가 없다`);
-  for (const [, who, rest] of code.matchAll(/\b(isamu|boss|gab|guard|warden|thug|killer|mate): \{([^{}]*)\}/g)) { const face = rest.match(/face: '(\w+)'/)?.[1]; if (face) assert.ok(FACE[who][face], `${who}에게 ${face} 표정이 없다`); }
+  for (const [, who, rest] of code.matchAll(/\b(isamu|boss|gab|guard|warden|thug|killer|mate|det1|det2|alice|cort|luis|dad): \{([^{}]*)\}/g)) { const face = rest.match(/face: '(\w+)'/)?.[1]; if (face) assert.ok(FACE[who][face], `${who}에게 ${face} 표정이 없다`); }
   for (const n of names(/(\w+): \{[^{}]*k: 0\.\d+/g)) assert.ok(n.replace(/_.*/, '') in PAD, `${n} 종이가 없다`);
 });
 
-for (const ch of [2, 3]) test(`종이 인형극 ${ch}장은 인터랙티브 ${ch}장과 같은 갈림길과 값을 쓴다`, () => {
-  const [old, now] = [[`play-ch${ch}.js`], [`paper-ch${ch}.js`, ...(ch === 2 ? ['paper-games.js'] : [])]].map((l) => l.map((f) => readFileSync(new URL(f, js), 'utf8')).join('\n'));
-  for (const re of [/^  async (\w+)\(\)/gm, /keep\('(\w+)'\)/g, /route\('(\w+)'\)/g, /run\.flags\.(\w+) = /g, /clue: '(\w+)'/g, /await choose\((\d+)/g, /return '(c2\w+|s\d+\w*)'/g, /await ask\((\{ text: .*)/g, /(names: .*|names\.push.*)/g]) assert.deepEqual([...now.matchAll(re)].map((m) => m[1]).sort(), [...old.matchAll(re)].map((m) => m[1]).sort());
+for (const ch of [1, 2, 3, '4a', '4b', 5, 6, 7, 8]) test(`종이 인형극 ${ch}장은 인터랙티브 ${ch}장과 같은 갈림길과 값을 쓴다`, () => {
+  const [old, now] = [[`play-ch${ch}.js`], [`paper-ch${ch}.js`, ...(ch === 2 ? ['paper-games.js'] : [])]].map((l) => l.map((f) => readFileSync(new URL(f, js), 'utf8')).join('\n').replace(/, doors: \[\[.*?\]\]/g, ''));
+  for (const re of [/^  async (\w+)\(\)/gm, /keep\('(\w+)'\)/g, /route\('(\w+)'\)/g, /\bs\.(\w+) = /g, /run\.flags\.(\w+) = /g, /clue: '(\w+)'/g, /await choose\((\d+)/g, /return '(c[12]\w+|s\d+\w*|[d-i]\d\w*)'/g, /await ask\((\{ text: .*)/g, /(names: .*|names\.push.*)/g]) assert.deepEqual([...now.matchAll(re)].map((m) => m[1]).sort(), [...old.matchAll(re)].map((m) => m[1]).sort());
 });
 
 test('종이 인형극의 장마다 쓰는 그림이 목록에 모두 있다', () => {
-  for (const ch of [2, 3]) {
+  for (const ch of [1, 2, 3, '4a', '4b', 5, 6, 7, 8]) {
     const s = readFileSync(new URL(`paper-ch${ch}.js`, js), 'utf8'), art = new Set(s.match(/ART = '(.*)'/)[1].split(' '));
-    for (const n of art) assert.ok(n in RIG || n in PAD || existsSync(new URL(`../images/puppet/${n}.webp`, import.meta.url)), `${ch}장: ${n} 그림이 없다`);
+    for (const n of art) assert.ok(n in RIG || n in WEAR || n in PAD || existsSync(new URL(`../images/puppet/${n}.webp`, import.meta.url)), `${ch}장: ${n} 그림이 없다`);
     const used = [...s.matchAll(/\b(?:scene|night)\('(\w+)'/g), ...s.matchAll(/item: '(\w+)'/g), ...s.matchAll(/(\w+?)(?:_\d)?: \{[^{}]*\bk: [\d.]+/g), ...s.matchAll(new RegExp(`\\b(${Object.keys(RIG).join('|')}): \\{`, 'g'))].map((m) => m[1]);
     for (const n of new Set(used)) if (n in PAD || n in RIG) assert.ok(art.has(n), `${ch}장의 ART에 ${n}이 빠졌다`);
   }

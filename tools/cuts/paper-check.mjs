@@ -11,8 +11,9 @@ const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const args = process.argv.slice(2), dir = args.includes('--shots') ? args.splice(args.indexOf('--shots'), 2)[1] : null;
 if (dir) mkdirSync(dir, { recursive: true });
 /** picks: 갈림길에서 고를 번호를 차례로. lot: 뽑을 제비(0번이 검은 제비다). size: 화면. broke: 돈 없이 시작.
- *  ch: 시작하는 장(없으면 2). flags: 앞 장에서 가져온 값. drop: 끌어올리기를 못한다. on: 다음 장으로 넘어가는지도 본다.
+ *  ch: 시작하는 장(없으면 2). flags: 앞 장에서 가져온 값. drop: 끌어올리기를 못한다. at, upto: 장의 한가운데서 시작하거나 끝낸다. on: 다음 장으로 넘어가는지도 본다.
  *  clumsy: 놀이를 일부러 못한다. straw: 뒤지기에서 제비를 만들지. ends: 끝났을 때 남아야 할 값 */
+const SOLO = '4장을 혼자 시작한다', READY = { day: 8, mold: 2, paper: true, glue: true, tested: true, patrol: true, letter: 8, met: true };
 const ROUTES = {
   '나눔-나섬-남음': { size: [390, 844], picks: [0, 1, 0, 1], lot: 1, straw: true, on: true, ends: { next: 's28', path: 'stand', bond: 3, hangar: true, wound: 1 } },
   '나눔-바꿈-옮김': { size: [360, 640], picks: [0, 1, 2, 0], lot: 1, straw: true, ends: { path: 'swap', bond: 2, paid: true, wound: 0 } },
@@ -21,12 +22,47 @@ const ROUTES = {
   '검정-간수-남음': { size: [1280, 800], picks: [0, 1, 1], lot: 0, ends: { path: 'silent', bond: 2, mine: true } },
   '검정-들킴-짐': { size: [390, 844], picks: [0, 0, 2, 0], lot: 0, straw: true, clumsy: true, ends: { path: 'stand', wound: 1, mine: true } },
   '검정-바꿈-남음': { size: [390, 700], picks: [1, 1, 2, 1], lot: 0, straw: true, ends: { path: 'swap', bond: 2, mine: true } },
-  '3-담-옷': { ch: 3, size: [390, 844], picks: [0, 1, 1, 0], ends: { path: 'wall', ally: true } },
+  '1-인형': { ch: 1, upto: 'c1room', size: [390, 844], picks: [0, 0], ends: { doll: true, wound: 0, clues: 'envelope' } },
+  '1-얼굴': { ch: 1, upto: 'c1room', size: [844, 390], picks: [1, 1], ends: { face: true, alice: true, clues: 'envelope' } },
+  '1-빗맞음': { ch: 1, upto: 'c1room', size: [360, 640], picks: [0, 1], clumsy: true, ends: { alice: true, clues: '' } },
+  '1-버팀': { ch: 1, at: 'c1room', size: [390, 700], picks: [0, 0, 1], ends: { path: 'hold', signed: false, wound: 1, clues: 'lady' } },
+  '1-서명': { ch: 1, at: 'c1room', size: [844, 390], picks: [1, 1, 0], ends: { path: 'sign', signed: true, diana: true, broke: true, clues: 'envelope' } },
+  '1-떠봄': { ch: 1, at: 'c1room', size: [360, 640], picks: [2, 0, 1, 1], ends: { path: 'bluff', signed: true, diana: true, clues: 'lady' } },
+  '1-졸음': { ch: 1, at: 'c1room', size: [1280, 800], picks: [0, 0, 0], clumsy: true, ends: { path: 'hold', broke: true, wound: 2, clues: 'envelope' } },
+  '3-담-옷': { ch: 3, size: [390, 844], picks: [0, 1, 1, 0], on: true, ends: { path: 'wall', ally: true, next: 'd1' } },
   '3-정문-동료': { ch: 3, size: [360, 640], picks: [0, 1, 0, 1], flags: { turned: true }, ends: { path: 'ward', ally: true, wound: 2, clues: 'ledger' } },
   '3-복도-옷': { ch: 3, size: [844, 390], picks: [0, 0, 0], flags: { informer: true }, ends: { path: 'ward', ally: true, wound: 1, clues: 'ledger' } },
   '3-머묾-덩치': { ch: 3, size: [1280, 800], picks: [1, 1, 0], flags: { cblock: true }, ends: { path: 'killer', ally: true, clues: 'photo,ledger' } },
   '3-머묾-마른': { ch: 3, size: [430, 932], picks: [1, 0, 0], drop: true, ends: { path: 'killer', ally: false, wound: 1, clues: 'ledger' } },
-  '3-들킴': { ch: 3, size: [390, 700], picks: [0, 1, 1, 0], clumsy: true, ends: { path: 'wall', ally: false, wound: 1 } },
+  '4나-산-굴밖': { ch: 4, spot: 2, size: [390, 844], picks: [0, 0, 0, 1, 1], on: true, ends: { next: 'f1', spot: 'exit', path: 'pair', pair: true, runway: true, wound: 0, clues: 'confess' } },
+  '4나-해안-넘음': { ch: 4, spot: 0, size: [844, 390], picks: [1, 1, 0, 1, 0], flags: { informer: true, alice: true }, ends: { path: 'cross', early: true, spot: 'junction', bond: 3, wound: 1 } },
+  '4나-들킴-종점': { ch: 4, spot: 9, size: [360, 640], picks: [0, 1, 1, 0, 1, 0], flags: { informer: true, doll: true }, clumsy: true, ends: { path: 'alone', hidden: true, alarm: true, late: true, spot: 'yard', wound: 3 } },
+  '4나-어둠': { ch: 4, spot: 1, size: [1280, 800], picks: [0, 0, 1, 1, 0], ends: { path: 'alone', spot: 'dark', wound: 1 } },
+  '4가-준비': { ch: SOLO, upto: 'e8', size: [390, 844], picks: [0, 0, 1], jobs: ['목욕', '면회', '밥알', '종이 열쇠', '열쇠 시험', '순찰', '소장실'], ends: { clues: 'call', s: { day: 8, mold: 2, paper: true, glue: true, key: 2, tested: true, heard: true, patrol: true, letter: 8, met: true } } },
+  '4가-허탕': { ch: SOLO, upto: 'e8', size: [360, 640], flags: { broke: true }, clumsy: true, picks: [1, 1], jobs: ['목욕', '푹', '면회', '밥알', '목욕', '순찰', '소장실'], ends: { wound: 1, clues: 'call', s: { day: 8, mold: 0, paper: true, glue: true, key: 0, tested: false, heard: true, patrol: true, letter: 13, met: false } } },
+  '4가-열쇠-불빛': { ch: SOLO, at: 'e8', size: [844, 390], flags: { s: { ...READY, key: 2 } }, picks: [1, 0], ends: { path: 'key', proof: true, wound: 0 } },
+  '4가-부러짐-함께': { ch: SOLO, at: 'e8', size: [390, 700], flags: { s: { ...READY, key: 1, tested: false } }, picks: [1, 0, 0, 0, 1], ends: { path: 'tower', watched: true, wound: 1 } },
+  '4가-배': { ch: SOLO, at: 'e8', size: [1280, 800], clumsy: true, flags: { s: { ...READY, key: 2 } }, picks: [0], ends: { path: 'moved', wound: 2 } },
+  '4가-빈손': { ch: SOLO, at: 'e8', size: [430, 932], flags: { s: { ...READY, key: 0, paper: false, letter: 0 } }, picks: [0, 1, 1, 2], on: true, ends: { path: 'tower', wound: 2, next: 'f1' } },
+  '5-말': { ch: 5, size: [390, 844], picks: [0, 1, 0, 0], on: true, flags: {}, ends: { path: 'talk', luis: 2, wound: 0, next: 'g1' } },
+  '5-모범수': { ch: 5, upto: 'f4', size: [844, 390], picks: [1], ends: { luis: 1, harbor: true, weak: true, wound: 0 } },
+  '5-인질': { ch: 5, at: 'f4', size: [844, 390], flags: { luis: 1, harbor: true, weak: true }, picks: [1, 0, 0], ends: { path: 'hostage', luis: 3, harbor: true, weak: true, wound: 1 } },
+  '5-의심': { ch: 5, size: [360, 640], picks: [0, 0, 2], clumsy: true, flags: { spot: 'exit', doll: true }, ends: { path: 'doubt', wound: 1 } },
+  '5-버팀': { ch: 5, size: [1280, 800], picks: [0, 1, 1, 1, 1], clumsy: true, flags: { spot: false }, ends: { path: 'hostage', luis: 0, wound: 3 } },
+  '6-굴': { ch: 6, size: [390, 844], picks: [0, 2, 0, 0], on: true, ends: { path: 'tunnel', book: true, clean: true, wound: 0, next: 'h1' } },
+  '6-지붕': { ch: 6, size: [844, 390], picks: [0, 1, 1, 1], flags: { luis: 0, weak: true, pair: false }, ends: { path: 'roof', book: true, clean: true, left: true, wound: 0 } },
+  '6-자루': { ch: 6, size: [360, 640], picks: [0, 2, 2, 2], clumsy: true, flags: { luis: 0 }, ends: { path: 'laundry', uniform: true, clean: false, wound: 2, card: '자리를 바꾼 사람' } },
+  '6-맨손': { ch: 6, size: [1280, 800], picks: [1, 0, 0], clumsy: true, flags: { luis: 0, pair: false, harbor: false }, ends: { path: 'tunnel', clean: false, wound: 2 } },
+  '6-들킴': { ch: 6, size: [390, 700], picks: [1, 1, 0], clumsy: true, ends: { path: 'roof', clean: false, wound: 1 } },
+  '7-장부': { ch: 7, size: [390, 844], picks: [0, 1], on: true, flags: { uniform: true }, ends: { path: 'kept', drum: true, wound: 0, next: 'i1' } },
+  '7-던짐': { ch: 7, size: [844, 390], picks: [0, 1, 0, 0], flags: { pair: false }, ends: { path: 'thrown', thrown: true, uniform: true, drum: false, wound: 0, card: '바다 위의 세 사람' } },
+  '7-사제': { ch: 7, size: [360, 640], picks: [1, 0, 0, 1], flags: { left: true, pair: false, book: false }, ends: { path: 'bare', wound: 0 } },
+  '7-들킴': { ch: 7, size: [1280, 800], picks: [1, 1, 0, 0], clumsy: true, flags: { book: false }, ends: { path: 'bare', wound: 3 } },
+  '8-아침': { ch: 8, size: [390, 844], clues: ['confess', 'lady', 'call', 'book'], picks: [0, 1], ends: { broken: 4, press: true, card: '여덟 번째 아침' } },
+  '8-상속자': { ch: 8, size: [844, 390], clues: ['father', 'envelope', 'ledger', 'book'], flags: { left: true, pair: false, luis: 0 }, picks: [1, 1], ends: { broken: 4, press: false, card: '상속자' } },
+  '8-서명': { ch: 8, size: [360, 640], picks: [0, 0], ends: { card: '다이애나의 제안' } },
+  '8-법정': { ch: 8, size: [1280, 800], clumsy: true, clues: ['lady', 'envelope', 'call', 'book'], picks: [0, 1], ends: { broken: 0, card: '열린 문' } },
+  '3-들킴': { ch: 3, size: [390, 700], picks: [0, 1, 1, 0], clumsy: true, on: true, ends: { path: 'wall', ally: false, wound: 1, next: 'e1' } },
 };
 /** 쪽 안에서 도는 놀이꾼. 시간을 세 배로 돌린다. */
 const PLAYER = (o) => `(() => {
@@ -34,29 +70,55 @@ const PLAYER = (o) => `(() => {
   performance.now = () => t0 + (real() - t0) * X; window.setTimeout = (f, ms, ...a) => later(f, (ms || 0) / X, ...a); window.requestAnimationFrame = (f) => frame(() => f(performance.now()));
   Math.random = () => 0.1;
   localStorage.setItem('hell-play-set-v1', JSON.stringify({ timed: true, muted: true, speed: 0 }));
+  if (o.at && !localStorage.getItem('hell-play-save-v1-paper')) { const kept = { alert: 10, wound: 0, ally: true, clues: [], path: '', flags: o.flags ?? {} }, first = { 1: 'c1', 2: 'c2', 3: 's28', 4: 'd1', 5: 'f1', '4장을 혼자 시작한다': 'e1' }[o.ch]; localStorage.setItem('hell-play-save-v1-paper', JSON.stringify({ back: o.at, saved: kept, first, begin: kept })); }
   const log = window.__log = { cues: 0, bad: [], done: false, last: '' }, seen = new Set(), picks = [...o.picks], chosen = {}; let down = '';
   const key = (k, up) => dispatchEvent(new KeyboardEvent(up ? 'keyup' : 'keydown', { key: k, bubbles: true, cancelable: true }));
   const holdKey = (k) => { if (down === k) return; if (down) key(down, true); down = k; if (k) key(k); };
   addEventListener('DOMContentLoaded', async () => {
-    const stage = await import('/js/paper-stage.js'), { run } = await import('/js/play-engine.js'); let quiet = 0, before = '', order = ['벽', '나무 의자', '아래 침대', '담요 더미', '위 침대'];
+    const stage = await import('/js/paper-stage.js'), { run, lastSave } = await import('/js/play-engine.js'); let quiet = 0, before = '', order = ['벽', '나무 의자', '아래 침대', '담요 더미', '위 침대'];
     const look = () => {
       const s = stage.inspect(), b = s.bubble; if (!b || seen.has(b.text) || stage.cam.k !== 1) return; seen.add(b.text);
       const pad = 2 / b.size; if (b.x - b.w / 2 < b.x0 || b.x + b.w / 2 > b.x1 || b.y < b.y0 || b.y + b.h > b.y1) log.bad.push('밖으로 나감: ' + b.text);
       for (const h of b.heads) { const fx = Math.max(0, Math.abs(h.x - b.x) - b.w / 2), y0 = h.y + h.tall * 0.25, y1 = h.y + h.tall; if (fx < h.r * 0.45 && b.y < y1 && b.y + b.h > y0) log.bad.push('얼굴 가림(' + h.who + '): ' + b.text); }
       if (b.px < 13) log.bad.push('작은 글씨 ' + b.px.toFixed(1) + 'px: ' + b.text);
     };
+    const ending = (title) => { log.from = run.first; log.ends = { ...run.flags, card: title, path: run.path, wound: run.wound, ally: run.ally, clues: run.clues.join() }; };
     later(function turn() {
       later(turn, 40);
+      if (o.upto && run.first && !document.querySelector('.card') && lastSave()?.back === o.upto) { ending(''); log.done = true; return; }
       const cue = stage.cv.dataset.cue || '', card = document.querySelector('.card'), q = (s) => [...document.querySelectorAll(s)];
       const now = (document.getElementById('say').textContent || '') + cue + q('.card h1').map((e) => e.textContent); quiet = now === before ? quiet + 1 : 0; before = now; log.last = now;
       if (quiet > 250 && !log.done) { log.bad.push('멈춤: ' + now); log.done = true; }
       if (log.done) return;
-      if (card) { const title = card.querySelector('h1').textContent; if (o.ch ? /넘었다$/.test(title) : title === '우리 속') { log.ends = { ...run.flags, path: run.path, wound: run.wound, ally: run.ally, clues: run.clues.join() }; if (o.on) q('.card .ribbon')[0].click(); else log.done = true; return; } q('.card .ribbon').find((b) => b.textContent.includes(o.broke ? '빈털터리' : (o.ch ?? 2) + '장을 시작'))?.click(); later(() => Object.assign(run.flags, o.flags), 0); return; }
-      if (log.ends && now.includes('폭동이 발생했다')) { log.ends.next = run.first; log.done = true; return; }
+      if (card) { const title = card.querySelector('h1').textContent; if (['함정', '우리 속', '돌아가는 길', '여덟 밤', '지옥섬', '여덟 번째 방', '바다'].includes(title) || card.classList.contains('finale') || /넘었다$/.test(title)) { if (!log.ends) ending(title); if (o.on) q('.card .ribbon')[0].click(); else log.done = true; return; } const want = q('.card .ribbon').find((b) => b.textContent.includes(o.at ? '이어서' : o.broke ? '빈털터리' : typeof o.ch === 'string' ? o.ch : (o.ch ?? 2) + '장을 시작')); if (!want) { q('.card .ribbon').find((b) => b.textContent.includes('장 고르기'))?.click(); return; } want.click(); later(() => { Object.assign(run.flags, o.flags); if (o.clues) run.clues = [...o.clues]; }, 0); return; }
+      if (log.ends && run.first !== log.from) { log.ends.next = run.first; log.done = true; return; }
       if (cue === 'search') { if (!o.straw) q('.ui .next')[0].click(); else if (quiet > 4 || !log.search) { log.search = true; const n = order.shift(); q('.spot').find((b) => b.textContent === n)?.click(); } return; }
       if (cue === 'lot') { if (quiet > 25) q('.aid')[o.lot]?.click(); return; }
       if (cue === 'slide' || cue === 'still') { holdKey(o.clumsy || cue === 'slide' ? ' ' : ''); if (o.clumsy && cue === 'still' && quiet % 12 === 0) holdKey(''); return; }
       const aid = (i) => q('.aid')[i]?.click();
+      if (cue.startsWith('mug')) { if (o.clumsy || cue === 'mugok') { if (quiet > 8 && quiet % 8 === 0) q('.ui .act')[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); } else if (quiet % 4 === 0) aid(+cue[3]); return; }
+      if (cue === 'lie') { const all = q('.note:not(:disabled)'); (o.clumsy && all.length > 1 ? all.find((b) => !b.textContent.includes('세 시')) : all.find((b) => b.textContent.includes('세 시')))?.click(); return; }
+      if (cue === 'dash' || cue === 'grab' || cue === 'ready') { if (o.clumsy) { if (quiet % 8 === 0) aid(1); } else if (cue === 'grab') aid(1); else if (cue === 'dash') aid(0); return; }
+      if (cue.startsWith('hide')) { if (!o.clumsy) aid(+cue[4]); return; } if (cue === 'hidden') return;
+      if (cue.startsWith('leap')) { if (quiet > 8) { if (+cue[4] === o.spot) aid(0); else q('.ui .act')[0]?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); } return; }
+      if (cue === 'plan') { if (quiet > 6 && quiet % 6 === 0) { const want = o.jobs[(run.flags.s.day || 1) - 1]; [...q('.jobs .line')].find((b) => b.textContent.startsWith(want) && !b.disabled)?.click(); } return; }
+      if (cue === 'press' || cue === 'ease') { holdKey(!o.clumsy && cue === 'press' ? ' ' : ''); return; }
+      if (cue === 'memo' || cue === 'cutok' || (o.clumsy && cue.startsWith('cut'))) { if (quiet > 10 && quiet % 8 === 0) q('.ui .act')[0]?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); return; }
+      if (cue.startsWith('cut')) { if (quiet % 3 === 0) aid(+cue[3]); return; }
+      if (cue === 'go' || (o.clumsy && cue === 'still2')) { aid(0); return; } if (cue === 'still2' || cue === 'moving') return;
+      if (cue === 'footL' || cue === 'footR') { if (!o.clumsy && !(log.foot > performance.now())) { log.foot = performance.now() + 260; aid(+(cue === 'footR')); } return; } if (cue === 'steady') return;
+      const enter = (e) => e?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+      if (cue === 'listen' || cue === 'turning' || cue === 'damp') { if (o.clumsy && cue === 'turning' && quiet % 9 === 0) aid(0); return; }
+      if (cue === 'knockD' || cue === 'knockB') { if (quiet % 3 === 0) { if (o.clumsy && !log.off) { log.off = true; aid(0); enter(q('.ui .act')[0]); } else aid(+(cue === 'knockB')); } return; }
+      if (cue === 'send') { if (quiet % 4 === 0) enter(q('.ui .act')[0]); return; }
+      if (cue === 'close') return; if (cue === 'pin') { if (!o.clumsy) aid(0); return; }
+      if (cue === 'peek') { if (o.clumsy && quiet % 10 === 0) aid(0); return; } if (cue.startsWith('dab')) { if (quiet % 3 === 0) aid(+cue[3]); return; }
+      if (cue === 'hold' || cue === 'breathe') { holdKey(cue === 'hold' && !o.clumsy ? ' ' : ''); return; }
+      if (cue === 'walk' || cue === 'low') { holdKey(o.clumsy ? (Math.floor(performance.now() / 400) % 5 ? ' ' : '') : cue === 'walk' ? ' ' : ''); return; }
+      if (cue.startsWith('rowE') || cue.startsWith('rowW') || cue === 'row') { holdKey(o.clumsy || cue === 'row' ? '' : cue === 'rowE' ? 'ArrowRight' : 'ArrowLeft'); return; }
+      if (cue.startsWith('dig')) { const [good, bad] = cue.slice(3).split(':').map(Number); if (quiet % 5 === 0) { const dirt = q('.aid').findIndex((b, i) => i < 36 && !b.disabled); aid(!o.clumsy ? good : bad >= 0 ? bad : dirt >= 0 ? dirt : good); } return; }
+      if (cue.startsWith('evid')) { if (quiet > 6 && quiet % 6 === 0) { const good = +cue.slice(4).split(':')[0], all = q('.jobs .line:not(.pass)'); (o.clumsy ? all.find((b, i) => i !== good && !b.disabled) : all[good] ?? q('.jobs .pass')[0])?.click(); } return; }
+      if (cue === 'lids') { if (!o.clumsy && quiet % 3 === 0) aid(0); return; } if (cue === 'glare') return;
       if (cue === 'charge') { holdKey(' '); return; }
       if (cue === 'sawL' || cue === 'sawR') { aid(+(cue === 'sawR')); return; }
       if (cue === 'climbL' || cue === 'climbR') { if (!o.clumsy) aid(+(cue === 'climbR')); return; }
@@ -98,9 +160,9 @@ async function walk(name, o) {
   do {
     await rest(dir ? 120 : 300); log = await ev('window.__log');
     if (dir && log) { const key = await ev('JSON.stringify([window.__shot, document.getElementById("say").textContent, document.querySelector("canvas")?.dataset.cue])'); if (key !== shot) { shot = key; await rest(190); const p = await cmd('Page.captureScreenshot', { format: 'jpeg', quality: 70 }); if (p.data) writeFileSync(join(dir, `${name}-${String(k++).padStart(2, '0')}.jpg`), Buffer.from(p.data, 'base64')); } }
-  } while (!log?.done && Date.now() - began < 60000);
+  } while (!log?.done && !faults[sessionId]?.length && Date.now() - began < 60000); // 스크립트가 틀렸으면 기다리지 않는다
   const bad = [...(log?.bad ?? []), ...(faults[sessionId] ?? [])]; if (!log?.done) bad.push(`시간 초과: ${log?.last}`);
-  for (const [q, v] of Object.entries(o.ends)) if ((log?.ends?.[q] ?? 0) !== v) bad.push(`끝난 값이 다르다: ${q} = ${log?.ends?.[q]} (맞는 값 ${v})`);
+  for (const [q, v] of Object.entries(o.ends)) if (JSON.stringify(log?.ends?.[q] ?? 0) !== JSON.stringify(v)) bad.push(`끝난 값이 다르다: ${q} = ${log?.ends?.[q]} (맞는 값 ${v})`);
   console.log(`${name} ${width}x${height}: 장면 ${log?.cues}, ${((Date.now() - began) / 1000).toFixed(0)}초${bad.length ? `\n  ${bad.join('\n  ')}` : ', 이상 없음'}`);
   return bad.length;
 }

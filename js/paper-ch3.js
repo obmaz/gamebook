@@ -1,5 +1,5 @@
 // 3장 「폭동의 밤」, 종이 인형극. 줄거리, 갈림길, 저장하는 값은 play-ch3.js와 같다.
-import { run, rain, alertBy, hurt, ask, choose, keep, report, startFresh, leave, route } from './play-engine.js';
+import { onward, run, rain, alertBy, hurt, ask, choose, keep, report, startFresh, route } from './play-engine.js';
 import { scene, cue } from './paper-stage.js';
 import { saw, throwShirt, tower, climb, haul } from './paper-games.js';
 
@@ -194,7 +194,7 @@ export const scenes = {
     return report(run.ally ? '둘이 넘었다' : '혼자 넘었다', [
       ['가브리엘', run.ally ? '함께 담을 넘었다' : '나를 보내고 남았다'],
       ['지나온 길', ROUTES[run.path]],
-    ], ['종이 인형극은 여기까지 만들었다.'],
-    Object.keys(ROUTES), ['photo', 'ledger'], ['첫 화면으로', () => leave('title')], ['2장부터 다시', () => startFresh('c2')]);
+    ], [`다음 장: ${run.ally ? '도망자' : '여덟 밤'}.`],
+    Object.keys(ROUTES), ['photo', 'ledger'], onward(4, run.ally ? 'd1' : 'e1'), ['2장부터 다시', () => startFresh('c2')]);
   },
 };

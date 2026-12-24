@@ -13,8 +13,16 @@ export const RIG = {
   guard: { ...LEFT, k: 1.02, head: [.74, [.51, .92]], torso: [1, [.5, .92], [.44, .08], [.60, .25]] },
   warden: { ...LEFT, k: 1.03, head: [.74, [.55, .92]], torso: [1.04, [.5, .92], [.44, .08], [.66, .25]], th: [.92, [.5, .12], [.46, .92]] },
   killer: { ...LEFT, k: 1.1 },
-  mate: LEFT,
+  mate: LEFT, det1: LEFT, det2: LEFT, alice: { ...LEFT, k: 0.95 },
+  cort: { ...LEFT, k: 1.08 }, luis: LEFT, dad: { ...LEFT, k: 0.97 },
   thug: { ...LEFT, k: 1.06, head: [.68, [.68, .85]], torso: [1.04, [.55, .92], [.53, .08], [.52, .25]], th: [.92, [.55, .12], [.30, .92]], sh: [.92, [.68, .07], [.62, .98]] },
+};
+/** 이사무가 갈아입는 옷. 머리와 표정은 그대로 쓰고 몸만 바꾼다 */
+export const WEAR = { tee: {}, suit: {}, priest: {}, officer: {} };
+/** 한 장짜리 종이 인물의 머리: [가로 자리(가운데가 0, 오른쪽 끝이 .5), 위에서부터의 자리, 머리 길이]. 종이 크기에 대한 비율 */
+export const SKULL = {
+  father: [0, 0, .15], diana: [0, 0, .15], dianaT: [.05, 0, .15], vendor: [-.2, 0, .16], vendorS: [-.15, .01, .18], chief: [0, 0, .2], chiefD: [0, 0, .2],
+  envoy: [-.1, 0, .2], envoyS: [0, 0, .16], lawyer: [0, 0, .16], judge: [.1, 0, .22], leader: [0, .1, .16], doctor: [0, 0, .15], sboss: [0, 0, .15], sbossT: [0, 0, .15], matron: [0, 0, .15], dianaG: [0, 0, .15], dianaX: [0, 0, .15], dianaB: [0, 0, .15], soldier: [.32, 0, .16], soldierS: [-.05, 0, .16], bouncer: [0, 0, .15], dadalice: [.15, 0, .15], thin: [0, 0, .14], big: [0, 0, .15],
 };
 export const PART = { head: 0, torso: 1, ua: 2, fa: 3, th: 4, sh: 5 };
 
@@ -23,6 +31,8 @@ export const FACE = {
   isamu: { shout: 'a', hurt: 'b', smile: 'c', startled: 'd' }, boss: { hurt: 'a', dizzy: 'b' },
   gab: { shout: 'a', smile: 'b' }, warden: { smirk: 'a', shout: 'b' }, guard: {}, thug: {},
   killer: { snarl: 'a', hurt: 'b' }, mate: { shout: 'a', smile: 'b' },
+  det1: { shout: 'a', uneasy: 'b' }, det2: { shout: 'a', laugh: 'b' }, alice: { smile: 'a', startled: 'b' },
+  cort: { shout: 'a', smirk: 'b' }, luis: { uneasy: 'a', smile: 'b' }, dad: { smile: 'a', cough: 'b' },
 };
 
 /** 각도는 도. 앞으로 굽히면 +. f 앞팔, b 뒤팔, l 앞다리, m 뒷다리 (1 위, 2 아래). rot: 온몸을 눕힌다. lift: 띄운다 */
@@ -59,7 +69,14 @@ export const POSE = Object.fromEntries(Object.entries({
   block: { lean: -4, head: 0, f1: 64, f2: 62, b1: 58, b2: 60, l1: 26, l2: -20, m1: -20, m2: -12 },
   stab: { lean: 26, head: -14, f1: 92, f2: 8, b1: -34, b2: 60, l1: 46, l2: -42, m1: -34, m2: -6 },
   land: { lean: 30, head: -20, f1: 44, f2: 30, b1: -30, b2: 40, l1: 80, l2: -112, m1: 40, m2: -100 },
+  phone: { lean: -2, head: 4, f1: 62, f2: 118, b1: 8, b2: 20 },
+  cuffed: { lean: 4, head: 8, f1: 30, f2: 42, b1: 34, b2: 38 },
+  chairback: { l1: 88, l2: -80, m1: 82, m2: -76, lean: -20, head: -18, f1: 60, f2: 50, b1: 50, b2: 60 },
+  chairpoint: { l1: 88, l2: -86, m1: 82, m2: -82, lean: 10, f1: 96, f2: 2, b1: 50, b2: 58 },
+  chairsad: { l1: 88, l2: -86, m1: 82, m2: -82, lean: 18, head: 26, f1: 50, f2: 44, b1: 46, b2: 48 },
+  write: { l1: 88, l2: -86, m1: 82, m2: -82, lean: 20, head: 18, f1: 54, f2: 62, b1: 40, b2: 60 },
   // 주먹다짐
+  spread: { lean: 0, head: -14, f1: 104, f2: 14, b1: -104, b2: -14, l1: 62, l2: -22, m1: -62, m2: 22 }, spreadup: { lean: 0, head: -20, f1: 160, f2: 10, b1: -104, b2: -14, l1: 62, l2: -22, m1: -62, m2: 22 },
   duck: { lean: 52, head: -30, f1: 30, f2: 110, b1: 50, b2: 100, l1: 88, l2: -118, m1: 18, m2: -104 },
   wind: { lean: -14, head: 4, f1: -62, f2: 104, b1: 55, b2: 60, l1: 30, l2: -14, m1: -14, m2: -34 },
   swing: { lean: 24, head: -14, f1: 98, f2: 0, b1: -30, b2: 80, l1: 46, l2: -44, m1: -36, m2: -4 },

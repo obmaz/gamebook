@@ -8,3 +8,10 @@
 .aid { min-height: 44px; padding: 0 14px; opacity: 0; border: 3px solid var(--ink); background: var(--beam); color: var(--ink); font-weight: 700; font-size: 16px; }
 .aid:focus-visible { opacity: 1; pointer-events: auto; }
 .loading { position: absolute; z-index: 5; left: 50%; top: 45%; translate: -50% 0; margin: 0; font: 400 20px var(--head); color: var(--paper); }
+.notes { display: grid; gap: 8px; }
+.note { padding: 12px 14px; border: 0; background: var(--paper); color: var(--ink); font: 700 15px/1.45 var(--body, "Gothic A1", sans-serif); text-align: left; cursor: pointer; box-shadow: 3px 4px 0 rgb(0 0 0 / .35); clip-path: polygon(0 3%, 12% 0, 30% 4%, 55% 0, 80% 4%, 100% 1%, 99% 97%, 75% 100%, 50% 96%, 22% 100%, 1% 97%); }
+.note:nth-child(2) { rotate: .5deg; } .note:nth-child(3) { rotate: -.6deg; }
+.note:disabled { opacity: .45; }
+.note.torn { background: #ffe95c; scale: 1.03; }
+@media (prefers-reduced-motion: no-preference) { .note.torn { animation: tear-note .6s .15s ease-in forwards; } }
+@keyframes tear-note { to { translate: 40px 90px; rotate: 14deg; opacity: 0; } }
