@@ -73,6 +73,8 @@ html, body { height: 100%; overflow: hidden; background: var(--night-deep); }
 @media (orientation: portrait) { .ui { max-height: 74dvh; overflow-y: auto; } }
 @media (orientation: portrait) and (max-width: 700px) { .ui { min-height: 160px; } } /* 이야기 네 줄 자리 */
 .sub { margin: 0; padding: 14px 19px; background: var(--paper); color: var(--ink); border-radius: 4px; box-shadow: 0 3px 0 rgb(3 14 28 / .55); font-weight: 700; font-size: 17px; line-height: 1.5; }
+.sub.hint { min-height: calc(2lh + 28px); }
+@media (orientation: portrait) and (max-width: 700px) { .sub.hint { min-height: calc(3lh + 28px); } .sub.hint.long { min-height: calc(4lh + 28px); } }
 .sub .ghost { visibility: hidden; }
 .next { justify-self: center; min-height: 44px; padding: 0 20px; border: 0; background: none; color: #c6d5e3; }
 .foot { display: grid; align-items: center; } .foot > * { grid-area: 1 / 1; }
@@ -134,6 +136,15 @@ html, body { height: 100%; overflow: hidden; background: var(--night-deep); }
 .spot.seen { background: var(--paper); }
 .spot:disabled { background: #8d99a6; text-decoration: line-through; }
 .bag { margin: 0; font-weight: 700; font-size: 16px; }
+/* 손에 든 것: 무대 둘레의 빈 곳에 붙는 꼬리표. 자리가 처음부터 잡혀 있어 화면이 밀리지 않는다 */
+.pouch { position: absolute; z-index: 5; top: 8px; left: 8px; right: 8px; display: flex; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+.pouch li { display: flex; align-items: center; gap: 5px; height: 34px; padding: 0 11px 0 8px; border: 2px dashed rgb(250 247 238 / .4); border-radius: 17px; color: rgb(250 247 238 / .5); font: 400 15px var(--head); white-space: nowrap; }
+.pouch li { position: relative; }
+.pouch li:not(.own) > * { visibility: hidden; }
+.pouch li:not(.own)::before { content: '?'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 17px; }
+.pouch svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.pouch .own { border: 2px solid var(--ink); background: var(--beam); color: var(--ink); box-shadow: 0 0 0 3px var(--paper); animation: slam .34s cubic-bezier(.2, 1.4, .4, 1); }
+@media (orientation: landscape) { .pouch { right: auto; flex-direction: column; align-items: flex-start; } }
 /* 제비와 두목의 눈 */
 .lots { position: absolute; inset: 10px; display: grid; place-items: center; }
 .lots svg { height: 100%; max-width: 100%; background: var(--paper); border: 4px solid var(--ink); outline: 5px solid var(--paper); }

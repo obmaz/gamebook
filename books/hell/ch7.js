@@ -11,7 +11,7 @@ const crew = () => 1 + !run.flags.left + !!run.flags.pair;
 const I = { x: 300, pose: 'stand', dir: 1, z: 190, face: '', item: null, lift: 0 }, D = { x: 640, pose: 'sad', dir: -1, z: 160, face: '', item: null, lift: 0 }, G = { x: 830, pose: 'stand', dir: -1, z: 130, face: '', item: null, lift: 0 };
 const with1 = (o = {}) => ({ isamu: { ...I, ...o.isamu }, ...(run.flags.left ? {} : { dad: { ...D, ...o.dad } }), ...(run.flags.pair ? { gab: { ...G, ...o.gab } } : {}) });
 /* 물에 뜬 뗏목: 사람은 작게, 뗏목 위에 앉는다 */
-const afloat = (o = {}, cards = {}) => scene('sea', { light: 'night', ...with1({ isamu: { x: 420, pose: 'give', size: 0.4, lift: 215, z: 150 }, dad: { x: 580, pose: 'slump', size: 0.4, lift: 215, z: 140 }, gab: { x: 690, pose: 'floor', size: 0.4, lift: 215, z: 130 } }), ...o, cards: { [run.flags.drum === false ? 'raftS' : 'raft']: { x: 530, y: 1000, k: 1.35, z: 180 }, ...cards } });
+const afloat = (o = {}, cards = {}) => scene('sea', { light: 'night', ...with1({ isamu: { x: crew() === 1 ? 480 : 340, pose: crew() === 1 ? 'give' : 'floor', size: 0.4, lift: 215, z: 150 }, dad: { x: 760, pose: 'floor', size: 0.4, lift: 215, z: 140 }, gab: { x: run.flags.left ? 720 : 610, pose: 'floor', dir: -1, size: 0.4, lift: 235, z: 120 } }), ...o, cards: { [run.flags.drum === false ? 'raftS' : 'raft']: { x: 530, y: 1000, k: 1.35, z: 180 }, ...cards } });
 const uniform = () => (run.flags.uniform ? 'officer' : 'suit');
 
 export const scenes = {
@@ -29,7 +29,7 @@ export const scenes = {
         run.flags.uniform = true; alertBy(harbor ? 8 : 20);
         await scene('rocks', { light: 'night', isamu: { ...I, x: 560, pose: 'offer', item: 'uniform' } });
         await cue({ sound: 'keys', show: ['uniform', '장교 군복'], tell: harbor ? '문 뒤의 바구니를 들추자 군복이 그대로 있었다.' : '캄캄한 선반을 한참 더듬었다. 세탁소로 갈 장교 군복이 걸려 있었다.' });
-        await cue({ sound: 'steps', beam: true, isamu: { x: 380, dir: -1, pose: 'hold' }, tell: '군복을 기름종이에 싸서 등에 묶었다. 불빛이 부두 끝에서 흔들린다.' });
+        await cue({ sound: 'steps', beam: true, isamu: { x: 380, dir: -1, pose: 'hold' }, hit: 1100, then: { isamu: { item: null, pose: 'wary' } }, tell: '군복을 기름종이에 싸서 등에 묶었다. 불빛이 부두 끝에서 흔들린다.' });
       }
     }
     return 'h2';
@@ -69,11 +69,11 @@ export const scenes = {
       ? '순시선이다. 뱃머리에 코르테로가 서 있다. “장부를 내놔라! 그것만 주면 너희는 못 본 걸로 하지!”'
       : '순시선이다. 뱃머리에 코르테로가 서 있다. “살아서는 못 건넌다, 호머!”' });
     if (book) {
-      await afloat({ isamu: { ...I, x: 420, pose: 'hold', size: 0.4, lift: 215, z: 150, item: 'ledger' } });
+      await afloat({ isamu: { ...I, x: 340, pose: 'eat', size: 0.4, lift: 215, z: 150, item: 'ledger' } });
       const go = await ask({ text: `저 배에 받히면 모두 가라앉는다. 장부는 다이애나를 무너뜨릴 가장 확실한 증거다.${left ? '' : ' 아버지는 아무 말 없이 나를 보고 있다.'}`, names: ['장부를 던진다', '바위 사이로 달아난다'], late: 1 });
       if (go === 0) {
         run.flags.book = false; run.flags.thrown = true; route('thrown');
-        await cue({ sound: 'beat', isamu: { pose: 'swing' }, hit: 350, then: { isamu: { item: null }, cards: { ledger: { x: 640, y: 430, k: 0.8, z: 230, to: { x: 1000, y: 900, rot: 4 }, speed: 2 } } }, sound2: 'swish', tell: '나는 장부를 있는 힘껏 던졌다. 불빛이 그쪽으로 돌아갔다. 코르테로는 물에 뛰어들 듯 몸을 내밀었다. 우리는 어둠 속으로 미끄러졌다.' });
+        await cue({ sound: 'beat', isamu: { pose: 'toss', fast: true, lift: 215 }, hit: 350, then: { isamu: { item: null }, cards: { ledger: { x: 470, y: 520, k: 0.5, z: 230, up: 1, to: { x: 1080, y: 900, rot: 4 }, speed: 1.6 } } }, sound2: 'swish', tell: '나는 장부를 있는 힘껏 던졌다. 불빛이 그쪽으로 돌아갔다. 코르테로는 물에 뛰어들 듯 몸을 내밀었다. 우리는 어둠 속으로 미끄러졌다.' });
         return 'h4';
       }
     }
@@ -97,7 +97,7 @@ export const scenes = {
   async h4() {
     keep('h4'); rain(false);
     const { thrown, left, pair } = run.flags;
-    await scene('beach', { light: 'dusk', ...with1({ isamu: { x: 180, pose: crew() === 1 ? 'slump' : 'floor', face: crew() === 1 ? '' : 'smile' }, dad: { x: 580, pose: 'floor', face: 'smile' }, gab: { x: 900, pose: 'floor', face: 'smile' } }) });
+    await scene('beach', { light: 'dusk', ...with1({ isamu: { x: crew() === 1 ? 330 : 170, pose: crew() === 1 ? 'slump' : 'floor', face: crew() === 1 ? '' : 'smile' }, dad: { x: 610, pose: 'floor', face: 'smile' }, gab: { x: 890, pose: 'floor', face: 'smile' } }) });
     if (crew() === 1) await cue({ sound: 'swish', tell: '바다를 건넜다. 나 혼자서.' });
     else await cue({ sound: 'swish', tell: '바다를 건넜다. 살아서, 함께.' });
     if (thrown && !left) {
@@ -110,9 +110,9 @@ export const scenes = {
   // 엔딩 3
   async h4end() {
     const { pair } = run.flags;
-    await scene('village', { light: 'day', isamu: { ...I, x: 300, wear: 'tee', pose: 'give', face: 'smile' }, dad: { ...D, x: 720, pose: 'floor', dir: 1 }, cards: { net: { x: 500, y: 1040, k: 1.1, z: 230 } } });
+    await scene('village', { light: 'day', isamu: { ...I, x: 190, wear: 'tee', pose: 'give', face: 'smile' }, dad: { ...D, x: 690, pose: 'floor', dir: 1 }, cards: { net: { x: 420, y: 1040, k: 1.1, z: 230 } } });
     await cue({ sound: 'swish', tell: '남쪽의 작은 어촌. 아무도 우리의 옛 이름을 모른다. 나는 그물을 깁고, 아버지는 날마다 바다를 본다.' });
-    await scene('village', { light: 'dusk', isamu: { ...I, x: 240, wear: 'tee', face: 'smile' }, dad: { ...D, x: 500, pose: 'offer', face: 'smile', item: 'news' }, ...(pair ? { gab: { ...G, x: 790, pose: 'cross', face: 'smile' } } : { alice: { ...G, x: 790, face: 'smile' } }) });
+    await scene('village', { light: 'dusk', isamu: { ...I, x: 170, wear: 'tee', face: 'smile' }, dad: { ...D, x: 520, pose: 'offer', face: 'smile', item: 'news' }, ...(pair ? { gab: { ...G, x: 790, pose: 'cross', face: 'smile' } } : { alice: { ...G, x: 790, face: 'smile' } }) });
     await cue({ sound: 'swish', tell: `${pair ? '저녁이면 가브리엘이 고친 배에서 엔진 소리가 난다.' : '여름이면 안경 쓴 손님이 가방을 들고 찾아온다. 앨리스다.'} 신문에는 다이애나의 미술관이 상을 받았다는 기사가 실렸다.` });
     await cue({ sound: 'swish', dad: { item: null }, show: 'fishnews', tell: '아버지는 신문지로 생선을 쌌다.' });
     await cue({ sound: 'win', light: 'day', dad: { item: null, pose: 'stand', dir: 1 }, tell: '바다가 가져간 것과 돌려준 것을 헤아려 본다. 나는 이 셈이 마음에 든다.' });

@@ -9,5 +9,7 @@ export const items = ({ held, straw, handset }) => ({
   pen: (c) => straw(c, 0, 14, 0.5, 62, true, 7), stick: (c, d) => straw(c, 0, 250, 0.1 * Math.sign(d.p.way * d.rig.d), 330, false, 12),
   black: (c, d) => straw(c, 0, 20, 0.25 * Math.sign(d.p.way * d.rig.d), 110, true), white: (c, d) => straw(c, 0, 20, 0.25 * Math.sign(d.p.way * d.rig.d), 110, false),
 });
+/** 품에서 꺼내는 것이 아니라 그 자리에 생기는 것 */
+export const worn = ['cuffs', 'handset', 'stick', 'pen', 'wire', 'iron'];
 /** 그림 파일 없이 코드로 그리는 종이. 제비 두 가지 */
 export const drawn = ({ straw }) => Object.fromEntries([['lotB', true], ['lotW', false]].map(([n, black]) => [n, { w: 90, h: 460, pad: 8, draw: (c) => straw(c, 45, 435, 0, 410, black, 34) }]));

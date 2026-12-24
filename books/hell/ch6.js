@@ -11,7 +11,7 @@ const ROUTES = { tunnel: '바닥 밑으로 팠다', roof: '지붕을 넘었다',
 const I = { x: 300, pose: 'stand', dir: 1, z: 190, face: '', item: null }, C = { x: 740, pose: 'stand', dir: -1, z: 150, face: '', item: null }, D = { x: 800, pose: 'floor', dir: -1, z: 160, face: '', item: null };
 /* 8호실: 등잔 하나 */
 const room = (o = {}, cards = {}, light = 'lamp') => scene('stone', { light, isamu: { ...I, x: 190, pose: 'floor' }, dad: D, ...o, cards });
-const gate = (o = {}, cards = {}) => scene('seagate', { light: 'night', isamu: { ...I, x: 480, pose: 'up', face: 'hurt' }, dad: { ...D, x: 760, pose: 'give' }, ...o, cards: { shutter: { x: 500, y: 620, k: 0.8, z: 20 }, ...cards } });
+const gate = (o = {}, cards = {}) => scene('seagate', { light: 'night', isamu: { ...I, x: 440, pose: 'prop', face: 'hurt' }, dad: { ...D, x: 790, pose: 'give' }, ...o, cards: { shutter: { x: 500, y: 400, k: 0.8, z: 20 }, ...cards } });
 
 export const scenes = {
   async g1() {
@@ -43,7 +43,7 @@ export const scenes = {
       const quiet = await breath('desk', '책상 밑에 숨었다. 발소리가 다가오면 누르고 있어라. 숨은 오래 참지 못한다.');
       run.flags.book = true;
       if (quiet) {
-        await cue({ sound: 'steps', cort: { x: 700, pose: 'cross', face: '' }, say: [['cort', '……쥐새끼인가.']] });
+        await cue({ sound: 'steps', cort: { x: 660, pose: 'cross', face: '' }, say: [['cort', '……쥐새끼인가.']] });
         await cue({ sound: 'steps', cort: { pose: 'hold', item: 'bottle' }, hit: 900, then: { cort: { out: 'right' } }, tell: '코르테로는 술병을 꺼내 들고 나갔다. 나는 한참 뒤에야 숨을 내쉬었다.' });
       } else {
         hurt();
@@ -77,7 +77,7 @@ export const scenes = {
     await cue({ sound: 'swish', tell: '마루판을 잘라 냈다. 아래는 흙이다. 그리고 건물을 받치는 호박돌이 군데군데 박혀 있다.' });
     const ok = await dig();
     await scene('yard', { light: 'night', isamu: { ...I, x: 190, pose: 'floor', face: ok ? 'smile' : 'hurt' }, dad: { ...D, pose: 'floor' }, ...(ok ? {} : { guard: { ...C, x: 900, pose: 'run', from: 'right', z: 40, size: 0.45 } }) });
-    if (ok) await cue({ sound: 'thud', hit: 900, then: { isamu: { x: 420, pose: 'give' }, dad: { x: 700, pose: 'give' } }, sound2: 'win', tell: '머리 위로 흙이 무너지고 별이 보였다. 나는 뒤돌아 아버지의 손을 잡아끌었다.' });
+    if (ok) await cue({ sound: 'thud', hit: 900, then: { isamu: { x: 300, pose: 'give' }, dad: { x: 750, pose: 'give' } }, sound2: 'win', tell: '머리 위로 흙이 무너지고 별이 보였다. 나는 뒤돌아 아버지의 손을 잡아끌었다.' });
     else { hurt(); await cue({ sound: 'siren', hit: 500, sound2: 'thud', alert: 20, tell: '담요를 들춘 간수가 소리를 질렀다. 맨손으로 마지막 흙을 헤쳤다. 손가락 끝이 다 벗겨졌다.' }); }
     return after(ok);
   },
@@ -93,7 +93,7 @@ export const scenes = {
   },
   async g3ship() {
     route('laundry'); keep('g3ship'); run.flags.uniform = true;
-    await scene('laundry', { light: 'night', isamu: { ...I, x: 330, pose: 'slump', z: 120, lift: 40 }, dad: { ...D, x: 690, pose: 'slump', z: 110, lift: 40 }, cards: { sacks: { x: 300, y: 1040, k: 1.05, z: 210 }, sacks_2: { x: 710, y: 1040, k: 1.05, z: 205 } } });
+    await scene('laundry', { light: 'night', isamu: { ...I, x: 250, pose: 'floor', z: 120, lift: 90 }, dad: { ...D, x: 760, pose: 'floor', z: 110, lift: 90 }, cards: { sacks: { x: 300, y: 1040, k: 1.05, z: 210 }, sacks_2: { x: 710, y: 1040, k: 1.05, z: 205 } } });
     await cue({ sound: 'swish', tell: '세탁장. 아버지와 나는 자루 하나씩에 들어갔다.' });
     await cue({ sound: 'beat', show: ['uniform', '장교 군복'], tell: '내 자루에는 갓 세탁한 장교 군복이 들어 있었다.' });
     await scene('laundry', { light: 'night', cort: { ...C, x: 740, from: 'right', pose: 'point' }, cards: { sacks: { x: 290, y: 1030, k: 1.1, z: 210 } } });
@@ -104,7 +104,7 @@ export const scenes = {
       await cue({ sound: 'steps', tell: '인부들이 자루를 배로 날랐다. 출렁이는 물소리가 들린다. 바다다.' });
     } else {
       hurt();
-      await scene('laundry', { light: 'night', isamu: { ...I, x: 330, pose: 'choke', face: 'hurt' }, cort: { ...C, x: 680, pose: 'grab', face: 'shout' }, cards: { sacks: { x: 160, y: 1040, k: 0.9, z: 220 } } });
+      await scene('laundry', { light: 'night', isamu: { ...I, x: 290, pose: 'choke', face: 'hurt' }, cort: { ...C, x: 740, pose: 'grab', face: 'shout' }, cards: { sacks: { x: 160, y: 1040, k: 0.9, z: 220 } } });
       await cue({ sound: 'crash', shake: true, flash: true, alert: 20, tell: '기침이 터졌다. 자루가 찢어졌다. 나는 아버지의 자루를 안고 부두 쪽으로 굴렀다.' });
     }
     return after(ok);
@@ -137,13 +137,13 @@ export const scenes = {
   },
   // 엔딩 7
   async g4stay() {
-    await scene('seagate', { light: 'night', isamu: { ...I, x: 330, pose: 'push' }, dad: { ...D, x: 680, dir: -1, pose: 'offer', face: '' }, cards: { shutter: { x: 500, y: 620, k: 0.8, z: 20 } } });
+    await scene('seagate', { light: 'night', isamu: { ...I, x: 300, pose: 'push' }, dad: { ...D, x: 700, dir: -1, pose: 'wary', face: '' }, cards: { shutter: { x: 500, y: 620, k: 0.8, z: 20 } } });
     await cue({ sound: 'crash', shake: true, flash: true, cards: { shutter: { y: 930, speed: 10 } }, tell: '나는 아버지를 밖으로 밀어냈다. 문이 떨어지기 직전, 아버지의 얼굴을 보았다. 처음 보는 표정이었다.' });
     await scene('sea', { light: 'night', cards: run.flags.pair ? { raft: { x: 520, y: 980, k: 1, z: 100 } } : { drum: { x: 520, y: 990, k: 0.8, z: 100, rot: 0.3 } } });
     await cue({ sound: 'swish', tell: run.flags.pair ? '가브리엘이 아버지를 뗏목에 태웠다고 했다. 날이 밝을 때까지 총소리는 나지 않았다.' : '그날 밤 파도 위로 드럼통 하나가 떠나갔다고 했다. 날이 밝을 때까지 총소리는 나지 않았다.' });
     await scene('stone', { light: 'dusk', isamu: { ...I, x: 460, pose: 'floor', item: 'letter' } });
     await cue({ sound: 'thunder', tell: '몇 해가 지났다. 8호실의 벽은 이제 내 손자국으로 닳아 있다. 가끔 세탁 자루 속에 편지가 온다. 막대와 점으로만 적힌 편지가.' });
-    await cue({ sound: 'beat', light: 'lamp', isamu: { x: 260, dir: -1, pose: 'give', item: null }, tell: '오늘 밤 옆방에 새 죄수가 들어왔다. 우는 소리가 났다. 나는 벽에 손을 댔다. 드르륵. 똑, 똑, 똑. 잠시 뒤, 서툰 대답이 돌아왔다.' });
+    await cue({ sound: 'beat', light: 'lamp', isamu: { x: 440, dir: -1, pose: 'give', item: null }, tell: '오늘 밤 옆방에 새 죄수가 들어왔다. 우는 소리가 났다. 나는 벽에 손을 댔다. 드르륵. 똑, 똑, 똑. 잠시 뒤, 서툰 대답이 돌아왔다.' });
     return finale(7, [['아버지', '바다를 건넜다'], ['나', '8호실의 죄수'], ['벽 너머', '이제 혼자가 아니다']], '아버지는 살아서 나를 꺼낼 방법을 찾고 있다. 마지막 갈림길로 돌아가면 함께 나갈 수도 있다.');
   },
 };

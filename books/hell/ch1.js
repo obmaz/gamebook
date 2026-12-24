@@ -52,14 +52,14 @@ export const scenes = {
     const pick = await ask({ text: '흥정하기 전에 무엇을 할까?', names: ['흙인형을 살펴본다', '노점상과 이야기한다'], calmly: true });
     if (pick === 0) {
       run.flags.doll = true;
-      await cue({ sound: 'keys', isamu: { pose: 'hold', item: 'clay', face: 'startled' }, say: [['isamu', '안에서 뭔가\n바스락거린다.']] });
+      await cue({ sound: 'keys', isamu: { pose: 'hold', item: 'clay', via: [640, 620], face: 'startled' }, say: [['isamu', '안에서 뭔가\n바스락거린다.']] });
       await cue({ sound: 'beat', show: 'claysole', tell: '발바닥에는 막대 하나와 점 셋이 새겨져 있다. 8. 누군가 나중에 새긴 자국이다.' });
     } else {
       run.flags.face = true;
       await cue({ cards: { vendor: { x: 640, y: 1090, k: 1.3 } }, say: [['vendor', '또 들러요,\n손님!']], tell: '짙게 그늘진 큰 눈, 뭉툭한 코, 이를 다 드러낸 웃음. 한번 보면 잊기 힘든 얼굴이다.' });
     }
     await cue({ sound: 'swish', isamu: { pose: 'stand', item: null, face: '' }, cards: { vendor: { x: 700, y: 1000, k: 1 } }, say: [['vendor', '2달러로\n깎아드립죠.']] });
-    await cue({ sound: 'swish', isamu: { pose: 'offer', item: 'money' }, hit: 900, sound2: 'thud', pop: [500, 300, '댕', 90], then: { isamu: { pose: 'hold', item: 'clay' } }, tell: '돈을 건네는 순간, 광장의 성당에서 종이 네 번 울렸다.' });
+    await cue({ sound: 'swish', isamu: { pose: 'offer', item: 'money', x: 330 }, hit: 1000, sound2: 'swish', then: { isamu: { item: null }, cards: { money: { x: 450, y: 740, k: 0.62, z: 230, up: 1, speed: 5, to: { x: 640, y: 700 } } }, hit: 700, sound2: 'thud', pop: [500, 300, '댕', 90], then: { cards: { money: null }, isamu: { pose: 'hold', item: 'clay', via: [640, 620] } } }, tell: '돈을 건네는 순간, 광장의 성당에서 종이 네 번 울렸다.' });
     return 'c1hotel';
   },
   async c1hotel() {
@@ -84,10 +84,10 @@ export const scenes = {
     await cue({ sound: 'thud', guard: { x: 900, pose: 'crouch' }, isamu: { pose: 'stand', face: '' }, cards: { trunk: { x: 790, y: 1030, k: 0.75, z: 200 } }, hit: 900, then: { guard: { x: 860, pose: 'offer', item: 'coke' } }, sound2: 'swish', say: [['guard', '녀석의 트렁크에\n이런 게...']] });
     await cue({ sound: 'thunder', shake: 0.6, show: ['coke', '코카인'], say: [['chiefD', '코카인이로군.']] });
     await cue({ sound: 'crash', shake: true, flash: true, isamu: { pose: 'point', face: 'shout' }, say: [['isamu', '날조야!\n난 마약 따위 갖고\n있지 않았어!', 'shout']] });
-    await cue({ sound: 'steps', guard: { x: 420, pose: 'grab', item: null, z: 200 }, hit: 700, sound2: 'keys', shake: true, then: { isamu: { pose: 'cuffed', item: 'cuffs', face: 'hurt' } }, tell: '차가운 쇠가 손목을 물었다. “기다려! 난 아무 짓도 안 했어!”' });
-    await cue({ guard: { pose: 'stand' }, say: [['isamu', '이러면 후회할 거야.'], ['chiefD', '흥! 웃기는군!']] });
-    await scene('market', { light: 'night', cards: { patrol: { x: 300, y: 990, k: 1, z: 170 } }, guard: { x: 860, pose: 'stand', dir: -1, z: 90 } });
-    await cue({ sound: 'siren', cards: { patrol: { x: 1500, speed: 1.1 } }, hit: 500, sound2: 'thud', tell: '이렇게 난 체포되었다.' });
+    await cue({ sound: 'steps', guard: { x: 560, pose: 'grab', item: null, z: 140 }, cards: { chiefD: { x: 830 } }, hit: 800, sound2: 'keys', shake: true, then: { guard: { pose: 'offer', x: 580 }, isamu: { pose: 'cuffed', item: 'cuffs', face: 'hurt' } }, tell: '차가운 쇠가 손목을 물었다. “기다려! 난 아무 짓도 안 했어!”' });
+    await cue({ guard: { pose: 'stand', x: 600, z: 100 }, say: [['isamu', '이러면 후회할 거야.'], ['chiefD', '흥! 웃기는군!']] });
+    await scene('market', { light: 'night', cards: { patrol: { x: 700, y: 960, k: 1, z: 60 } }, isamu: { wear: 'tee', x: 330, pose: 'cuffed', item: 'cuffs', dir: 1, z: 190, face: 'hurt' }, guard: { x: 120, pose: 'push', dir: 1, z: 150, item: null } });
+    await cue({ sound: 'steps', isamu: { x: 620, pace: 300 }, guard: { x: 390, pace: 300 }, hit: 1300, sound2: 'thud', then: { isamu: null, guard: { pose: 'stand' }, hit: 500, sound2: 'siren', then: { cards: { patrol: { x: 1700, speed: 1.1 } } } }, tell: '이렇게 난 체포되었다.' });
     await cue({ sound: 'beat', show: ['evidence', '증거물'], tell: '흙인형은 증거물 봉투에 담겨 어디론가 사라졌다.' });
     return 'c1police';
   },
@@ -97,7 +97,7 @@ export const scenes = {
     await cue({ sound: 'siren', tell: '경찰서 지하, 취조실.' });
     await cue({ det1: { pose: 'point' }, say: [['det1', '네가 훔쳤다는 거,\n다 알아!'], ['det2', '그 외에도 뭔가\n숨기고 있지?']] });
     await cue({ isamu: { face: 'shout' }, say: [['isamu', '아무 것도 몰라!\n난 결백해!', 'shout']] });
-    await cue({ sound: 'swish', det1: { pose: 'over', x: 600, face: 'shout' }, hit: 260, sound2: 'crash', shake: true, pop: [500, 720, '쾅', 110], isamu: { face: 'startled' }, tell: '주먹이 책상을 내리쳤다. “시치미 떼지 마! 물건은 어디서 났어?”' });
+    await cue({ sound: 'swish', det1: { pose: 'wind', x: 650, face: 'shout' }, hit: 420, then: { det1: { pose: 'slam', x: 640, fast: true }, isamu: { face: 'startled' }, hit: 170, sound2: 'crash', shake: true, pop: [500, 690, '쾅', 110] }, tell: '주먹이 책상을 내리쳤다. “시치미 떼지 마! 물건은 어디서 났어?”' });
     await cue({ sound: 'slap', shake: true, det2: { x: 470, pose: 'push', z: 130 }, isamu: { pose: 'chairback', face: 'hurt' }, say: [['isamu', '윽!']] });
     await cue({ det2: { x: 850, pose: 'cross' }, det1: { pose: 'stand', x: 600, face: '' }, isamu: { pose: 'chair', face: '' }, say: [['det1', '공범은 누구지?\n흑막이 있을 거\n아냐?']] });
     await cue({ isamu: { face: 'shout' }, say: [['isamu', '노점에서 샀소!\n조사해보면\n알 것 아니요!', 'shout']] });
@@ -122,7 +122,7 @@ export const scenes = {
     keep('c1room');
     await quiz();
     await cue({ isamu: { face: 'shout' }, say: [['isamu', '난 결백해.\n변호사를\n불러줘!']] });
-    await cue({ sound: 'thud', isamu: { face: '' }, det1: { pose: 'offer', item: 'report', x: 560, face: 'shout' }, show: ['report', '진술서'], say: [['det1', '진술서에\n사인하란\n말이다!', 'shout']] });
+    await cue({ sound: 'thud', isamu: { face: '' }, det1: { pose: 'offer', item: 'report', x: 660, face: 'shout' }, show: ['report', '진술서'], say: [['det1', '진술서에\n사인하란\n말이다!', 'shout']] });
     const pick = await ask({ text: '진술서에는 하지도 않은 일이 빽빽하게 적혀 있다.', names: ['끝까지 버틴다', '서명한다', '거짓 자백으로 떠본다'], late: 0 });
     return ['c1hold', 'c1sign', 'c1bluff'][pick];
   },
@@ -134,7 +134,7 @@ export const scenes = {
     await quiz({ isamu: { ...SEAT, pose: 'chairsad', face: 'hurt' }, det1: { ...D1, x: 560, pose: 'over' } });
     await cue({ say: [['det1', '자고 싶으면\n진술서에 사인해!']] });
     if (await stayAwake()) {
-      await quiz({ isamu: { ...SEAT, pose: 'chairsad' }, det1: { ...D1, x: 700, dir: 1 } });
+      await quiz({ isamu: { ...SEAT, pose: 'chairsad' }, det1: { ...D1, x: 610, dir: 1 }, det2: { ...D2, x: 870 } });
       await cue({ tell: '얼마나 지났을까. 형사들은 내가 잠든 줄 알고 목소리를 낮추었다.' });
       await cue({ sound: 'beat', det1: { face: 'uneasy' }, det2: { pose: 'offer' }, tell: '“서장이 왜 이리 서두르지?” “미국에서 또 전화가 왔대. 그 부인이 오늘 안에 끝내라는군.”', clue: 'lady' });
     } else {
@@ -159,9 +159,9 @@ export const scenes = {
     await quiz({ isamu: { ...SEAT, pose: 'chairpoint' }, det1: { ...D1, item: 'report', pose: 'hold' } });
     await cue({ say: [['isamu', '좋아.\n시킨 사람을\n말하지.']], tell: '형사의 펜이 멈췄다. 누구 이름을 대야 이 녀석들이 흔들릴까?' });
     const pick = await ask({ text: '한마디로 떠볼 기회는 한 번뿐이다.', names: ['미술관의 높은 사람이다', '그 노점상이다'], late: 1 });
-    if (pick === 0) await cue({ sound: 'beat', alert: 15, det1: { face: 'uneasy' }, det2: { pose: 'over', x: 800, face: 'shout' }, hit: 1500, then: { det1: { dir: 1, pose: 'kick', x: 690 } }, sound2: 'thud', tell: '두 형사의 얼굴이 굳었다. “이 자식, 그 부인 얘기를 어디서 들었어?” 콧수염 형사가 동료의 발을 밟았다.', clue: 'lady' });
+    if (pick === 0) await cue({ sound: 'beat', alert: 15, det1: { face: 'uneasy' }, det2: { pose: 'wary', x: 830, face: 'shout' }, hit: 1500, then: { det1: { dir: 1, pose: 'stomp', x: 700 }, hit: 380, sound2: 'thud', shake: 0.6, pop: [800, 900, '콱', 80], then: { det1: { pose: 'stand' }, det2: { pose: 'choke', face: 'shout' } } }, tell: '두 형사의 얼굴이 굳었다. “이 자식, 그 부인 얘기를 어디서 들었어?” 콧수염 형사가 동료의 발을 밟았다.', clue: 'lady' });
     else await cue({ sound: 'thud', det2: { face: 'laugh' }, say: [['det2', '하하!\n그 친구가?', 'shout'], ['det1', '받아 적어!']], tell: '형사들은 웃음을 터뜨렸다. 이 방에서 노점상을 두려워하는 사람은 없다.' });
-    await cue({ det1: { pose: 'offer', dir: -1, x: 580, item: 'report', face: '' }, det2: { pose: 'cross', x: 850, face: '' }, isamu: { pose: 'chair' }, say: [['det1', '어쨌든 자백은\n자백이지.\n서명해.']], tell: '떠보려고 한 말이 그대로 조서가 되었다.' });
+    await cue({ det1: { pose: 'offer', dir: -1, x: 660, item: 'report', face: '' }, det2: { pose: 'cross', x: 850, face: '' }, isamu: { pose: 'chair' }, say: [['det1', '어쨌든 자백은\n자백이지.\n서명해.']], tell: '떠보려고 한 말이 그대로 조서가 되었다.' });
     return 'c1phone';
   },
   // 아버지의 소식을 듣는다
@@ -186,26 +186,26 @@ export const scenes = {
   async c1court() {
     keep('c1court');
     const { signed } = run.flags;
-    await scene('wall', { light: 'dusk', isamu: { wear: '', x: 270, pose: 'floor', dir: 1, z: 170, face: '', item: null }, cards: { ...JAIL, lawyer: { x: 720, y: 1000, k: 1, z: 170, flip: -1 } } });
+    await scene('wall', { light: 'dusk', isamu: { wear: '', x: 210, pose: 'floor', dir: 1, z: 170, face: '', item: null }, cards: { ...JAIL, lawyer: { x: 740, y: 1000, k: 1, z: 170, flip: -1 } } });
     await cue({ tell: '난 구치소에서 변호사와 의논을 했다.' });
     await cue({ say: [['lawyer', signed ? '진술서에 서명한 게\n실수였습니다.' : '서명하지 않은 건\n잘한 일입니다.']] });
     await cue({ sound: 'thud', isamu: { pose: 'point', face: 'shout' }, say: [['isamu', '난 결백해!\n어떻게 되든\n철저하게 싸우겠어!', 'shout']] });
-    await scene('trial', { light: 'day', isamu: { wear: '', x: 170, pose: 'cuffed', item: 'cuffs', dir: 1, z: 200, face: '' }, cards: { judge: { x: 690, y: 960, k: 1, z: 60 }, lawyer: { x: 400, y: 1010, k: 0.95, z: 170 } } });
+    await scene('trial', { light: 'day', isamu: { wear: '', x: 130, pose: 'cuffed', item: 'cuffs', dir: 1, z: 200, face: '' }, cards: { judge: { x: 740, y: 960, k: 0.95, z: 60 }, lawyer: { x: 450, y: 1010, k: 0.9, z: 170 } } });
     await cue({ sound: 'steps', tell: '몇 시간 후, 재판이 열렸다. 배심원도 반대심문도 없는 졸속재판이었다.' });
-    await cue({ sound: 'thud', cards: { lawyer: { x: 420, y: 1030, k: 1.02 } }, say: [['lawyer', '항의합니다!\n전 이 재판에\n이의를...', 'shout'], ['judge', '유죄를\n선고한다.']] });
+    await cue({ sound: 'thud', cards: { lawyer: { x: 465, y: 1025, k: 0.95 } }, say: [['lawyer', '항의합니다!\n전 이 재판에\n이의를...', 'shout'], ['judge', '유죄를\n선고한다.']] });
     await cue({ sound: 'crash', shake: true, pop: [700, 560, '탕', 100], isamu: { face: 'startled' }, say: [['judge', '폐정한다!', 'shout']] });
-    await scene('hall', { light: 'dusk', isamu: { wear: '', x: 480, pose: 'cuffed', item: 'cuffs', dir: 1, z: 170, face: '' }, guard: { x: 760, pose: 'stand', dir: 1, z: 140 } });
-    await cue({ sound: 'keys', isamu: { x: 560, pace: 120 }, guard: { x: 830, pace: 120 }, say: [['isamu', signed ? '서명이 결정타였다.\n징역 20년.' : '자백이 없어 형은 줄었다.\n그래도 징역 10년.']] });
+    await scene('hall', { light: 'dusk', isamu: { wear: '', x: 380, pose: 'cuffed', item: 'cuffs', dir: 1, z: 170, face: '' }, guard: { x: 740, pose: 'stand', dir: 1, z: 140 } });
+    await cue({ sound: 'keys', isamu: { x: 470, pace: 120 }, guard: { x: 830, pace: 120 }, say: [['isamu', signed ? '서명이 결정타였다.\n징역 20년.' : '자백이 없어 형은 줄었다.\n그래도 징역 10년.']] });
     return 'c1envoy';
   },
   async c1envoy() {
     keep('c1envoy');
-    await scene('wall', { light: 'night', isamu: { wear: '', x: 250, pose: 'floor', dir: 1, z: 180, face: '', item: null }, cards: { ...JAIL, envoy: { x: 700, y: 1010, k: 1, z: 160 } } });
+    await scene('wall', { light: 'night', isamu: { wear: '', x: 195, pose: 'floor', dir: 1, z: 180, face: '', item: null }, cards: { ...JAIL, envoy: { x: 730, y: 1010, k: 1, z: 160 } } });
     await cue({ sound: 'steps', tell: '구치소의 밤. 미국 대사관 직원이라는 사내가 철문을 열고 들어와 마주 앉았다. 밤인데도 선글라스를 쓰고 있었다.' });
     await cue({ sound: 'beat', say: [['envoy', '난 당신을\n출소시키기 위해\n손을 썼소.']], tell: '“고향이 어디시오? 아, 시카고! 나도 그 바닷가를 좋아하지.” 시카고에 바다가 있었던가?' });
     await cue({ say: [['envoy', '3일 후 죄수호송차로\n형무소에 보내지는데...'], ['envoy', '그 도중에 구출해서\n대사관이 보호할 거요.']] });
     await cue({ isamu: { face: 'startled' }, say: [['isamu', '가능합니까,\n그런 일이?'], ['envoy', '아아... 다만,\n운전수와 간수를\n매수할 필요가 있소.']] });
-    await scene('wall', { light: 'night', isamu: { wear: '', x: 250, pose: 'floor', dir: 1, z: 180, face: '', item: null }, cards: { ...JAIL, envoyS: { x: 680, y: 1050, k: 1.1, z: 190 } } });
+    await scene('wall', { light: 'night', isamu: { wear: '', x: 195, pose: 'floor', dir: 1, z: 180, face: '', item: null }, cards: { ...JAIL, envoyS: { x: 720, y: 1050, k: 1.1, z: 190 } } });
     await cue({ sound: 'beat', say: [['envoyS', '1만 달러면 충분하오.\n어쩌시겠소?']] });
     const pick = await ask({ text: '1만 달러. 몸에 지닌 돈의 전부다.', names: ['받아들인다', '거절한다'], late: 1 });
     const VAN = { van: { x: 330, y: 985, k: 1, z: 150 } };
@@ -215,15 +215,15 @@ export const scenes = {
       await cue({ sound: 'steps', cards: { van: { x: 620, speed: 0.8 } }, tell: '그리고 3일 후, 구치소에서 R형무소로 이송되었다.' });
     } else {
       run.flags.broke = true;
-      await cue({ sound: 'swish', isamu: { pose: 'give', item: 'money' }, hit: 1000, then: { isamu: { pose: 'floor', item: null }, cards: { money: { x: 470, y: 800, k: 0.62, z: 240, up: 1, speed: 4, to: { x: 640, y: 720 } } } }, sound2: 'swish', tell: '난 대사관 직원에게 1만 달러를 건넸다.' });
+      await cue({ sound: 'swish', isamu: { pose: 'give', item: 'money' }, hit: 1000, then: { isamu: { pose: 'floor', item: null }, cards: { money: { x: 415, y: 870, k: 0.62, z: 240, up: 1, speed: 4, to: { x: 650, y: 760 } } }, hit: 800, then: { cards: { money: null } } }, sound2: 'swish', tell: '난 대사관 직원에게 1만 달러를 건넸다.' });
       await scene('market', { light: 'day', cards: VAN });
       await cue({ sound: 'steps', cards: { van: { x: 1000, speed: 0.7 } }, tell: '사흘 뒤, 호송차는 약속한 곳을 그냥 지나쳤다.' });
       await scene('hall', { light: 'day', isamu: { wear: '', x: 330, pose: 'point', dir: 1, z: 180, face: 'shout', item: null }, guard: { x: 700, pose: 'stand', dir: -1, z: 150, item: 'baton' } });
       await cue({ say: [['isamu', '어이! 약속은\n어떻게 된 거야?', 'shout']] });
-      await cue({ sound: 'swish', guard: { pose: 'swing', x: 620, fast: true }, hit: 140, sound2: 'slap', flash: true, shake: true, pop: [440, 440, '퍽', 110], then: { isamu: { pose: 'slump', face: 'hurt', x: 280, fast: true } }, say: [['guard', '무슨 소리야,\n이자식!', 'shout']] });
+      await cue({ sound: 'swish', guard: { pose: 'swing', x: 620, fast: true }, hit: 140, sound2: 'slap', flash: true, shake: true, pop: [440, 440, '퍽', 110], then: { isamu: { pose: 'slump', face: 'hurt', x: 210, fast: true } }, say: [['guard', '무슨 소리야,\n이자식!', 'shout']] });
       hurt();
       const fresh = !run.clues.includes('envelope');
-      await cue({ guard: { pose: 'stand' }, say: [['isamu', '그자는 가짜였다.']] });
+      await cue({ guard: { pose: 'stand', x: 730 }, say: [['isamu', '그자는 가짜였다.']] });
       await cue({ sound: 'beat', show: ['sealed', '호머 미술관의 문장'], tell: `그제야 떠올랐다. 그자가 돈을 쓸어 담던 봉투에${fresh ? '는' : '도'} 호머 미술관의 문장이 찍혀 있었다.`, clue: 'envelope' });
     }
     await scene('castle', { light: 'day', cards: { van: { x: 250, y: 1000, k: 0.5, z: 120 } } });

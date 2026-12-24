@@ -5,7 +5,7 @@ import { scene, cue } from '../../engine/stage.js';
 import { saw, throwShirt, tower, climb, haul } from './games.js';
 
 /** 이 장에서 쓰는 인형과 종이 */
-export const ART = 'isamu gab thug guard killer mate sitL sitR men back front run1 run2 run3 run4 run5 run6 leader doctor thin big climbB climbA climbL cot grille tray knife photo keys shirt strip register baton lamp bars bunk wall room corridor gate court ward yard slum';
+export const ART = 'pistol bare isamu gab thug guard killer mate sitL sitR men back front run1 run2 run3 run4 run5 run6 leader doctor thin big climbB climbA climbL cot grille tray knife photo keys shirt strip register baton lamp bars bunk wall room corridor gate court ward yard slum';
 
 const ROUTES = { wall: '곧장 담으로', ward: '총에 스쳐 병동으로', killer: '머물러 청부업자와 맞섰다' };
 /** 2장에서 있었던 일에 따라 가브리엘을 달리 만난다. */
@@ -59,7 +59,7 @@ export const scenes = {
     route('ward'); rain(true);
     await night('gate', { isamu: { x: 330, pose: 'run', dir: 1, from: 'left', pace: 480, z: 200, face: '', item: null } });
     await cue({ sound: 'steps', tell: '감방을 빠져나온 난 문을 향해 달려갔다.' });
-    await cue({ sound: 'steps', guard: { x: 800, pose: 'point', dir: -1, from: 'right', z: 150 }, beam: 400, isamu: { pose: 'wary', face: 'startled' }, tell: '하지만 거기서 나를 기다리고 있었던 것은…' });
+    await cue({ sound: 'steps', guard: { x: 800, pose: 'point', dir: -1, from: 'right', z: 150, item: 'pistol' }, beam: 400, isamu: { pose: 'wary', face: 'startled' }, tell: '하지만 거기서 나를 기다리고 있었던 것은…' });
     await cue({ sound: 'gun', flash: true, shake: true, pop: [640, 380, '탕', 120], isamu: { pose: 'choke', face: 'hurt', x: 270, fast: true } });
     hurt();
     await cue({ sound: 'thud', flash: 'red', shake: true, guard: { pose: 'wary' }, isamu: { pose: 'trip', face: 'hurt' }, say: [['isamu', '악!', 'shout']] });
@@ -90,8 +90,8 @@ export const scenes = {
     await cue({ sound: 'beat', killer: { pose: 'wary', item: 'knife', x: 660 }, hit: 700, then: { show: 'knife' }, tell: '그의 소매 속에서 무언가 번득였다.' });
     await cue({ sound: 'slap', killer: { pose: 'stab', face: 'snarl', x: 590, fast: true }, isamu: { pose: 'block', fast: true }, hit: 160, sound2: 'crash', shake: true, flash: true, pop: [450, 470, '챙', 110], tell: '식판을 들어 앞을 막았다. 칼끝이 쇠를 긁으며 불꽃이 튀었다.' });
     await cue({ killer: { pose: 'over', item: null, face: 'hurt', x: 700 }, isamu: { pose: 'guard' }, cards: { knife: { x: 480, y: 1040, k: 0.7, z: 230, rot: 1.4 } }, say: [['killer', '칫!']] });
-    await scene('court', { light: 'day', killer: { x: 700, pose: 'slump', dir: -1, z: 150, face: 'hurt' }, guard: { x: 860, pose: 'push', dir: -1, from: 'right', z: 130 }, isamu: { x: 260, pose: 'hold', item: 'photo', dir: 1, z: 200, face: 'startled' }, cards: { men_1: COURT.men_1 } });
-    await cue({ sound: 'keys', clue: 'photo', hit: 500, then: { show: 'photo' }, tell: '쓰러진 그의 품에서 사진 한 장이 떨어졌다. 내 얼굴이다. 뒷면에는 미술관 주소와 “여름이 가기 전에”라는 글씨. 누가 이걸 보냈을까?' + (run.clues.includes('lady') ? ' 형사가 말한 “그 부인”이 떠올랐다.' : '') });
+    await scene('court', { light: 'day', killer: { x: 700, pose: 'slump', dir: -1, z: 150, face: 'hurt' }, guard: { x: 860, pose: 'push', dir: -1, from: 'right', z: 130 }, isamu: { x: 260, pose: 'stand', item: null, dir: 1, z: 200, face: '' }, cards: { men_1: COURT.men_1, photo: { x: 600, y: 1050, k: 0.55, z: 230, rot: 0.3 } } });
+    await cue({ sound: 'keys', clue: 'photo', isamu: { pose: 'snatch', x: 330 }, hit: 700, then: { isamu: { item: 'photo' }, cards: { photo: null }, hit: 500, then: { isamu: { pose: 'hold', x: 260, face: 'startled' }, show: 'photo' } }, tell: '쓰러진 그의 품에서 사진 한 장이 떨어졌다. 내 얼굴이다. 뒷면에는 미술관 주소와 “여름이 가기 전에”라는 글씨. 누가 이걸 보냈을까?' + (run.clues.includes('lady') ? ' 형사가 말한 “그 부인”이 떠올랐다.' : '') });
     await scene('ward', { light: 'dusk', guard: { x: 160, pose: 'push', dir: 1, z: 140 }, isamu: { x: 400, pose: 'hold', dir: 1, z: 200, item: null, face: 'hurt' }, cards: { cot: { x: 740, y: 1000, k: 0.95, z: 120 } } });
     await cue({ guard: { pose: 'stand' }, tell: '팔을 조금 베였다. 간수는 투덜대며 나를 병동으로 데려갔다.' });
     return 's48';
@@ -100,7 +100,7 @@ export const scenes = {
     await scene('court', { light: 'day', isamu: { x: 560, pose: 'stand', dir: 1, z: 180, face: '', item: null }, cards: { thin: { x: 830, y: 960, k: 0.85, z: 60 }, men_1: COURT.men_1 } });
     await cue({ tell: '마른 남자를 지켜보던 난, 덩치 큰 남자에게 등을 보였다.' });
     await cue({ sound: 'beat', killer: { x: 210, pose: 'wary', item: 'knife', dir: 1, from: 'left', pace: 260, z: 200, face: '' }, tell: '하지만 살인청부업자는 덩치 큰 남자 쪽이었던 것이다.' });
-    await cue({ sound: 'steps', killer: { pose: 'stab', face: 'snarl', x: 330, fast: true }, hit: 260, then: { isamu: { pose: 'trip', face: 'hurt', x: 640, fast: true } }, sound2: 'slap', flash: true, shake: true, pop: [520, 430, '삭', 100], tell: '몸을 비틀었지만 늦었다. 쇠붙이가 어깨를 긋고 지나갔다.' });
+    await cue({ sound: 'steps', killer: { pose: 'stablow', face: 'snarl', x: 350, fast: true }, hit: 260, then: { isamu: { pose: 'trip', face: 'hurt', x: 640, fast: true } }, sound2: 'slap', flash: true, shake: true, pop: [560, 520, '삭', 100], tell: '몸을 비틀었지만 늦었다. 쇠붙이가 어깨를 긋고 지나갔다.' });
     hurt();
     await cue({ sound: 'thud', isamu: { pose: 'slump', face: 'hurt' }, killer: { x: 280, pose: 'wary' }, say: [['isamu', '으악!', 'shout']] });
     await cue({ sound: 'crash', killer: { out: 'left' }, tell: '난 깊은 상처를 입고 병원으로 옮겨졌다.' });
@@ -122,8 +122,8 @@ export const scenes = {
     await cue({ tell: '밤. 모두 잠들기를 기다렸다. 난 페이퍼 홀더로 창의 쇠창살을 자르기로 했다.' });
     await saw();
     await scene('ward', { light: 'night', isamu: { x: 560, pose: 'offer', dir: 1, z: 190, size: 0.54, face: '', item: null }, gab: { x: 330, pose: 'wary', dir: 1, from: 'left', pace: 260, z: 160, face: '' } });
-    await cue({ sound: 'swish', hit: 900, then: { gab: { pose: 'offer', x: 350 }, isamu: { pose: 'wary', face: 'startled' } }, sound2: 'beat', tell: '어깨 위에 손 하나가 얹혔다. 심장이 멎는 줄 알았다.' });
-    await cue({ isamu: { dir: -1, face: '', x: 660 }, gab: { face: 'smile', pose: 'stand', x: 320 }, say: [['gab', '도와주지.']], tell: '가브리엘이었다. “찾느라 온 병동을 뒤졌다고, 형제.”' });
+    await cue({ sound: 'swish', hit: 900, then: { gab: { pose: 'touch', x: 350 }, hit: 350, then: { isamu: { face: 'startled', back: true } } }, sound2: 'beat', tell: '어깨 위에 손 하나가 얹혔다. 심장이 멎는 줄 알았다.' });
+    await cue({ isamu: { dir: -1, face: '', x: 690, pose: 'stand', back: false }, gab: { face: 'smile', pose: 'stand', x: 320 }, say: [['gab', '도와주지.']], tell: '가브리엘이었다. “찾느라 온 병동을 뒤졌다고, 형제.”' });
     return 's23';
   },
   // 어느 길로 와도 결국 이 담 앞에 선다
@@ -158,7 +158,7 @@ export const scenes = {
   async s27() {
     keep('s27'); rain(true);
     await throwShirt();
-    await cue({ sound: 'slap', shake: 0.5, isamu: { pose: 'up', face: 'smile', lift: 292 }, cards: { shirt: { x: 560, y: 410, k: 0.42, z: 40 } }, tell: '난 죄수복을 벗어 담 위쪽을 향해 걸쳤다.' });
+    await cue({ sound: 'slap', shake: 0.5, isamu: { wear: 'bare', pose: 'up', face: 'smile', lift: 292 }, cards: { shirt: { x: 560, y: 410, k: 0.42, z: 40 } }, tell: '난 죄수복을 벗어 담 위쪽을 향해 걸쳤다.' });
     let high = await climb();
     if (high) { // 처음 들키면 스치고 이어서 오른다
       hurt();
@@ -167,11 +167,11 @@ export const scenes = {
       high = await climb(high);
     }
     if (high) return 's27b';
-    await night('yard', { isamu: { x: 480, pose: 'reach', dir: 1, z: 130, size: 0.32, lift: 640, face: 'smile', item: null }, view: [500, 440, 0.86], beam: 180 });
+    await night('yard', { isamu: { wear: 'bare', x: 480, pose: 'reach', dir: 1, z: 130, size: 0.32, lift: 640, face: 'smile', item: null }, view: [500, 440, 0.86], beam: 180 });
     await cue({ sound: 'slap', shake: 0.5, say: [['isamu', '좋았어!', 'shout']] });
     await cue({ sound: 'swish', gab: { x: 640, pose: 'hang', dir: -1, z: 150, size: 0.32, face: 'shout', item: null }, isamu: { x: 430, face: '' }, say: [['isamu', '자, 빨리!\n서둘러!', 'shout']] });
     if (!(await haul())) return 's27b';
-    await night('slum', { isamu: { x: 620, pose: 'fly', dir: 1, z: 190, size: 0.54, lift: 520, face: 'shout', item: null }, gab: { x: 340, pose: 'fly', dir: 1, z: 170, size: 0.54, lift: 560, face: 'shout', item: null } });
+    await night('slum', { isamu: { wear: 'bare', x: 620, pose: 'fly', dir: 1, z: 190, size: 0.54, lift: 520, face: 'shout', item: null }, gab: { x: 340, pose: 'fly', dir: 1, z: 170, size: 0.54, lift: 560, face: 'shout', item: null } });
     await cue({ sound: 'swish', hit: 120, then: { isamu: { pose: 'land', face: '', fast: true }, gab: { pose: 'land', face: '', fast: true } }, sound2: 'thud', shake: true, tell: '둘은 나란히 담 밖으로 뛰어내렸다. 젖은 땅이 발바닥을 때렸다. 바깥이다.' });
     return 's43';
   },
@@ -181,14 +181,14 @@ export const scenes = {
     await night('yard', { gab: { x: 400, pose: 'point', dir: 1, z: 170, size: 0.54, face: 'shout', item: null } });
     await cue({ shake: true, say: [['gab', '먼저 가, 형제!\n내가 시간을 벌지!', 'shout']] });
     await cue({ sound: 'steps', beam: 640, gab: { x: 640, pose: 'run', pace: 330, face: '' }, hit: 900, then: { guard: { x: 150, pose: 'run', dir: 1, from: 'left', pace: 420, z: 200 } }, sound2: 'siren', tell: '가브리엘이 불빛 속으로 뛰어들었다. 간수들의 고함이 모두 그쪽으로 몰려갔다.' });
-    await night('slum', { isamu: { x: 460, pose: 'fly', dir: 1, z: 190, size: 0.54, lift: 520, face: '', item: null } });
+    await night('slum', { isamu: { wear: 'bare', x: 460, pose: 'fly', dir: 1, z: 190, size: 0.54, lift: 520, face: '', item: null } });
     await cue({ sound: 'thud', hit: 120, then: { isamu: { pose: 'land', fast: true } }, sound2: 'thunder', flash: true, tell: '나는 혼자 담 밖으로 떨어졌다.' });
     return 's43';
   },
   async s43() {
     rain(true);
     const both = run.ally;
-    await night('slum', { isamu: { x: both ? 420 : 520, pose: 'wary', dir: 1, z: 190, size: 0.54, face: '', item: null }, ...(both ? { gab: { x: 170, pose: 'wary', dir: 1, z: 160, size: 0.54, face: '', item: null } } : {}) });
+    await night('slum', { isamu: { wear: 'bare', x: both ? 420 : 520, pose: 'wary', dir: 1, z: 190, size: 0.54, face: '', item: null }, ...(both ? { gab: { x: 170, pose: 'wary', dir: 1, z: 160, size: 0.54, face: '', item: null } } : {}) });
     await cue({ sound: 'steps', tell: '담 너머는 미로 같은 빈민가였다. 날이 밝으면 끝장이다.' });
     if (both) await cue({ gab: { x: 760, dir: -1, pose: 'offer', pace: 420, face: 'smile' }, say: [['isamu', '어, 어디지?']], tell: '어둠 속에서 목소리가 들렸다. “이쪽이야, 형제. 새벽에 화물열차가 지나가. 그 전에 네 아버지 얘기를 해 줘야겠어.”' });
     else await cue({ sound: 'siren', beam: 520, guard: { x: 140, pose: 'point', dir: 1, from: 'left', z: 150 }, isamu: { x: 640, face: 'startled' }, say: [['guard', '찾았다!', 'shout']], tell: '사이렌이 골목 끝까지 따라왔다. 담 안쪽에서는 아직도 가브리엘의 이름을 부르는 고함이 들린다.' });

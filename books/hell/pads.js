@@ -13,6 +13,7 @@ export const PAD = {
   alice2: 10.5, alice3: 10.5, alice4: 10.5, alice5: 10.5, alice0a: 9.7, alice0b: 9.7, cort0: 10.5, cort1: 10.5,
   cort2: 10.5, cort3: 10.5, cort4: 10.5, cort5: 10.5, cort0a: 9.3, cort0b: 9.4, luis0: 10.5, luis1: 10.5,
   luis2: 10.5, luis3: 10.5, luis4: 10.5, luis5: 10.5, luis0a: 9.3, luis0b: 9.3, dad0: 10.5, dad1: 10.5,
+  bare1: 10.5, bare2: 10.5, bare3: 10.5, bare4: 10.5, bare5: 10.5,
   dad2: 10.5, dad3: 10.5, dad4: 10.5, dad5: 10.5, dad0a: 9.6, dad0b: 9.6, tee1: 10.5, tee2: 10.5,
   tee3: 10.5, tee4: 10.5, tee5: 10.5, suit1: 10.5, suit2: 10.5, suit3: 10.5, suit4: 10.5, suit5: 10.5,
   priest1: 10.5, priest2: 10.5, priest3: 10.5, priest4: 10.5, priest5: 10.5, officer1: 10.5, officer2: 10.5, officer3: 10.5,

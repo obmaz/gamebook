@@ -1,4 +1,4 @@
-// 종이 인형극을 진짜 브라우저에서 갈림길마다 끝까지 논다. 저장소 맨 위에서: node tools/cuts/paper-check.mjs [--shots 폴더] [길 이름 ...]
+// 종이 인형극을 진짜 브라우저에서 갈림길마다 끝까지 논다. 저장소 맨 위에서: node tools/cuts/paper-check.mjs [--shots 폴더] [--size 390x844] [길 이름 ...]
 // 오류, 멈춘 곳, 화면 밖으로 나간 말풍선, 말풍선이 가린 얼굴, 너무 작은 글씨를 찾는다. 걸리는 것이 있으면 끝에 1을 돌려준다.
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const args = process.argv.slice(2), again = args.includes('--again') && !!args.splice(args.indexOf('--again'), 1), dir = args.includes('--shots') ? args.splice(args.indexOf('--shots'), 2)[1] : null;
+const only = args.includes('--size') ? args.splice(args.indexOf('--size'), 2)[1].split('x').map(Number) : null;
 if (dir) mkdirSync(dir, { recursive: true });
 /** picks: 갈림길에서 고를 번호를 차례로. lot: 뽑을 제비(0번이 검은 제비다). size: 화면. broke: 돈 없이 시작.
  *  ch: 시작하는 장(없으면 2). flags: 앞 장에서 가져온 값. drop: 끌어올리기를 못한다. at, upto: 장의 한가운데서 시작하거나 끝낸다. on: 다음 장으로 넘어가는지도 본다.
@@ -159,7 +160,7 @@ const rest = (ms) => new Promise((r) => { setTimeout(r, ms); });
 async function walk(name, o) {
   const { browserContextId } = await send('Target.createBrowserContext'), { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId });
   const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true }), cmd = (m, p) => send(m, p, sessionId), ev = async (x) => (await cmd('Runtime.evaluate', { expression: x, returnByValue: true, awaitPromise: true })).result?.value;
-  const [width, height] = o.size;
+  const [width, height] = only ?? o.size;
   await cmd('Runtime.enable'); await cmd('Network.enable'); await cmd('Page.enable');
   await cmd('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 1000 });
   await cmd('Page.addScriptToEvaluateOnNewDocument', { source: PLAYER({ ...o, again, shots: !!dir }) });

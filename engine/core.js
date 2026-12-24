@@ -290,7 +290,15 @@ export async function ask({ text, names: labels, late = 0, doors, calmly }) {
   play('thud');
   return pick;
 }
-export const hint = (t) => { const e = make('p', 'sub', t); $('say').textContent = t; return e; };
+/** 놀이의 설명. 글이 바뀌어도 무대가 밀리지 않게 줄 자리를 미리 잡아 둔다(.hint) */
+export const hint = (t) => { const e = make('p', 'sub hint', t); $('say').textContent = t; return e; };
+/** 무대 둘레의 빈 곳에 붙는 소지품 꼬리표. kinds: [[이름, 그림(svg 안쪽)], ...]. 자리는 처음부터 잡혀 있고, own(이름)이면 채워진다 */
+export function pouch(kinds) {
+  const box = make('ul', 'pouch'); box.setAttribute('aria-label', '손에 든 것');
+  const each = new Map(kinds.map(([name, art]) => { const li = make('li'); li.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${art}</svg><span>${name}</span>`; li.setAttribute('aria-hidden', 'true'); box.append(li); return [name, li]; }));
+  stage.append(box);
+  return { own(name) { const li = each.get(name); if (li.classList.contains('own')) return; li.classList.add('own'); li.removeAttribute('aria-hidden'); }, remove: () => box.remove() };
+}
 /** 미니게임의 큰 단추 */
 export function button(text, act) {
   const b = make('button', 'act', text);

@@ -112,6 +112,7 @@ def draw():
     seen = lambda *cuts: [WORK / f'{c}s.png' for c in cuts]
     young = 'the slim young man with black wavy hair of the first reference'
     steps += [  # 1장
+        [('rig_bare', dressed(young, 'right', 'NO shirt at all (bare slim torso like a swimmer, plain bare chest, back and shoulder with a few ink lines, tastefully simple) and plain grey trousers with a belt line and black shoes', False).replace('in its short sleeve, bare elbow at the bottom', 'completely BARE from the shoulder down, bare elbow at the bottom'), [style])],
         [('rig_tee', dressed(young, 'right', 'a horizontally striped short-sleeved T-shirt and plain light trousers with black shoes', False), [style]),
          ('rig_suit', dressed(young, 'right', 'a mid-grey business suit jacket, white shirt collar, striped tie, matching grey trousers and black shoes'), [style]),
          ('rig_det1', dressed('the police detective with thick black hair, sideburns and a big black moustache in the references', 'left', 'a white dress shirt with a dark dotted tie, belt, dark trousers and black shoes'), [*seen('222A', '49E'), style]),
@@ -276,8 +277,8 @@ def pieces(name, count, rows=1):
     return out
 
 
-def paper(name, part, scale, edge=11):
-    """가위로 오린 흰 테두리를 두른다"""
+def paper(name, part, scale, edge=11, neck=None):
+    """가위로 오린 흰 테두리를 두른다. neck: (가운데, 반너비). 깃이 열린 곳에는 테두리를 두르지 않아 목이 옷깃 속으로 곧장 이어진다"""
     pad = edge + 3
     part = cv2.copyMakeBorder(part, pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=(0, 0, 0, 0))
     a = part[..., 3].astype(np.float32) / 255
@@ -287,6 +288,10 @@ def paper(name, part, scale, edge=11):
     if name in OPEN:  # 사이가 뚫린 것은 안쪽도 오려 낸다
         inside = (cv2.fillPoly(np.zeros_like(out), cv2.findContours((a > .5).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], 1) > 0) & (a < .5)
         out[cv2.erode(inside.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0] = 0
+    if neck:
+        w = part.shape[1] - 2 * pad; x0, x1 = (int(pad + w * (neck[0] + s * neck[1])) for s in (-1, 1)); y1 = int(pad + w * .3)
+        first = np.argmax(a[:y1] > .5, 0)  # 세로줄마다 깃이 시작되는 높이
+        for x in range(x0, x1): out[:first[x] + 1, x] = 0
     out = np.maximum(cv2.GaussianBlur(out.astype(np.float32), (0, 0), .9), a)
     ink = part[..., :3].astype(np.float32) * (np.array([253, 250, 243]) / 255)
     rgb = np.array([250, 247, 238]) * (1 - a[..., None]) + ink * a[..., None]
@@ -301,7 +306,11 @@ PEOPLE = {'isamu': ('rig_isamu', ['toy_ih', 'toy_ih2']), 'boss': ('rig_boss', ['
           'killer': ('rig_killer', ['toy_kh']), 'mate': ('rig_mate', ['toy_mh']),
           'det1': ('rig_det1', ['toy_d1h']), 'det2': ('rig_det2', ['toy_d2h']), 'alice': ('rig_alice', ['toy_ah']),
           'cort': ('rig_cort', ['toy_corth']), 'luis': ('rig_luis', ['toy_luish']), 'dad': ('rig_dad', ['toy_dadh'])}
-DRESS = {'tee': 'rig_tee', 'suit': 'rig_suit', 'priest': 'rig_priest', 'officer': 'rig_officer'}  # 이사무가 갈아입는 옷. 머리는 쓰지 않는다
+TURNED = ('boss', 'thug')  # 몸통이 얼굴과 반대쪽을 보고 그려져 뒤집어 쓴다. 두목의 몸통은 깃의 원근도 맞지 않아 같은 옷인 부하의 것을 쓴다
+# 몸통에서 목이 들어가는 자리: (가로 가운데, 반너비). 몸통 너비에 대한 비율
+NECK = {'isamu': (0.555, 0.153), 'boss': (0.47, 0.185), 'thug': (0.47, 0.175), 'gab': (0.44, 0.18), 'guard': (0.42, 0.196), 'warden': (0.5, 0.185), 'killer': (0.55, 0.215), 'mate': (0.445, 0.185), 'det1': (0.45, 0.195),
+        'det2': (0.45, 0.188), 'alice': (0.6, 0.158), 'cort': (0.635, 0.18), 'luis': (0.445, 0.163), 'dad': (0.45, 0.196), 'tee': (0.555, 0.153), 'bare': (0.52, 0.22), 'suit': (0.555, 0.153), 'priest': (0.555, 0.153), 'officer': (0.555, 0.153)}
+DRESS = {'tee': 'rig_tee', 'bare': 'rig_bare', 'suit': 'rig_suit', 'priest': 'rig_priest', 'officer': 'rig_officer'}  # 이사무가 갈아입는 옷. 머리는 쓰지 않는다
 # 한 장짜리 종이: 그림, 줄 수, [이름, 높이]. 이름이 없으면 쓰지 않는다
 SINGLE = [('toy_men', 1, [('men', 560)]), ('toy_sit', 1, [('sitL', 400), ('sitR', 400)]), ('toy_laugh', 1, [('laughL', 640), ('laughR', 640)]),
           ('toy_props', 2, [('bread', 150), ('half', 150), ('bowl', 130), ('stool', 260), ('can', 330), ('cigars', 220), ('money', 160), ('iron', 150)]),
@@ -376,8 +385,8 @@ def together(parts, low=False):
     return out
 
 
-def cut():
-    OUT.mkdir(exist_ok=True)
+def people():
+    """관절 인형의 부품만 다시 오린다"""
     pads = []
     for who, (sheet, faces, *long) in PEOPLE.items():
         parts = pieces(sheet, 6, 2)
@@ -386,12 +395,22 @@ def cut():
             for i, arm in zip((2, 3), arms):  # 원래 팔의 길이에 맞춘다
                 k = parts[i].shape[0] / arm.shape[0]
                 parts[i] = cv2.resize(arm, None, fx=k, fy=k, interpolation=cv2.INTER_AREA if k < 1 else cv2.INTER_CUBIC)
-        pads += [paper(f'{who}{i}', p, .75) for i, p in enumerate(parts)]
+        if who == 'boss': parts[1] = pieces('rig_thug', 6, 2)[1]
+        if who in TURNED: parts[1] = parts[1][:, ::-1].copy()
+        pads += [paper(f'{who}{i}', p, .75, neck=NECK.get(who) if i == 1 else None) for i, p in enumerate(parts)]
         tall = parts[0].shape[0]
         for n, sheet in enumerate(faces):
             pads += [paper(f'{who}0{k}', p, .75 * tall / p.shape[0], round(11 * p.shape[0] / tall)) for k, p in zip('ab' if n == 0 else 'cd', pieces(sheet, 2))]
     for wear, sheet in DRESS.items():
-        pads += [paper(f'{wear}{i}', p, .75) for i, p in enumerate(pieces(sheet, 6, 2)) if i]
+        parts = pieces(sheet, 6, 2)
+        if wear == 'bare': parts[1] = parts[1][round(.15 * parts[1].shape[0]):]  # 목은 머리에 붙어 있으니 몸통의 목은 잘라 낸다
+        pads += [paper(f'{wear}{i}', p, .75, neck=NECK.get(wear) if i == 1 else None) for i, p in enumerate(parts) if i]
+    return pads
+
+
+def cut():
+    OUT.mkdir(exist_ok=True)
+    pads = people()
     for sheet, rows, names in SINGLE:
         for (name, tall), p in zip(names, pieces(sheet, len(names), rows)):
             k = tall / p.shape[0]
@@ -423,4 +442,4 @@ def cut():
 
 
 if __name__ == '__main__':
-    {'draw': draw, 'cut': cut}.get(sys.argv[1] if len(sys.argv) > 1 else '', lambda: print(__doc__))()
+    {'draw': draw, 'cut': cut, 'people': people}.get(sys.argv[1] if len(sys.argv) > 1 else '', lambda: print(__doc__))()

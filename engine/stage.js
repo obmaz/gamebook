@@ -9,7 +9,7 @@ const { RIG, WEAR, SKULL, FACE } = book.cast, { LIFE, CROWD, ACT, STRIDE, FLOAT,
 
 const INK = '#14120e', PAPER = '#faf7ee', EDGE = '#a89a7d', BEAM = '#ffe95c', FONT = '"Gothic A1", "Apple SD Gothic Neo", sans-serif', HEAD = '"Black Han Sans", "Apple SD Gothic Neo", sans-serif';
 export const COLOR = { INK, PAPER, EDGE, BEAM };
-const RAD = Math.PI / 180, FLOOR = 1000;
+const RAD = Math.PI / 180, FLOOR = 1000, SIZE = 0.54;
 export const mix = (a, b, u) => a + (b - a) * u;
 export const pop = (x) => { x = clamp(x, 0, 1); return 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2; };
 const ease = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
@@ -63,7 +63,7 @@ const TEARS = [[10, -190, -0.5], [-20, -120, 0.35], [30, -255, 0.2], [0, -70, -0
 class Doll {
   constructor(who, x) {
     Object.assign(this, { who, rig: RIG[who], face: '', last: '', faceT: 1, k: 90, damp: 14, tears: [], item: null, z: 150, dir: 1, headBack: false, gait: 0, yap: 0, nod: 0, home: x, clock: Math.random() * 6 });
-    this.p = { x, size: 0.54, way: 1, look: 1, ...POSE.stand }; this.t = { ...this.p }; this.v = {};
+    this.p = { x, size: SIZE, way: 1, look: 1, ...POSE.stand }; this.t = { ...this.p }; this.v = {};
   }
   /** 몸 부품의 그림 이름. 옷을 갈아입으면 몸만 바뀐다 */
   body(b) { return (b === 'head' ? this.who : this.wear || this.who) + PART[b]; }
@@ -74,8 +74,14 @@ class Doll {
   flinch(f, ms) { this.look(f); const mine = this.wince = {}; setTimeout(() => { if (this.wince === mine) this.look(''); }, ms); }
   copy() { const { p, t, v, tears } = this; return Object.assign(Object.create(Doll.prototype), this, { p: { ...p }, t: { ...t }, v: { ...v }, tears: tears.map((r) => ({ ...r })) }); }
   /** 아직 갈 곳으로 가는 중인가 */
-  get going() { return this.gone || Math.abs(this.t.x - this.p.x) > 4 || this.gait > 0.02; }
+  get going() { return this.gone || this.got || this.shed || Math.abs(this.t.x - this.p.x) > 4 || this.gait > 0.02; }
+  /** 물건을 새로 든다. from: 물건이 있던 자리(다른 이의 손, 놓인 자리). 없으면 품에서 꺼낸다 */
+  take(name, from) { this.has = name; this.item = ITEM[name]; this.shed = null; this.got = calm.matches ? null : { u: 0, from }; }
+  /** 물건을 놓는다. away: 남에게 가지 않고 품에 넣는다 */
+  leave(away) { this.shed = away && !calm.matches && this.item ? { u: 0, item: this.item, name: this.has } : null; this.has = this.item = this.got = null; }
   step(dt) {
+    if (this.got && (this.got.u += dt / (this.got.from ? 0.45 : 0.28)) >= 1) this.got = null;
+    if (this.shed && (this.shed.u += dt / 0.28) >= 1) this.shed = null;
     this.clock += dt * (this.going ? 1 : stir);
     // 말하는 이는 고개를 까딱이고, 듣는 이는 말이 끝나면 한 번 끄덕이거나 큰 소리에 움찔한다
     const mine = bubble?.who === this.who, heard = bubble?.end && !mine ? clamp((bubble.t - bubble.end) / 0.55, 0, 1) : 0;
@@ -149,10 +155,16 @@ class Doll {
         framed(c, 1.5 - cam.x * 5, 3.5, () => this.put(c, e, 'edge'));
         framed(c, 0, 0, () => { this.put(c, e); if (e.b === 'torso') this.tears.forEach((t, i) => tear(c, e, this.s, TEARS[i % TEARS.length], t.tape)); });
       });
-      if (this.item && e.b === 'fa' && !e.back) layer(x, z + 4, (c) => { c.save(); c.translate(...this.fist); this.item(c, this); c.restore(); });
+      if ((this.item || this.shed) && e.b === 'fa' && !e.back) layer(x, z + 4, (c) => { c.save(); this.carry(c); c.restore(); });
     }
   }
 }
+/** 손에 든 물건. 건네받는 동안은 상대의 손에서 내 손까지 날아오고, 넣고 꺼낼 때는 품과 손 사이를 오간다 */
+Doll.prototype.carry = function (c) {
+  const { got, shed, fist: [x, y] } = this, bosom = [this.p.x, this.hip[1] - 150 * this.s], u = ease(got ? got.u : shed ? 1 - shed.u : 1);
+  const [a, b] = got?.from ?? (HELD.has(this.has ?? shed?.name) ? [x, y] : bosom), k = got?.from ? 1 : 0.3 + 0.7 * u;
+  c.translate(mix(a, x, u), mix(b, y, u) - (got?.from ? Math.sin(u * Math.PI) * 50 : 0)); c.scale(k, k); (this.item ?? shed.item)(c, this);
+};
 function tear(c, e, s, [x, y, a], tape) {
   c.save(); c.translate(...e.at); c.rotate(e.q); c.translate(x * s, y * s); c.rotate(a); c.lineJoin = 'miter';
   for (const [w, q] of [[13, INK], [7, PAPER]]) { c.beginPath(); c.moveTo(2, -58); for (let k = 1; k < 8; k++) c.lineTo(k % 2 ? -9 : 8, -58 + k * 16.5); c.lineWidth = w; c.strokeStyle = q; c.stroke(); }
@@ -225,7 +237,7 @@ export function burst(x, y, txt, r = 110) {
 }
 export function shake(n = 1) { if (!calm.matches) quake = n; buzz(n * 60); }
 
-/** 인형 하나에게 시킨다. x, pose, face, dir(1 오른쪽, -1 왼쪽), back(고개만 뒤로), item, z, from(나오는 쪽), out(들어가는 쪽), fast, lift, at(바로 그 자리에) */
+/** 인형 하나에게 시킨다. x, pose, face, dir(1 오른쪽, -1 왼쪽), back(고개만 뒤로), item, via(물건을 집는 자리 [x, y]), z, from(나오는 쪽), out(들어가는 쪽), fast, lift, at(바로 그 자리에) */
 /** 이사무의 몸에는 지금까지 입은 상처만큼 테이프가 붙어 있다. */
 function mend() { const d = dolls.get(book.hero); if (d) d.tears = Array.from({ length: run.wound }, (_, i) => d.tears[i] ?? { tape: 0 }).map((t) => Object.assign(t, { taped: true })); }
 function direct(who, o) {
@@ -246,7 +258,6 @@ function direct(who, o) {
   if (o.dir) d.dir = o.dir;
   if (o.z != null) d.z = o.z;
   if ('back' in o) d.headBack = o.back;
-  if ('item' in o) d.item = o.item && ITEM[o.item];
   if ('face' in o) d.look(o.face);
 }
 function lay(key, o) {
@@ -261,12 +272,33 @@ function reveal(n) {
 }
 /** 인형, 종이(cards), 시점(view), 빛(light), 서치라이트(beam), 크게 보여 줄 물건(show)을 바꾼다 */
 export function change(o) { flush(); if (take?.open) take.steps.push({ act: () => apply(o) }); else cut(); apply({ show: null, ...o }); }
-function apply(o) {
+function apply(o, still) {
   idle = 0;
+  const had = new Map([...dolls].map(([n, d]) => [n, d.has])), lying = [...cards].filter(([, c]) => !c.gone);
   if (o.light) light = o.light;
   if ('show' in o) reveal(o.show);
   if ('beam' in o) beam = o.beam;
-  for (const n of NAMES) if (n in o) direct(n, o[n]); for (const [k, v] of Object.entries(o.cards ?? {})) lay(k, v); if (o.view !== undefined) cam.to = o.view ?? [500, 620, 1]; }
+  for (const n of NAMES) if (n in o) direct(n, still && o[n] ? { size: SIZE, back: false, ...o[n] } : o[n]); // 새 장면이면 앞 장면의 크기와 고갯짓을 물려받지 않는다
+  for (const [k, v] of Object.entries(o.cards ?? {})) lay(k, v); if (o.view !== undefined) cam.to = o.view ?? [500, 620, 1];
+  hand(o, had, lying, still);
+}
+/** 들고 있는 물건을 바꾼다. 누구에게서 누구에게 갔는지 스스로 찾아 물건이 오가는 것을 보여 준다. still이면 처음부터 들고 있다 */
+function hand(o, had, lying, still) {
+  const moved = NAMES.filter((n) => o[n] && 'item' in o[n] && dolls.has(n) && (o[n].item ?? null) !== (dolls.get(n).has ?? null)), wants = new Set(moved.map((n) => o[n].item));
+  for (const n of moved) {
+    const d = dolls.get(n), name = o[n].item, old = d.has;
+    if (old && !name) { // 내려놓았으면 그 종이가 손에서 떠난다
+      const put = Object.entries(o.cards ?? {}).find(([k, v]) => v && cards.get(k)?.img === old && !lying.some(([q]) => q === k)), c = put && cards.get(put[0]);
+      if (c && !put[1].to && d.fist && !still && !calm.matches) { const { x, y } = c; Object.assign(c, { x: d.fist[0], y: d.fist[1] + (art[old].height * c.k) / 2, up: 1, to: { x, y, ...c.to } }); }
+      d.leave(!still && !c && !wants.has(old));
+    } else if (name) {
+      if (still || !d.parts) { Object.assign(d, { has: name, item: ITEM[name], got: null, shed: null }); continue; }
+      const giver = [...had].filter(([q, h]) => q !== n && h === name && dolls.get(q)?.fist).sort(([a], [b]) => moved.includes(b) - moved.includes(a))[0], at = lying.find(([, c]) => c.img === name && c.gone);
+      d.take(name, o[n].via ?? (giver ? [...dolls.get(giver[0]).fist] : at && [at[1].x, at[1].top + (at[1].y - at[1].top) / 2]));
+      if (at && !giver) cards.delete(at[0]);
+    }
+  }
+}
 
 /* ---------- 다시 보기: 한 마디의 처음 모습을 적어 두었다가 같은 동작을 다시 시킨다 ---------- */
 const HOLD = 1.4; // 마지막 동작을 시킨 뒤 이만큼(초)은 살아 움직인다
@@ -309,25 +341,27 @@ export async function scene(where, o = {}) {
   for (const [k, c] of cards) if (fresh || !kept.has(k)) { if (fresh) cards.delete(k); else c.gone = true; }
   for (const who of keepers) if (dolls.get(who)?.gone) dolls.get(who).gone = false;
   cam.to = o.view ?? [500, 620, 1];
-  begin(); step(() => { apply(o); mend(); }, null, fresh ? 620 : 0);
+  begin(); step(() => { apply(o, true); mend(); }, null, fresh ? 620 : 0);
   if (fresh) { play('swish'); await wait(calm.matches ? 60 : 620); }
 }
 
 /** 한 마디: 인형이 움직이고, 소리와 흔들림이 터지고, 글이 찍힌 뒤 누르면 넘어간다.
  *  show: 크게 보여 줄 물건. 이 마디가 끝나면 걷는다. stay이면 다음 마디까지 둔다.
- *  say: [[누가, 글, 'shout'], ...]. 누가: 인형 이름, 종이 이름, 또는 [x, y]. hit: 이만큼(ms) 뒤에 then의 동작과 sound2, 흔들림, 터짐이 나온다. */
+ *  say: [[누가, 글, 'shout'], ...]. 누가: 인형 이름, 종이 이름, 또는 [x, y]. hit: 이만큼(ms) 뒤에 then의 동작과 sound2, 흔들림, 터짐이 나온다. then에 다시 hit과 then을 적으면 동작이 이어진다. */
 export const cue = (o) => talk(o, () => speak(o.say), async () => {
   if (!take?.open) begin();
   step(() => { apply({ show: null, ...o }); mend(); }, () => play(o.sound ?? 'swish'), o.hit);
   if (o.alert) alertBy(o.alert);
-  const bang = () => {
-    if (o.sound2) play(o.sound2);
-    if (o.shake) shake(o.shake === true ? 1 : o.shake);
-    if (o.flash) flash(o.flash === 'red');
-    if (o.pop) burst(...o.pop);
-  };
-  if (o.hit) await wait(o.hit);
-  step(() => { if (o.then) apply(o.then); }, bang, close || o.then?.show ? 1800 : 0);
+  for (let s = o; s; s = s.then?.hit ? s.then : null) { // then이 또 hit과 then을 가지면 박자가 이어진다
+    const { sound2, shake: jolt, flash: lit, pop: bang, then } = s;
+    if (s.hit) await wait(s.hit);
+    step(() => { if (then) apply(then); }, () => {
+      if (sound2) play(sound2);
+      if (jolt) shake(jolt === true ? 1 : jolt);
+      if (lit) flash(lit === 'red');
+      if (bang) burst(...bang);
+    }, then?.hit ?? (close || then?.show ? 1800 : 0));
+  }
   await wait(o.say ? 420 : 300);
 }).finally(() => { hush(); if (close && !o.stay && take) { flush(); step(() => reveal(null)); } if (take) take.open = false; });
 export function hush() { bubble = null; }
@@ -411,6 +445,8 @@ const handset = (c, d) => { c.scale(Math.sign(d.p.way * d.rig.d), 1); c.rotate(-
 const held = (n, k, dy = 0) => (c, d) => { const i = art[n]; c.scale(k, k); c.drawImage(rim(n), -i.width / 2 + 3, -i.height / 2 + dy + 6); c.drawImage(i, -i.width / 2, -i.height / 2 + dy); };
 /** 손에 드는 것: 이름 → 그리는 함수(c, 인형). 책의 props.js가 적는다 */
 export const ITEM = book.props.items({ held, straw, handset });
+/** 품에서 꺼내지 않고 그 자리에 생기는 것 */
+const HELD = new Set(book.props.worn ?? []);
 // 그림 파일이 없는 종이는 책이 알려 준 대로 코드로 그려 둔다
 for (const [n, { w, h, pad, draw }] of Object.entries(book.props.drawn({ straw }))) { const o = make('canvas'); o.width = w; o.height = h; draw(o.getContext('2d')); art[n] = o; PAD[n] = pad; }
 
@@ -565,4 +601,4 @@ export function raise() {
   loop((dt) => { tick(dt); if (cv.isConnected) render(); return false; });
 }
 /** 점검 도구가 읽는 지금 무대의 모습 */
-export const inspect = () => ({ still: !stir, pose: JSON.stringify([light, beam, cam.to, close && !close.out && close.img, [...dolls].map(([k, d]) => [k, ...['x', 'size', 'lift', 'lean', 'l1', 'f1', 'way', 'rot'].map((q) => +d.p[q].toFixed(1)), d.face, d.wear, d.item?.name, d.z]).sort(), [...cards].map(([k, c]) => [k, Math.round(c.x), Math.round(c.y), +c.rot.toFixed(1), c.img]).sort()]), place, open, bubble: bubble?.box && { text: bubble.lines.join(' '), who: bubble.who, ...bubble.box, heads: bubble.box.heads.map(({ who, x, y, r }) => ({ who, x, y, r, tall: r / 0.62 })), px: bubble.box.size * unit() }, dolls: [...dolls].map(([k, d]) => [k, Math.round(d.p.x)]) });
+export const inspect = () => ({ still: !stir, pose: JSON.stringify([light, beam, cam.to, close && !close.out && close.img, [...dolls].map(([k, d]) => [k, ...['x', 'size', 'lift', 'lean', 'l1', 'f1', 'way', 'rot'].map((q) => +d.p[q].toFixed(1)), d.face, d.wear, d.has ?? '', d.z]).sort(), [...cards].map(([k, c]) => [k, Math.round(c.x), Math.round(c.y), +c.rot.toFixed(1), c.img]).sort()]), place, open, bubble: bubble?.box && { text: bubble.lines.join(' '), who: bubble.who, ...bubble.box, heads: bubble.box.heads.map(({ who, x, y, r }) => ({ who, x, y, r, tall: r / 0.62 })), px: bubble.box.size * unit() }, dolls: [...dolls].map(([k, d]) => [k, Math.round(d.p.x)]) });

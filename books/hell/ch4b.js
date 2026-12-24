@@ -19,10 +19,10 @@ export const scenes = {
     keep('d1'); rain(false);
     await scene('slum', { light: 'night', isamu: { ...I, x: 330, pose: 'run', from: 'left', pace: 330 }, gab: { ...G, x: 700, pose: 'run', dir: 1, from: 'left', pace: 480 } });
     await cue({ sound: 'steps', tell: '비가 그쳤다. 가브리엘은 이 빈민가를 제 손바닥처럼 알았다. 나는 그의 등만 보고 달렸다.' });
-    await cue({ sound: 'siren', alert: 10, isamu: { pose: 'wary', face: 'startled', back: true }, gab: { pose: 'wary' }, guard: { x: 90, pose: 'run', dir: 1, from: 'left', pace: 300, z: 60, size: 0.42 }, say: [['guard', '찾았다!', 'shout']] });
+    await cue({ sound: 'siren', alert: 10, isamu: { pose: 'wary', face: 'startled', back: true }, gab: { pose: 'wary' }, guard: { x: 70, pose: 'run', dir: 1, from: 'left', pace: 300, z: 60, size: 0.42 }, say: [['guard', '찾았다!', 'shout']] });
     await scene('slum', { light: 'night', isamu: { ...I, x: 560, pose: 'wary' }, gab: { ...G, x: 200, z: 90, pose: 'point', dir: 1 }, cards: { poster: { x: 800, y: 640, k: 0.75, z: 10 } } });
     await cue({ sound: 'steps', tell: '“담벼락을 봐, 형제! 저거 네 얘기 아니야?” 달리던 그가 벽보 한 장을 가리켰다.' });
-    await cue({ sound: 'beat', isamu: { pose: 'point', face: 'startled' }, cards: { poster: { x: 660, y: 720, k: 1.25, z: 120 } }, tell: '막대 하나에 점 셋. 마야 숫자 8. 그 아래에 전화번호가 적혀 있다. 이런 식으로 나를 부를 사람은 하나뿐이다.' });
+    await cue({ sound: 'beat', isamu: { x: 320, pose: 'point', face: 'startled' }, gab: { x: 120, pose: 'stand' }, cards: { poster: { x: 730, y: 760, k: 1.25, z: 60 } }, tell: '막대 하나에 점 셋. 마야 숫자 8. 그 아래에 전화번호가 적혀 있다. 이런 식으로 나를 부를 사람은 하나뿐이다.' });
     const call = { phone: { x: 480, y: 640, k: 0.7, z: 20 } };
     await scene('hall', { light: 'night', isamu: { ...I, x: 290, pose: 'phone', item: 'handset' }, gab: { ...G, x: 830, pose: 'turned', dir: 1 }, cards: call });
     await cue({ sound: 'keys', say: [['isamu', '앨리스?\n나야!']], tell: run.flags.alice
@@ -40,13 +40,13 @@ export const scenes = {
     keep('d2');
     await scene('hills', { light: 'night', isamu: { ...I, x: 330, pose: 'run', from: 'left', pace: 360 }, gab: { ...G, x: 680, pose: 'run', dir: 1, from: 'left', pace: 460 } });
     await cue({ sound: 'steps', tell: '나는 드디어 동쪽 철도 선로에 도착했다.' });
-    await cue({ sound: 'swish', isamu: { pose: 'stand' }, gab: { pose: 'offer', dir: -1 }, cards: { map: { x: 500, y: 930, k: 1.15, z: 230 } }, tell: '선로는 산을 돌아 해안으로 내려간다. “무거운 쇳덩이는 오르막에서 숨이 차는 법이지.” 가브리엘이 중얼거렸다.' });
+    await cue({ sound: 'swish', isamu: { x: 270, pose: 'offer' }, gab: { x: 730, pose: 'offer', dir: -1 }, cards: { map: { x: 500, y: 830, k: 0.9, z: 180 } }, tell: '선로는 산을 돌아 해안으로 내려간다. “무거운 쇳덩이는 오르막에서 숨이 차는 법이지.” 가브리엘이 중얼거렸다.' });
     await cue({ cards: { map: null }, isamu: { x: 250 }, gab: { x: 800, pose: 'cross' }, say: [['isamu', '열차가 올 때까지\n조금이라도 멀리\n가야 해.']] });
     const pick = await ask({ text: '새벽 열차를 어디서 기다릴까? 해안이 훨씬 가깝다.', names: ['산으로 간다', '해안으로 간다'], late: 0 });
     return pick ? 'd2coast' : 'd2hill';
   },
   async d2hill() {
-    await scene('hills', { light: 'night', isamu: { ...I, x: 330, pose: 'wary' }, gab: { ...G, x: 600, pose: 'wary', dir: -1 }, cards: { loco: { x: -500, y: 940, k: 0.8, z: 60 } } });
+    await scene('hills', { light: 'night', isamu: { ...I, x: 250, pose: 'wary' }, gab: { ...G, x: 720, pose: 'wary', dir: -1 }, cards: { loco: { x: -500, y: 940, k: 0.8, z: 60 } } });
     await cue({ sound: 'siren', isamu: { back: true }, cards: { loco: { x: 120, speed: 0.5 } }, tell: '굽은 오르막이다. 불빛이 천천히, 아주 천천히 기어 올라온다.' });
     await cue({ sound: 'steps', gab: { x: 800, pose: 'run', dir: 1, pace: 260 }, isamu: { back: false, pose: 'run', x: 420, pace: 160 }, cards: { loco: { x: 1700, speed: 0.8 } }, tell: '가브리엘이 먼저 달려 나갔다. “사다리를 잡아, 형제!”' });
     keep('d2jump');
@@ -54,11 +54,11 @@ export const scenes = {
   },
   async d2jump() {
     if (await hop(false)) {
-      await scene('hills', { light: 'night', isamu: { ...I, x: 800, pose: 'hang', dir: -1, size: 0.42, lift: 60 }, gab: { ...G, x: 560, pose: 'duck', size: 0.42, lift: 385, dir: 1, z: 120 }, cards: { boxcar: { x: 420, y: 960, k: 1, z: 60 } } });
+      await scene('hills', { light: 'night', isamu: { ...I, x: 890, pose: 'hang', dir: -1, size: 0.42, lift: 60 }, gab: { ...G, x: 645, pose: 'duck', size: 0.42, lift: 385, dir: 1, z: 120 }, cards: { boxcar: { x: 420, y: 960, k: 1, z: 60 } } });
       await cue({ sound: 'steps', hit: 300, sound2: 'thud', shake: true, tell: '가브리엘의 손이 내 손목을 움켜쥐었다. 발이 땅에서 떨어지고, 쇠사다리가 손바닥에 감겼다.' });
     } else {
       hurt();
-      await scene('hills', { light: 'night', isamu: { ...I, x: 760, size: 0.42, pose: 'trip', face: 'hurt' }, gab: { ...G, x: 560, pose: 'duck', size: 0.42, lift: 385, dir: 1, z: 120 }, cards: { boxcar: { x: 420, y: 960, k: 1, z: 60 } } });
+      await scene('hills', { light: 'night', isamu: { ...I, x: 850, size: 0.42, pose: 'trip', face: 'hurt' }, gab: { ...G, x: 645, pose: 'duck', size: 0.42, lift: 385, dir: 1, z: 120 }, cards: { boxcar: { x: 420, y: 960, k: 1, z: 60 } } });
       await cue({ sound: 'thud', hit: 500, then: { isamu: { x: 800, dir: -1, pose: 'hang', lift: 60 } }, sound2: 'swish', shake: true, tell: '마지막 칸에 매달린 채 침목에 무릎을 찧었다. 손이 풀리려는 순간 가브리엘이 내 손목을 낚아챘다.' });
     }
     await inside({ isamu: { ...I, x: 190, pose: 'down' }, gab: { ...G, x: 820, pose: 'slump' } });
@@ -67,27 +67,27 @@ export const scenes = {
   },
   async d2coast() {
     keep('d2coast');
-    await scene('shore', { light: 'night', isamu: { ...I, x: 330, pose: 'wary' }, gab: { ...G, x: 640, pose: 'wary', dir: -1 }, cards: { loco: { x: -500, y: 940, k: 0.8, z: 60 } } });
+    await scene('shore', { light: 'night', isamu: { ...I, x: 250, pose: 'wary' }, gab: { ...G, x: 720, pose: 'wary', dir: -1 }, cards: { loco: { x: -500, y: 940, k: 0.8, z: 60 } } });
     await cue({ sound: 'siren', isamu: { back: true }, say: [['isamu', '해안선으로 화물열차가\n다가온다. 곧은 길이라\n속도를 줄이지 않는다.']] });
     await cue({ sound: 'steps', shake: 0.6, isamu: { pose: 'choke', back: false }, gab: { pose: 'run', dir: 1, x: 820, pace: 260 }, cards: { loco: { x: 1700, speed: 2.2 } }, tell: '바람에 몸이 휘청거렸다. 너무 빠르다. 그래도 가브리엘은 벌써 뛰고 있다.' });
     if (await hop(true)) {
       run.flags.early = true;
-      await scene('shore', { light: 'night', isamu: { ...I, x: 800, pose: 'hang', dir: -1, size: 0.42, lift: 60, face: 'hurt' }, gab: { ...G, x: 560, pose: 'duck', size: 0.42, lift: 385, dir: 1, z: 120, face: 'smile' }, cards: { boxcar: { x: 420, y: 960, k: 1, z: 60 } } });
+      await scene('shore', { light: 'night', isamu: { ...I, x: 890, pose: 'hang', dir: -1, size: 0.42, lift: 60, face: 'hurt' }, gab: { ...G, x: 645, pose: 'duck', size: 0.42, lift: 385, dir: 1, z: 120, face: 'smile' }, cards: { boxcar: { x: 420, y: 960, k: 1, z: 60 } } });
       await cue({ sound: 'thud', shake: true, flash: true, tell: '팔이 빠질 것 같았지만 놓지 않았다. 가브리엘이 고개를 저으며 웃었다. “미친 짓이야, 형제. 덕분에 한 시간은 벌었어.”' });
       return 'd3';
     }
     hurt(); run.flags.late = true;
     await scene('shore', { light: 'night', isamu: { ...I, x: 400, pose: 'trip', face: 'hurt' }, cards: { boxcar: { x: 700, y: 960, k: 1, z: 60 } } });
     await cue({ sound: 'steps', hit: 350, then: { isamu: { pose: 'lie', x: 460 }, cards: { boxcar: { x: 1900, speed: 1.6 } } }, sound2: 'crash', shake: true, flash: true, tell: '쇠붙이가 손에서 미끄러졌다.' });
-    await cue({ sound: 'steps', isamu: { pose: 'slump', x: 360 }, gab: { x: 650, pose: 'offer', dir: -1, from: 'right', z: 150 }, tell: '열차는 멀어졌다. 앞 칸에 탔던 가브리엘이 되돌아 뛰어내려 나를 일으켰다. “다음 열차는 산에서 타자고.”' });
-    const reeds = { reeds: { x: 760, y: 1070, k: 1, z: 240 }, reeds_2: { x: 150, y: 1060, k: 0.9, z: 220 } };
+    await cue({ sound: 'steps', isamu: { pose: 'slump', x: 330 }, gab: { x: 670, pose: 'snatch', dir: -1, from: 'right', z: 150 }, hit: 1500, then: { isamu: { pose: 'offer', x: 300 }, gab: { pose: 'offer', x: 690 } }, tell: '열차는 멀어졌다. 앞 칸에 탔던 가브리엘이 되돌아 뛰어내려 나를 일으켰다. “다음 열차는 산에서 타자고.”' });
+    const reeds = { reeds: { x: 760, y: 1110, k: 1, z: 240 }, reeds_2: { x: 150, y: 1100, k: 0.9, z: 220 } };
     await scene('swamp', { light: 'night', isamu: { ...I, x: 330, pose: 'wary' }, gab: { ...G, x: 620, pose: 'wary', dir: 1 }, cards: reeds });
     await cue({ sound: 'swish', say: [['isamu', '산 쪽으로 방향을 돌렸지만\n어두운 밤이라 길을 잘못 들어...']] });
-    await cue({ sound: 'thud', isamu: { pose: 'wobble', lift: -110 }, gab: { pose: 'wobble', lift: -90 }, tell: '늪이다. 한 발 디딜 때마다 무릎까지 빠진다. 앨리스가 기다리는데 시간만 흘러간다.' });
+    await cue({ sound: 'thud', isamu: { pose: 'wobble', lift: -60 }, gab: { pose: 'wobble', lift: -50 }, tell: '늪이다. 한 발 디딜 때마다 무릎까지 빠진다. 앨리스가 기다리는데 시간만 흘러간다.' });
     await cue({ isamu: { face: 'shout' }, say: [['isamu', '안돼! 돌아갈\n수밖에 없겠어!', 'shout']] });
     await scene('hills', { light: 'dusk', isamu: { ...I, x: 330, pose: 'stand' }, gab: { ...G, x: 620, pose: 'cross', dir: -1 }, cards: { loco: { x: -400, y: 940, k: 0.8, z: 60 } } });
     await cue({ sound: 'siren', cards: { loco: { x: 200, speed: 0.4 } }, say: [['isamu', '동틀 무렵에야 오르막에 닿았다.']], tell: '이번 열차는 걷는 것만큼 느렸다. 무거운 쇳덩이는 오르막에서 숨이 찬다던 말이 떠올랐다.' });
-    await scene('hills', { light: 'dusk', isamu: { ...I, x: 800, pose: 'hang', dir: -1, size: 0.42, lift: 60 }, gab: { ...G, x: 560, pose: 'duck', size: 0.42, lift: 385, dir: 1, z: 120 }, cards: { boxcar: { x: 420, y: 960, k: 1, z: 60 } } });
+    await scene('hills', { light: 'dusk', isamu: { ...I, x: 890, pose: 'hang', dir: -1, size: 0.42, lift: 60 }, gab: { ...G, x: 645, pose: 'duck', size: 0.42, lift: 385, dir: 1, z: 120 }, cards: { boxcar: { x: 420, y: 960, k: 1, z: 60 } } });
     await cue({ sound: 'thud', tell: '가브리엘과 나는 나란히 사다리에 매달렸다.' });
     return 'd3';
   },
@@ -134,17 +134,17 @@ export const scenes = {
       await cue({ sound: 'steps', tell: '“이 칸은 비었다!” 트럭이 멀어지고 바퀴가 다시 구르기 시작했다. 둘 다 한참 동안 숨을 내쉬지 못했다.' });
     } else {
       hurt(); run.flags.alarm = true;
-      await inside({ isamu: { ...I, x: 200, pose: 'choke', face: 'startled' }, guard: { x: 760, pose: 'point', dir: -1, from: 'right', z: 180, face: '', item: null }, gab: { ...G, x: 480, dir: 1, pose: 'wary' } });
+      await inside({ isamu: { ...I, x: 200, pose: 'choke', face: 'startled' }, guard: { x: 820, pose: 'point', dir: -1, from: 'right', z: 180, face: '', item: null }, gab: { ...G, x: 460, dir: 1, pose: 'wary' } });
       await cue({ sound: 'crash', shake: true, flash: true, say: [['guard', '어이,\n거기 서!', 'shout']] });
-      await cue({ sound: 'steps', gab: { x: 600, pose: 'push', face: 'shout' }, hit: 420, then: { guard: { x: 1400, pose: 'fly', fast: true } }, sound2: 'slap', shake: true, alert: 15, tell: '가브리엘이 군인을 문밖으로 밀어냈다. 때마침 열차가 움직였다. 하지만 이제 우리가 어디 있는지 모두가 안다.' });
+      await cue({ sound: 'steps', gab: { x: 590, pose: 'push', face: 'shout' }, hit: 420, then: { guard: { x: 1400, pose: 'fly', pace: 900 } }, sound2: 'slap', shake: true, alert: 15, tell: '가브리엘이 군인을 문밖으로 밀어냈다. 때마침 열차가 움직였다. 하지만 이제 우리가 어디 있는지 모두가 안다.' });
     }
     return 'd5';
   },
   // 어디서 뛰어내릴까
   async d5() {
     keep('d5');
-    await inside({ isamu: { ...I, x: 330, pose: 'stand' }, gab: { ...G, x: 660, pose: 'offer', face: '' } }, {}, 'dusk');
-    await cue({ tell: `가브리엘이 문을 조금 열었다. “언제 뛸지는 네가 정해. 난 네 뒤를 따라 뛸 테니까.”${run.flags.alarm ? ' 뒤에서 추격하는 차의 불빛이 보인다. 오래 고민할 수 없다.' : ''}` });
+    await inside({ isamu: { ...I, x: 260, pose: 'stand' }, gab: { ...G, x: 640, pose: 'stand', dir: 1, face: '' } }, {}, 'dusk');
+    await cue({ gab: { x: 760, pose: 'push' }, hit: 1200, then: { gab: { pose: 'offer', dir: -1, x: 740 } }, tell: `가브리엘이 문을 조금 열었다. “언제 뛸지는 네가 정해. 난 네 뒤를 따라 뛸 테니까.”${run.flags.alarm ? ' 뒤에서 추격하는 차의 불빛이 보인다. 오래 고민할 수 없다.' : ''}` });
     const spot = await leap();
     run.flags.spot = spot;
     if (spot === 'exit') {
@@ -204,7 +204,7 @@ export const scenes = {
   async d8() {
     keep('d8');
     const { hidden } = run.flags;
-    await station({ gab: { ...G, x: 800, pose: 'point' } }, { map: { x: 500, y: 940, k: 1.1, z: 240 } }, 'dusk');
+    await station({ isamu: { ...I, x: 190, pose: 'offer' }, gab: { ...G, x: 660, pose: 'offer', z: 180 }, alice: { x: 890, pose: 'stand', dir: -1, z: 90, face: '', item: null } }, { map: { x: 425, y: 830, k: 0.9, z: 185 } }, 'dusk');
     await cue({ sound: 'thud', tell: '“사흘에 한 번, 해안에서 세탁선이 섬으로 가. 자루는 아무도 열어 보지 않지. 냄새가 지독하거든.” 가브리엘이 지도의 바다를 짚었다.' });
     await station({ isamu: { ...I, x: 300 }, gab: { ...G, x: 640, pose: 'cross', z: 180 }, alice: { x: 870, pose: 'stand', dir: -1, z: 100, face: '', item: null } }, {}, 'dusk');
     await cue({ say: [['isamu', '둘이면\n눈에 띄어.']], tell: hidden
@@ -213,8 +213,8 @@ export const scenes = {
     const pick = await ask({ text: '앨리스도 혼자서는 위험하다. 가브리엘에게 뭐라고 할까?', names: ['앨리스를 지켜 달라고 한다', '함께 가자고 한다'], calmly: true });
     route(pick ? 'pair' : 'alone');
     run.flags.pair = pick === 1; run.ally = pick === 1;
-    if (pick) await cue({ sound: 'beat', gab: { x: 500, pose: 'offer', face: 'smile' }, isamu: { face: 'smile' }, hit: 400, sound2: 'slap', tell: '가브리엘이 내 어깨를 쳤다. “그 말을 기다렸어, 형제.” 앨리스는 혼자 미술관으로 돌아가 다이애나를 지켜보기로 했다.' });
-    else await cue({ gab: { x: 720, pose: 'stand' }, alice: { pose: 'offer' }, tell: '“반드시 데리고 나와.” 가브리엘은 앨리스와 함께 남기로 했다. 바깥에서 배를 구해 줄 사람이 생긴 셈이다.' });
+    if (pick) await cue({ sound: 'beat', gab: { x: 530, pose: 'touch', face: 'smile' }, isamu: { face: 'smile' }, hit: 400, sound2: 'slap', tell: '가브리엘이 내 어깨를 쳤다. “그 말을 기다렸어, 형제.” 앨리스는 혼자 미술관으로 돌아가 다이애나를 지켜보기로 했다.' });
+    else await cue({ gab: { x: 610, pose: 'stand' }, alice: { x: 890 }, tell: '“반드시 데리고 나와.” 가브리엘은 앨리스와 함께 남기로 했다. 바깥에서 배를 구해 줄 사람이 생긴 셈이다.' });
     await scene('coast', { light: 'night', beam: true, isamu: { ...I, x: pick ? 480 : 380, pose: 'wary' }, ...(pick ? { gab: { ...G, x: 240, pose: 'wary', dir: 1 } } : {}) });
     await cue({ sound: 'swish', tell: '이틀 뒤 밤, 해안. 멀리 등대 불빛이 섬의 절벽을 훑고 지나간다.' });
     await scene('coast', { light: 'night', isamu: { ...I, x: 500, pose: 'slump', lift: 40, z: 90 }, cards: { sacks: { x: 330, y: 1040, k: 1.15, z: 200 }, sacks_2: { x: 720, y: 1060, k: 1.2, z: 230 } } });

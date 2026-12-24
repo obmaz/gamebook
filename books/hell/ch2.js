@@ -33,30 +33,32 @@ export const scenes = {
     await cue({ sound: 'crash', shake: 0.5, thug: { pose: 'point', x: 660 }, say: [['thug', '안 그래도\n숨막히는데 또\n신입이냐!', 'shout'], ['sitR', '말도 안 돼,\n어이!']] });
     await cell('dusk', { isamu: { x: 230, pose: 'stand', dir: 1, z: 190 }, boss: { x: 560, pose: 'cross', dir: -1, from: 'right', z: 150 }, thug: { x: 820, pose: 'stand', dir: -1, z: 110 } });
     await cue({ boss: { pose: 'cross' }, tell: '콧수염의 사내가 이 방의 두목이다. 그의 눈짓 한 번에 내가 앉을 자리가 사라졌다.' });
-    await cell('night', { isamu: { x: 480, pose: 'turned', dir: -1, z: 190 } }, { ...CROWD, bunk: { x: 745, y: 925, k: 0.62, z: 5 } });
+    await cell('night', { isamu: { x: 420, pose: 'cross', dir: 1, z: 190 } }, { ...CROWD, bunk: { x: 745, y: 925, k: 0.62, z: 5 } });
     await cue({ tell: '정원의 몇 배가 넘는 죄수가 한 방에 갇혀 있다. 잠은 교대로 잔다. 자리가 없는 사람은 서서 벽에 기댄다.' });
-    await cell('dusk', { gab: { x: 730, pose: 'floor', dir: -1, z: 170 }, isamu: { x: 240, pose: 'floor', dir: 1, z: 200, item: 'bread' } }, { sitL: CROWD.sitL, bowl: { x: 500, y: 1070, k: 0.7, z: 260 } });
+    await cell('dusk', { gab: { x: 710, pose: 'eat', dir: -1, z: 170, item: 'bread', face: '' }, isamu: { x: 170, pose: 'eat', dir: 1, z: 200, item: 'bread' } }, { bowl: { x: 450, y: 1065, k: 0.62, z: 260 } });
     await cue({ tell: '식사도 엉망이었고, 양도 부족했다.' });
-    await cue({ sound: 'steps', gab: { item: 'bread' }, thug: { x: 900, pose: 'stand', dir: -1, from: 'right', z: 120 }, hit: 700, then: { thug: { pose: 'grab', x: 870, item: 'bread', fast: true }, gab: { item: null, pose: 'slump' } }, sound2: 'swish', tell: '두목의 부하가 옆자리 사내의 빵을 빼앗아 갔다. 사내는 화도 내지 않고 빈 그릇만 내려다본다.' });
+    await cue({ sound: 'steps', thug: { x: 900, pose: 'stand', dir: -1, from: 'right', pace: 480, z: 120, item: null }, hit: 1000, sound2: 'swish', then: { thug: { pose: 'snatch', x: 850, fast: true }, hit: 380, sound2: 'slap', shake: 0.5, pop: [690, 640, '홱', 80], then: {
+      thug: { item: 'bread', pose: 'hold', x: 900 }, gab: { item: null, pose: 'give' }, hit: 900, sound2: 'steps', then: { thug: { out: 'right', pose: 'stand', pace: 330 }, gab: { pose: 'slump', face: '' } } } }, tell: '두목의 부하가 옆자리 사내의 빵을 빼앗아 갔다. 사내는 화도 내지 않고 빈 그릇만 내려다본다.' });
     const pick = await ask({ text: '하루에 한 번 나오는 빵이다. 내 몫은 아직 손에 있다.', names: ['반을 나눠 준다', '모른 척 먹는다'], calmly: true });
     if (pick === 0) {
       run.flags.bread = true; bond(1);
-      await cue({ thug: { out: 'right' }, isamu: { pose: 'give', item: 'half', x: 300 }, hit: 1100, then: { gab: { pose: 'give', item: 'half' }, isamu: { item: 'half', pose: 'floor' } }, sound2: 'swish', tell: '굳은 빵을 반으로 갈라 내밀었다. 사내는 한참 만에야 손을 뻗었다.' });
-      await cue({ gab: { pose: 'floor', face: 'smile' }, isamu: { face: 'smile' }, say: [['gab', '고맙소,\n형제.']], tell: '“가브리엘이오. 여기 오기 전엔 비행기를 고쳤지.” 손톱 밑에 오래된 기름때가 박혀 있다. 내가 이름을 말하자 그의 웃음이 멎었다. “…호머?”' });
-      await cue({ sound: 'beat', gab: { face: '', x: 670, item: null }, isamu: { face: '', item: null }, hit: 1200, then: { show: ['lotB', '검은 제비'] }, tell: '그는 대답 대신 목소리를 낮췄다. “곧 제비뽑기가 있소. 검은 제비는 불에 그슬린 거라 뻣뻣해서, 흔들어도 잘 휘지 않아.”' });
+      await cue({ isamu: { pose: 'give', item: 'half', x: 260 }, hit: 1100, sound2: 'swish', then: { gab: { pose: 'give', x: 670 }, hit: 700, then: { gab: { item: 'half' }, hit: 600, then: { gab: { pose: 'eat', x: 710 }, isamu: { pose: 'eat', x: 190 } } } }, tell: '굳은 빵을 반으로 갈라 내밀었다. 사내는 한참 만에야 손을 뻗었다.' });
+      await cue({ gab: { pose: 'eat', face: 'smile' }, isamu: { face: 'smile' }, say: [['gab', '고맙소,\n형제.']], tell: '“가브리엘이오. 여기 오기 전엔 비행기를 고쳤지.” 손톱 밑에 오래된 기름때가 박혀 있다. 내가 이름을 말하자 그의 웃음이 멎었다. “…호머?”' });
+      await cue({ sound: 'beat', gab: { face: '', x: 620, pose: 'floor', item: null }, isamu: { face: '', pose: 'floor', item: null }, hit: 1200, then: { show: ['lotB', '검은 제비'] }, tell: '그는 대답 대신 목소리를 낮췄다. “곧 제비뽑기가 있소. 검은 제비는 불에 그슬린 거라 뻣뻣해서, 흔들어도 잘 휘지 않아.”' });
     } else {
-      await cue({ thug: { out: 'right' }, isamu: { dir: -1 }, gab: { pose: 'give' }, say: [['gab', '호머...?\n자네, 혹시...']] });
-      await cue({ sound: 'beat', show: 'nametag', tell: '사내의 눈이 내 가슴의 이름표에 멎었다. 그는 무슨 말을 하려다가 입을 다물었다.' });
+      await cue({ isamu: { dir: -1 }, hit: 1200, then: { gab: { pose: 'give', face: '' }, isamu: { back: true } }, say: [['gab', '호머...?\n자네, 혹시...']] });
+      await cue({ sound: 'beat', isamu: { dir: 1, back: false }, show: 'nametag', tell: '사내의 눈이 내 가슴의 이름표에 멎었다. 그는 무슨 말을 하려다가 입을 다물었다.' });
     }
     return 'c2night';
   },
   async c2night() {
     keep('c2night');
-    await cell('night', { isamu: { x: 330, pose: 'floor', dir: 1, z: 190, item: null }, boss: { x: 740, pose: 'cross', dir: -1, z: 120 } });
+    await cell('night', { isamu: { x: 240, pose: 'floor', dir: 1, z: 190, item: null }, boss: { x: 760, pose: 'cross', dir: -1, z: 120 } });
     await cue({ sound: 'beat', tell: '사흘 뒤 제비를 뽑는다고 한다. 검은 제비를 뽑은 사람은 다음 날 아침 숨을 쉬지 않는다. 흰 제비를 하나 숨겨 둘 수 있다면…' });
     run.flags.straw = await search();
     const { straw } = run.flags;
-    await cue({ isamu: straw ? { pose: 'hold', item: 'white' } : { x: 400, pose: 'lie', item: null }, hit: 1300, then: straw ? { isamu: { pose: 'cross', item: null } } : {}, tell: straw ? '흰 제비를 소매 속에 넣었다. 쓸 일이 없으면 가장 좋다.' : '빈손으로 돌아와 누웠다. 이제 운에 맡기는 수밖에 없다.' });
+    await cell('night', straw ? { isamu: { x: 430, pose: 'stand', dir: 1, z: 190 }, gab: { x: 200, pose: 'slump', dir: 1, z: 110 } } : { isamu: { x: 520, pose: 'stand', dir: 1, z: 200 }, gab: { x: 200, pose: 'slump', dir: 1, z: 110 } }, straw ? { bunk: { x: 725, y: 935, k: 0.66, z: 40 } } : { sitR: CROWD.sitR });
+    await cue({ isamu: straw ? { pose: 'hold', item: 'white' } : { x: 560, pose: 'lie', item: null }, hit: 1300, then: straw ? { isamu: { pose: 'cross', item: null } } : {}, tell: straw ? '흰 제비를 소매 속에 넣었다. 쓸 일이 없으면 가장 좋다.' : '빈손으로 돌아와 누웠다. 이제 운에 맡기는 수밖에 없다.' });
     return 'c2lot';
   },
   async c2lot() {
@@ -65,7 +67,7 @@ export const scenes = {
     await cue({ sound: 'steps', tell: '그리고 며칠 후…' });
     await cue({ sound: 'thud', say: [['boss', '어이!\n제비를 뽑아!', 'shout']] });
     await cue({ isamu: { face: 'startled' }, say: [['isamu', '무슨\n제비지?']] });
-    await cue({ sound: 'slap', shake: true, isamu: { face: '' }, boss: { x: 620, face: 'hurt' }, say: [['boss', '시끄러! 닥치고\n뽑기나 해!', 'shout']] });
+    await cue({ sound: 'slap', shake: true, isamu: { face: '' }, boss: { x: 650, face: 'hurt' }, say: [['boss', '시끄러! 닥치고\n뽑기나 해!', 'shout']] });
     if (await drawLot()) {
       await cell('riot', { isamu: { x: 270, pose: 'hold', item: 'black', dir: 1, z: 190, face: 'startled' }, boss: { x: 720, pose: 'stand', dir: -1, z: 150, item: null, face: '' } });
       await cue({ sound: 'beat', sound2: 'thud', hit: 300, then: { show: ['lotB', '검은 제비'] }, tell: '손끝에 걸린 것은 검은 제비였다. 얼른 손바닥으로 감쌌다.' });
@@ -75,7 +77,7 @@ export const scenes = {
     await cell('riot', { isamu: { x: 180, pose: 'hold', item: 'white', dir: 1, z: 150, face: '' }, boss: { x: 800, pose: 'offer', item: 'can', dir: -1, z: 130, face: '' }, gab: { x: 490, pose: 'stand', dir: 1, from: 'left', z: 200, face: '' } });
     await cue({ sound: 'beat', boss: { pose: 'offer' }, say: [['boss', '칫!'], ['boss', '운도 좋은\n놈이군.']] });
     await cue({ sound: 'thud', boss: { x: 780 }, say: [['boss', '네 차례다!', 'shout']] });
-    await cue({ sound: 'beat', gab: { pose: 'offer', x: 540 }, hit: 700, then: { gab: { pose: 'hold', item: 'black', x: 430 } }, shake: true, sound2: 'crash', alert: 8 });
+    await cue({ sound: 'beat', gab: { pose: 'offer', x: 560 }, hit: 800, then: { gab: { pose: 'hold', item: 'black', via: [650, 690], x: 430 } }, shake: true, sound2: 'crash', alert: 8 });
     await cue({ sound: 'thud', show: ['lotB', '검은 제비'], tell: `${him()}의 손에 검은 제비가 들려 있다.` });
     return 'c2save';
   },
@@ -147,9 +149,9 @@ export const scenes = {
   async c2silent() {
     route('silent');
     if (run.flags.mine) {
-      await cell('riot', { isamu: { x: 240, pose: 'grab', item: null, dir: -1, z: 190, face: 'shout' }, boss: { x: 760, pose: 'stand', dir: -1, z: 140, item: null, face: '' } }, { bars: { x: 120, y: 940, k: 0.95, z: 60 }, sitR: CROWD.sitR });
+      await cell('riot', { isamu: { x: 330, pose: 'grab', item: null, dir: -1, z: 190, face: 'shout' }, boss: { x: 780, pose: 'stand', dir: -1, z: 140, item: null, face: '' } }, { bars: { x: 150, y: 960, k: 1, z: 160 }, sitR: CROWD.sitR });
       await cue({ sound: 'crash', shake: true, say: [['isamu', '간수!\n간수!!', 'shout']] });
-      await cue({ sound: 'steps', gab: { x: 500, pose: 'cross', dir: 1, from: 'left', z: 210, face: '' }, boss: { x: 760, pose: 'wind' }, hit: 1000, then: { boss: { pose: 'swing', x: 730, fast: true }, gab: { pose: 'choke', face: 'shout', fast: true } }, sound2: 'slap', shake: true, pop: [560, 400, '퍽', 90], tell: `간수는 좀처럼 오지 않았다. 그동안 문 앞을 막고 대신 맞은 것은 ${him() === '가브리엘' ? '가브리엘이었다' : '옆자리 사내였다'}.` });
+      await cue({ sound: 'steps', gab: { x: 550, pose: 'cross', dir: 1, from: 'left', z: 210, face: '' }, boss: { x: 790, pose: 'wind' }, hit: 1000, then: { boss: { pose: 'swing', x: 760, fast: true }, gab: { pose: 'choke', face: 'shout', fast: true } }, sound2: 'slap', shake: true, pop: [620, 420, '퍽', 90], tell: `간수는 좀처럼 오지 않았다. 그동안 문 앞을 막고 대신 맞은 것은 ${him() === '가브리엘' ? '가브리엘이었다' : '옆자리 사내였다'}.` });
       await cell('riot', { guard: { x: 880, pose: 'grab', dir: -1, from: 'right', z: 200 }, boss: { x: 690, pose: 'point', dir: -1, z: 150, face: 'hurt' }, isamu: { x: 250, pose: 'stand', dir: 1, z: 170, face: '' } });
       await cue({ sound: 'siren', alert: 10, hit: 900, then: { boss: { x: 780, face: 'hurt' }, guard: { x: 930 } }, say: [['guard', '그만두지\n못하겠나!', 'shout']], tell: '두목은 끌려가면서 나를 손가락질했다. 이 방에서 간수를 부른 사람은 내가 처음이라고 한다.' });
     } else {
@@ -198,13 +200,13 @@ export const scenes = {
     } else {
       run.flags.paid = true;
       await cue({ warden: { face: 'smirk' }, isamu: { pose: 'offer', item: 'money' }, say: [['warden', 'C호동도 좋네만\n이 형무소를\n어떻게든\n나가고 싶다면...']], tell: '난 C호동으로 가고 싶다고 말했다. 소장이 뜻밖의 말을 꺼냈다.' });
-      await cue({ isamu: { pose: 'stand', item: null, face: 'startled' }, cards: { money: { x: 480, y: 806, k: 0.6, z: 226 } }, say: [['isamu', '그래서,\n얼마나\n듭니까?']] });
+      await cue({ isamu: { pose: 'stand', item: null, face: 'startled' }, cards: { money: { x: 520, y: 806, k: 0.6, z: 226 } }, say: [['isamu', '그래서,\n얼마나\n듭니까?']] });
       await cue({ warden: { face: '' }, isamu: { face: '' }, say: [['warden', '뭐, 20만 달러는\n받아야겠지...']] });
       await cue({ isamu: { face: 'startled' }, say: [['isamu', '그런 돈이\n있을 리가…'], ['warden', '얼마나\n낼 수 있지?']] });
       await cue({ sound: 'beat', warden: { face: 'smirk' }, isamu: { face: '' }, tell: '소장이 시가 연기를 뿜었다. “안됐군. 자네를 여기 두는 값으로 매달 돈을 보내는 사람이 있어서 말이야. 그보다는 더 불러야지.”' });
     }
     const healed = run.wound; heal();
-    await scene('room', { light: 'night', isamu: { x: 330, pose: 'lie', dir: 1, z: 5, size: 0.42, lift: 190, item: null, face: 'smile' } });
+    await scene('room', { light: 'night', isamu: { x: 330, pose: 'lie', dir: 1, z: 5, size: 0.42, lift: 220, item: null, face: 'smile' } });
     await cue({ sound: 'swish', tell: `C호동에는 침대도, 술도, 창문도 있었다. 며칠 만에 처음으로 푹 잤다.${healed ? ' 상처도 조금 아물었다.' : ''}` });
     await scene('room', { light: 'night', ...(broke ? { isamu: { x: 330, pose: 'offer', dir: 1, z: 180, size: 0.54, lift: 0, item: 'report', face: '' }, guard: { x: 780, pose: 'offer', dir: -1, z: 150 } } : { cards: { back: { x: 660, y: 1010, k: 0.98, z: 180 } } }) });
     await cue({ tell: broke ? '첫 보고서에는 아무 일도 없었다고 적었다. 종이를 내밀 때 손이 떨렸다.' : '창밖으로 단체 감방의 불빛이 보인다. 가브리엘은 지금쯤 누구 옆에서 자고 있을까.' });

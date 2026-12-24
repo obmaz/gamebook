@@ -118,7 +118,7 @@ export const scenes = {
   // 엔딩 5
   async i4law() {
     const { left, pair } = run.flags, friend = luis() >= 2;
-    await hall({ isamu: { ...I, x: 130, pose: 'choke', face: 'shout' } }, 'dianaG', { bouncer: { x: 370, y: 1010, k: 0.95, z: 150 } });
+    await hall({ isamu: { ...I, x: 130, pose: 'choke', face: 'shout' } }, 'dianaG', { bouncer: { x: 420, y: 1010, k: 0.95, z: 150 } });
     await cue({ sound: 'steps', hit: 600, sound2: 'thud', shake: true, tell: '객석은 끝내 내 편이 되지 않았다. 경호원들이 나를 끌어냈다. 다이애나는 망치를 내리쳤다. “다음 물건입니다.”' });
     await scene('mfront', { light: 'night', isamu: { ...I, x: 220, pose: 'slump' }, alice: { x: 760, pose: 'floor', dir: -1, z: 170, face: '', item: null } });
     await cue({ sound: 'thunder', tell: '계단에 주저앉은 내 옆에 앨리스가 앉았다. “한 번에 안 되면 천천히 해요. 증인을 찾고, 서류를 모으고, 법정에서 다시 만나는 거예요.”' });

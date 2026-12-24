@@ -1,7 +1,7 @@
 // 2장 「우리 속」. 마흔 명이 갇힌 방에서 누구 곁에 서는지를 정한다. 가브리엘과의 인연이 여기서 시작된다.
 import {
   run, stage, ui, shot, wait, make, clamp, loop, play, hiss, rain, again, flash, alertBy, hurt, clear, calm, keys, hold,
-  show, beat, ask, hint, pic, button, keep, report, heal, onward, ready, route,
+  show, beat, ask, hint, pouch, pic, button, keep, report, heal, onward, ready, route,
 } from './play-engine.js';
 
 const DUSK = { tint: 'dusk' }, RIOT = { tint: 'riot' }, OFFICE = { tint: 'lamp' };
@@ -11,12 +11,13 @@ const bond = (n) => { run.flags.bond = clamp((run.flags.bond ?? 0) + n, 0, 3); }
 const him = () => (run.flags.bread ? '가브리엘' : '옆자리 사내');
 
 /* ---------- 감방 뒤지기 ---------- */
+const KIT = [['쇳조각', '<path d="M5 19 9 6l9 3-5 3 2 7z"/>'], ['밀짚', '<path d="M6 20 17 4M10 14l-3-3M13 10l4 1"/>'], ['세 마디', '<path d="M3 8h18v8H3zM9 8v4M15 8v4"/>']];
 /** 잠든 감방에서 흰 제비를 만들 재료를 찾는다. 찾는 차례가 있다: 쇳조각 → 매트리스 속 밀짚 → 길이.
  *  만든 제비를 돌려준다: 'good', 길이가 틀리면 'bad', 그만두면 ''. */
 async function search() {
   show(17, 'A', { from: 'up', tint: 'dusk' });
   const START = '모두 잠들었다. 흰 제비를 만들 만한 것을 찾아라. 의심 가는 곳을 누른다.';
-  const msg = hint(START), bag = make('p', 'bag', '손에 든 것: 없음');
+  const msg = hint(START), bag = pouch(KIT); msg.classList.add('long');
   let iron = false, size = false, straw = false, stop = false, busy = false;
   const spots = [
     ['위 침대', 128, 152, () => {
@@ -48,15 +49,15 @@ async function search() {
       if (busy) return;
       play('beat');
       msg.textContent = act(b); b.classList.add('seen');
-      bag.textContent = `손에 든 것: ${[iron && '쇳조각', straw && '밀짚', size && '길이(세 마디)'].filter(Boolean).join(', ') || '없음'}`;
+      if (iron) bag.own('쇳조각'); if (straw) bag.own('밀짚'); if (size) bag.own('세 마디');
       if (straw) { busy = true; }
     };
     shot.words.append(b);
   }
   const quit = make('button', 'next', '그만두고 눕는다'); quit.type = 'button'; quit.onclick = () => { stop = true; };
-  ui.replaceChildren(msg, bag, quit);
+  ui.replaceChildren(msg, quit);
   await loop(() => stop || straw);
-  if (!straw) return '';
+  if (!straw) { bag.remove(); return ''; }
   shot.words.replaceChildren();
   quit.remove();
   await new Promise((r) => { const b = button('자른다', r); ui.append(b); b.focus({ preventScroll: true }); });
@@ -64,6 +65,7 @@ async function search() {
     text: size ? '벽의 금을 떠올려라. 어느 길이로 자를까?' : '두목의 제비는 얼마나 길었더라? 벽을 살펴보지 않아 짐작할 수밖에 없다.',
     names: ['두 마디', '세 마디', '네 마디'], calmly: true,
   });
+  bag.remove();
   return cut === 1 ? 'good' : 'bad';
 }
 

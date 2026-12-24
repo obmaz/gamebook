@@ -12,7 +12,7 @@ export const POSE = Object.fromEntries(Object.entries({
   point: { lean: 5, f1: 92, f2: 2, l1: 12, m1: -10 },
   offer: { lean: 6, f1: 48, f2: 34, l1: 10, m1: -8 },
   hold: { lean: 2, f1: 40, f2: 92 },
-  cross: { lean: -3, head: -2, f1: 34, f2: 96, b1: 30, b2: 92, l1: 10, m1: -9 },
+  cross: { lean: -3, head: -2, f1: -22, f2: 112, b1: -16, b2: 104, l1: 10, m1: -9 },
   sad: { lean: 11, head: 20, f1: 8, f2: 10 },
   turned: { lean: 7, head: 16, f1: 30, f2: 110, b1: 30, b2: 110 },
   floor: { ...floor, lean: 14, head: 0, f1: 52, f2: 34, b1: 50, b2: 30 },
@@ -25,21 +25,31 @@ export const POSE = Object.fromEntries(Object.entries({
   down: { lean: -8, head: 32, f1: 14, f2: 14, b1: 26, b2: 20, l1: 100, l2: -40, m1: 94, m2: -32 },
   push: { lean: 22, f1: 84, f2: 6, b1: 78, b2: 10, l1: 34, l2: -30, m1: -28, m2: -6 },
   trip: { lean: 30, head: -14, f1: 70, f2: 20, b1: 90, b2: 10, l1: 42, l2: -34, m1: -34, m2: -16 },
-  lie: { rot: -88, lean: 0, head: 4, f1: 14, f2: 60, b1: 4, b2: 8, l1: 12, l2: -16, m1: 2, m2: -4 },
+  lie: { rot: -88, lean: 0, head: 6, f1: -14, f2: 52, b1: -4, b2: 8, l1: 4, l2: -6, m1: -2, m2: -2 },
+  curl: { rot: -88, lean: 14, head: 16, f1: 8, f2: 62, b1: 6, b2: 50, l1: 70, l2: -128, m1: 58, m2: -118 }, // 웅크려 눕는다
+  slam: { lean: 30, head: -14, f1: 44, f2: 14, b1: -20, b2: 60, l1: 34, l2: -34, m1: -28, m2: -6 }, // 주먹으로 책상을 친다
+  stomp: { lean: -6, head: 14, l1: 58, l2: -70, m1: -3, m2: -2, f1: 20, f2: 50, b1: -20, b2: 40 },
+  touch: { lean: 8, f1: 76, f2: 6, b1: -4, b2: 12, l1: 12, m1: -10 }, // 앞사람의 어깨에 손을 얹는다
+  snatch: { lean: 40, head: -16, f1: 58, f2: 4, b1: 40, b2: 20, l1: 44, l2: -50, m1: -30, m2: -8 }, // 앉은 이의 손에서 낚아챈다
+  toss: { ...floor, lean: 4, head: -10, f1: 128, f2: 4, b1: 50, b2: 30 }, // 앉아서 던진다
+  prop: { lean: 8, head: 4, f1: 146, f2: 30, b1: 128, b2: 44, l1: 84, l2: -92, m1: 8, m2: -84 }, // 한쪽 무릎을 꿇고 두 손으로 위를 떠받친다
+  strike: { lean: 44, head: -20, f1: 40, f2: 0, b1: 60, b2: 6, l1: 46, l2: -54, m1: -30, m2: -8 }, // 바닥 가까이를 내리친다
+  eat: { ...floor, lean: 10, head: 6, f1: 36, f2: 104, b1: 32, b2: 80 },
   kick: { lean: -14, l1: 78, l2: -10, m1: -4, m2: -12, f1: -30, f2: 40, b1: 50, b2: 40 },
   run: { lean: 18, head: -8, f1: 40, f2: 80, b1: -46, b2: 70, l1: 14, l2: -34, m1: -14, m2: -40 },
   crouch: { lean: 44, head: -18, f1: 50, f2: 6, b1: 24, b2: 30, l1: 80, l2: -120, m1: 14, m2: -102 },
   gasp: { lean: -4, head: 4, f1: 56, f2: 126, b1: 50, b2: 128 },
   wary: { lean: 8, head: 4, f1: 30, f2: 40, b1: 14, b2: 40, l1: 16, l2: -16, m1: -14, m2: -10 },
-  up: { lean: 2, head: -12, f1: 172, f2: 4, b1: 150, b2: 16 },
+  up: { lean: 2, head: -14, f1: 148, f2: 18, b1: 132, b2: 26 },
   boost: { lean: 0, head: -8, f1: 128, f2: 50, b1: 124, b2: 54, l1: 10, m1: -10 },
   wobble: { lean: 12, head: -10, f1: 128, f2: 40, b1: 124, b2: 40, l1: 30, l2: -44, m1: -4, m2: -34 },
   reach: { lean: 62, head: -30, f1: 74, f2: 6, b1: 60, b2: 14, l1: 96, l2: -116, m1: 40, m2: -120 },
   hang: { lean: 0, head: -16, f1: 176, f2: 2, b1: 168, b2: 6, l1: 26, l2: -46, m1: 4, m2: -20 },
   block: { lean: -4, head: 0, f1: 64, f2: 62, b1: 58, b2: 60, l1: 26, l2: -20, m1: -20, m2: -12 },
   stab: { lean: 26, head: -14, f1: 92, f2: 8, b1: -34, b2: 60, l1: 46, l2: -42, m1: -34, m2: -6 },
+  stablow: { lean: 32, head: -16, f1: 70, f2: 8, b1: -34, b2: 60, l1: 46, l2: -42, m1: -34, m2: -6 },
   land: { lean: 30, head: -20, f1: 44, f2: 30, b1: -30, b2: 40, l1: 80, l2: -112, m1: 40, m2: -100 },
-  phone: { lean: -2, head: 4, f1: 62, f2: 118, b1: 8, b2: 20 },
+  phone: { lean: -2, head: 4, f1: 34, f2: 138, b1: 8, b2: 20 },
   cuffed: { lean: 4, head: 8, f1: 30, f2: 42, b1: 34, b2: 38 },
   chairback: { l1: 88, l2: -80, m1: 82, m2: -76, lean: -20, head: -18, f1: 60, f2: 50, b1: 50, b2: 60 },
   chairpoint: { l1: 88, l2: -86, m1: 82, m2: -82, lean: 10, f1: 96, f2: 2, b1: 50, b2: 58 },

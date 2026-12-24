@@ -1,6 +1,6 @@
 // 종이 인형극에서 손으로 하는 놀이. 모두 글쇠나 숨은 단추(.aid)로도 할 수 있다.
 // cv.dataset.cue에는 지금 해야 할 손짓이 적힌다. 점검 도구(tools/cuts/paper-check.mjs)가 이것을 보고 논다.
-import { run, stage, ui, wait, make, clamp, loop, play, hiss, calm, flash, alertBy, hurt, keys, hold, ask, hint, button } from '../../engine/core.js';
+import { run, stage, ui, wait, make, clamp, loop, play, hiss, calm, flash, alertBy, hurt, keys, hold, ask, hint, pouch, button } from '../../engine/core.js';
 import { cv, at, spot, scene, change, dolls, cards, over, hands, deep, picture, straw, arrow, tab, lightAt, burst, shake, buzz, mix, pop, COLOR } from '../../engine/stage.js';
 import { POSE } from '../../engine/poses.js';
 
@@ -8,6 +8,7 @@ const aid = (text) => { const b = make('button', 'aid', text); b.type = 'button'
 const expect = (what = '') => { cv.dataset.cue = what; };
 
 /* ---------- 감방 뒤지기 ---------- */
+const KIT = [['쇳조각', '<path d="M5 19 9 6l9 3-5 3 2 7z"/>'], ['밀짚', '<path d="M6 20 17 4M10 14l-3-3M13 10l4 1"/>'], ['세 마디', '<path d="M3 8h18v8H3zM9 8v4M15 8v4"/>']];
 /** 물건에 달린 노란 꼬리표를 당겨 들춰 본다. 찾는 차례가 있다: 쇳조각 → 매트리스 속 밀짚 → 길이.
  *  만든 제비를 돌려준다: 'good', 길이가 틀리면 'bad', 그만두면 ''. */
 export async function search() {
@@ -15,7 +16,7 @@ export async function search() {
     light: 'night', isamu: { x: 470, pose: 'stand', dir: 1, z: 130 }, gab: { x: 250, pose: 'slump', dir: 1, z: 170 },
     cards: { bunk: { x: 725, y: 935, k: 0.66, z: 40 }, stool: { x: 640, y: 1010, k: 0.62, z: 230 }, blanket: { x: 270, y: 1030, k: 0.72, z: 260 } },
   });
-  const msg = hint('모두 잠들었다. 흰 제비를 만들 만한 것을 찾아라. 꼬리표를 당겨 들춰 본다.'), bag = make('p', 'bag', '손에 든 것: 없음');
+  const msg = hint('모두 잠들었다. 흰 제비를 만들 만한 것을 찾아라. 꼬리표를 당겨 들춰 본다.'), bag = pouch(KIT); msg.classList.add('long');
   let iron = false, size = false, found = false, stop = false;
   const unmark = over((c) => deep(c, -28, () => { // 벽에 그은 금
     c.strokeStyle = COLOR.INK; c.lineWidth = 5; c.lineCap = 'round'; c.globalAlpha = 0.75; c.beginPath();
@@ -49,7 +50,7 @@ export async function search() {
       if (found || b.disabled) return;
       did = true; play('beat'); buzz(15); msg.textContent = act(b); b.classList.add('seen');
       if (card) dolls.get('isamu').dir = x > dolls.get('isamu').p.x ? 1 : -1;
-      bag.textContent = `손에 든 것: ${[iron && '쇳조각', found && '밀짚', size && '길이(세 마디)'].filter(Boolean).join(', ') || '없음'}`;
+      if (iron) bag.own('쇳조각'); if (found) bag.own('밀짚'); if (size) bag.own('세 마디');
     };
     b.onpointerdown = (e) => { from = [e.clientX, e.clientY]; did = false; b.setPointerCapture(e.pointerId); };
     b.onpointermove = (e) => {
@@ -65,18 +66,18 @@ export async function search() {
     return () => { if (!from && card) { card.dx *= 0.8; card.dy *= 0.8; card.rot *= 0.8; } const [X, Y] = spot(x + (card?.dx ?? 0), y + (card?.dy ?? 0), z); b.style.left = `${X}px`; b.style.top = `${Y}px`; };
   });
   const quit = make('button', 'next', '그만두고 눕는다'); quit.type = 'button'; quit.onclick = () => { stop = true; };
-  ui.replaceChildren(msg, bag, quit);
+  ui.replaceChildren(msg, quit);
   expect('search');
   await loop(() => { for (const t of tags) t(); return stop || found; });
   expect(); box.remove();
-  if (!found) { unmark(); return ''; }
+  if (!found) { unmark(); bag.remove(); return ''; }
   quit.remove();
   await new Promise((r) => { const b = button('자른다', r); ui.append(b); b.focus({ preventScroll: true }); });
   const cut = await ask({
     text: size ? '벽의 금을 떠올려라. 어느 길이로 자를까?' : '두목의 제비는 얼마나 길었더라? 벽을 살펴보지 않아 짐작할 수밖에 없다.',
     names: ['두 마디', '세 마디', '네 마디'], calmly: true,
   });
-  unmark();
+  unmark(); bag.remove();
   return cut === 1 ? 'good' : 'bad';
 }
 
@@ -331,12 +332,12 @@ export async function saw() {
 /* ---------- 젖은 옷 던지기 (3장) ---------- */
 /** 옷을 뒤로 당겼다 놓아 담 위로 던진다. 당긴 만큼 멀리 날아간다. 맞는 힘은 자에 노란 칸으로 보인다. */
 export async function throwShirt() {
-  await tower({ isamu: { item: 'shirt', pose: 'up', face: '' } });
+  await tower({ isamu: { wear: 'bare', item: 'shirt', pose: 'up', face: '' } });
   const msg = hint('젖은 죄수복을 담 위로 던져라! 뒤로 당겨 자의 노란 칸에 맞추고 놓는다.'), b = aid('누르고 있다가 놓으면 던진다'), row = make('div', 'aids'); row.append(b); ui.replaceChildren(msg, row);
   const h = hold(b, [' ', 'Enter']), hero = dolls.get('isamu');
   let t = 0, pull = 0, grabbed = false, was = false, fly = 0, power = 0, mid = 0.7, w = 0.24 - run.wound * 0.02, done = false, charge = 0;
   const now = () => (h.on ? 0.5 - 0.5 * Math.cos(charge * 2.7) : clamp(pull + (calm.matches ? 0 : Math.sin(t * 7) * 0.05 * pull), 0, 1));
-  const toss = () => { if (fly) return; const p = now(); if (p < 0.12) return; power = p; fly = 0.001; hero.item = null; change({ isamu: { pose: 'punch', fast: true, lift: 292 } }); play('swish'); };
+  const toss = () => { if (fly) return; const p = now(); if (p < 0.12) return; power = p; fly = 0.001; hero.leave(); change({ isamu: { pose: 'punch', fast: true, lift: 292 } }); play('swish'); };
   const undraw = over((c) => deep(c, 250, () => {
     const [x, y] = hero.fist, X = 690, Y0 = 860, H = 460, p = fly ? power : now();
     c.fillStyle = COLOR.PAPER; c.strokeStyle = COLOR.INK; c.lineWidth = 5; c.beginPath(); c.rect(X, Y0 - H, 62, H); c.fill(); c.stroke();
@@ -366,7 +367,7 @@ export async function throwShirt() {
 /** 가브리엘의 어깨 위에 올라선 이사무 */
 export const tower = (o = {}, more = {}) => {
   const size = 0.29;
-  return scene('yard', { light: 'night', beam: true, view: [500, 600, 1.28], gab: { x: 460, pose: 'boost', dir: 1, z: 130, size, face: '', item: null, ...o.gab }, isamu: { x: 474, pose: 'up', dir: 1, z: 160, size, lift: 292, item: null, ...o.isamu }, ...more });
+  return scene('yard', { light: 'night', beam: true, view: [500, 600, 1.28], gab: { x: 460, pose: 'boost', dir: 1, z: 170, size, face: '', item: null, ...o.gab }, isamu: { x: 474, pose: 'up', dir: 1, z: 160, size, lift: 292, item: null, ...o.isamu }, ...more });
 };
 
 /* ---------- 담 오르기 (3장) ---------- */
@@ -440,7 +441,7 @@ export async function climb(from) {
 /* ---------- 끌어올리기 (3장) ---------- */
 /** 담 위에서 젖은 옷을 위로 거듭 당겨 가브리엘을 끌어올린다. 시간 안에 올리면 참. */
 export async function haul() {
-  await scene('yard', { light: 'night', beam: 180, view: [500, 440, 0.86], isamu: { x: 430, pose: 'reach', dir: 1, z: 130, size: 0.32, lift: 640, face: 'shout', item: null }, gab: { x: 640, pose: 'hang', dir: -1, z: 150, size: 0.32, lift: 60, face: 'shout', item: null } });
+  await scene('yard', { light: 'night', beam: 180, view: [500, 440, 0.86], isamu: { wear: 'bare', x: 430, pose: 'reach', dir: 1, z: 130, size: 0.32, lift: 640, face: 'shout', item: null }, gab: { x: 640, pose: 'hang', dir: -1, z: 150, size: 0.32, lift: 60, face: 'shout', item: null } });
   const hero = dolls.get('isamu'), pal = dolls.get('gab'), msg = hint('가브리엘이 옷자락을 잡았다. 옷을 잡고 위로 거듭 당겨 끌어올려라!'), b = aid('당긴다'), row = make('div', 'aids'), fuse = make('div', 'fuse'); fuse.innerHTML = '<b></b>'; row.append(b);
   ui.replaceChildren(msg, ...(run.timed ? [fuse] : []), row);
   let v = 0.2 + 0.05 * (run.flags.bond ?? 1), t = 0, held = false, last = 0, tugging = 0, snd = 0; // 서로 믿는 만큼 단단히 잡는다
