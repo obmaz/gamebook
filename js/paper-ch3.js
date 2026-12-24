@@ -4,7 +4,7 @@ import { scene, cue } from './paper-stage.js';
 import { saw, throwShirt, tower, climb, haul } from './paper-games.js';
 
 /** 이 장에서 쓰는 인형과 종이 */
-export const ART = 'isamu gab thug guard killer mate sitL sitR men back front run1 run2 run3 run4 run5 run6 leader doctor thin big climbB climbA climbL cot grille tray knife photo keys shirt strip baton lamp bars bunk wall room corridor gate court ward yard slum';
+export const ART = 'isamu gab thug guard killer mate sitL sitR men back front run1 run2 run3 run4 run5 run6 leader doctor thin big climbB climbA climbL cot grille tray knife photo keys shirt strip register baton lamp bars bunk wall room corridor gate court ward yard slum';
 
 const ROUTES = { wall: '곧장 담으로', ward: '총에 스쳐 병동으로', killer: '머물러 청부업자와 맞섰다' };
 /** 2장에서 있었던 일에 따라 가브리엘을 달리 만난다. */
@@ -86,11 +86,11 @@ export const scenes = {
   async s44() {
     await scene('court', { light: 'day', isamu: { x: 280, pose: 'hold', item: 'tray', dir: 1, z: 200, face: '' }, killer: { x: 720, pose: 'stand', dir: -1, z: 160, face: '', item: null }, cards: { men_1: COURT.men_1 } });
     await cue({ tell: '난 덩치 큰 남자의 움직임에 모든 신경을 집중했다.' });
-    await cue({ sound: 'beat', killer: { pose: 'wary', item: 'knife', x: 660 }, tell: '그의 소매 속에서 무언가 번득였다.' });
+    await cue({ sound: 'beat', killer: { pose: 'wary', item: 'knife', x: 660 }, hit: 700, then: { show: 'knife' }, tell: '그의 소매 속에서 무언가 번득였다.' });
     await cue({ sound: 'slap', killer: { pose: 'stab', face: 'snarl', x: 590, fast: true }, isamu: { pose: 'block', fast: true }, hit: 160, sound2: 'crash', shake: true, flash: true, pop: [450, 470, '챙', 110], tell: '식판을 들어 앞을 막았다. 칼끝이 쇠를 긁으며 불꽃이 튀었다.' });
     await cue({ killer: { pose: 'over', item: null, face: 'hurt', x: 700 }, isamu: { pose: 'guard' }, cards: { knife: { x: 480, y: 1040, k: 0.7, z: 230, rot: 1.4 } }, say: [['killer', '칫!']] });
     await scene('court', { light: 'day', killer: { x: 700, pose: 'slump', dir: -1, z: 150, face: 'hurt' }, guard: { x: 860, pose: 'push', dir: -1, from: 'right', z: 130 }, isamu: { x: 260, pose: 'hold', item: 'photo', dir: 1, z: 200, face: 'startled' }, cards: { men_1: COURT.men_1 } });
-    await cue({ sound: 'keys', clue: 'photo', tell: '쓰러진 그의 품에서 사진 한 장이 떨어졌다. 내 얼굴이다. 뒷면에는 미술관 주소와 “여름이 가기 전에”라는 글씨. 누가 이걸 보냈을까?' + (run.clues.includes('lady') ? ' 형사가 말한 “그 부인”이 떠올랐다.' : '') });
+    await cue({ sound: 'keys', clue: 'photo', hit: 500, then: { show: 'photo' }, tell: '쓰러진 그의 품에서 사진 한 장이 떨어졌다. 내 얼굴이다. 뒷면에는 미술관 주소와 “여름이 가기 전에”라는 글씨. 누가 이걸 보냈을까?' + (run.clues.includes('lady') ? ' 형사가 말한 “그 부인”이 떠올랐다.' : '') });
     await scene('ward', { light: 'dusk', guard: { x: 160, pose: 'push', dir: 1, z: 140 }, isamu: { x: 400, pose: 'hold', dir: 1, z: 200, item: null, face: 'hurt' }, cards: { cot: { x: 740, y: 1000, k: 0.95, z: 120 } } });
     await cue({ guard: { pose: 'stand' }, tell: '팔을 조금 베였다. 간수는 투덜대며 나를 병동으로 데려갔다.' });
     return 's48';
@@ -107,13 +107,13 @@ export const scenes = {
   },
   async s48() {
     keep('s48'); rain(false);
-    await scene('ward', { light: 'dusk', isamu: { x: 480, pose: 'lie', dir: 1, z: 150, size: 0.5, lift: 160, face: '', item: null }, cards: { cot: { x: 480, y: 1000, k: 1.35, z: 110 } } });
+    await scene('ward', { light: 'dusk', isamu: { x: 480, pose: 'lie', dir: 1, z: 150, size: 0.5, lift: 160, face: '', item: null }, mate: { x: 170, pose: 'lie', dir: 1, z: 12, size: 0.3, lift: 235, face: '', item: null }, thug: { x: 830, pose: 'lie', dir: 1, z: 14, size: 0.3, lift: 235, face: '', item: null }, cards: { cot: { x: 480, y: 1000, k: 1.35, z: 110 }, cot_2: { x: 170, y: 880, k: 0.8, z: 5 }, cot_3: { x: 830, y: 880, k: 0.8, z: 6 } } });
     await cue({ tell: '눈을 뜨니 형무소 안의 병동이었다. 침대는 모두 죄수들로 차 있었다.' });
     await scene('ward', { light: 'dusk', isamu: { x: 250, pose: 'stand', dir: 1, z: 190, size: 0.54, face: '', item: null }, cards: { cot: { x: 180, y: 940, k: 0.9, z: 20 }, doctor: { x: 680, y: 1000, k: 1, z: 150 } } });
-    await cue({ clue: 'ledger', isamu: { face: 'startled' }, tell: '의사가 이송 장부를 펼쳤다. 내 이름 위, 오래된 줄에 이렇게 적혀 있다. “이름 없음. 섬으로 이송, 8호.”' });
+    await cue({ clue: 'ledger', isamu: { face: 'startled' }, show: ['register', '이송 장부'], tell: '의사가 이송 장부를 펼쳤다. 내 이름 위, 오래된 줄에 이렇게 적혀 있다. “이름 없음. 섬으로 이송, 8호.”' });
     await scene('ward', { light: 'dusk', isamu: { x: 400, pose: 'sad', dir: 1, z: 190, size: 0.54, face: 'hurt', item: null }, cards: { cot: { x: 740, y: 1000, k: 0.95, z: 120 } } });
     await cue({ sound: 'beat', say: [['isamu', '이대로는\n죽는다...']] });
-    await cue({ sound: 'keys', isamu: { pose: 'hold', face: '' }, cards: { strip: { x: 560, y: 560, k: 0.7, z: 230, rot: -0.2 } }, tell: '탈옥의 결의를 다진 난, 병동 화장실에서 페이퍼 홀더를 손에 넣었다.' });
+    await cue({ sound: 'keys', isamu: { pose: 'hold', face: '' }, show: 'strip', tell: '탈옥의 결의를 다진 난, 병동 화장실에서 페이퍼 홀더를 손에 넣었다.' });
     return 's56';
   },
   async s56() {

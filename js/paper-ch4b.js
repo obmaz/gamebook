@@ -4,7 +4,7 @@ import { scene, cue } from './paper-stage.js';
 import { hop, dodge, leap } from './paper-games.js';
 
 /** 이 장에서 쓰는 인형과 종이 */
-export const ART = 'isamu tee gab alice guard baton report boxcar loco straw crate barrel tarp poster map passport sacks plane truck marker reeds gabwork dianaC tablet phone table bunk slum hall hills shore swamp carin airfield tunnel junction station border coast dig';
+export const ART = 'isamu tee gab alice guard baton report boxcar loco straw crate barrel tarp poster map passport claysole blackcar coffee bag register sacks plane truck marker reeds gabwork dianaC tablet phone table bunk slum hall hills shore swamp carin airfield tunnel junction station border coast dig';
 
 const ROUTES = { alone: '혼자 섬으로 향했다', pair: '가브리엘과 섬으로 향했다', cross: '국경을 넘었다' };
 const trust = () => run.flags.bond ?? 1;
@@ -113,14 +113,14 @@ export const scenes = {
     const pick = await ask({ text: '묻고 싶은 것이 한꺼번에 쏟아진다. 무엇부터 물을까?', names: ['누가 데려갔는지', '왜 이제야 말하는지'], calmly: true });
     if (pick === 0) {
       run.flags.runway = true;
-      await scene('airfield', { light: 'dusk', cards: { plane: { x: 300, y: 860, k: 0.8, z: 20 }, dianaC: { x: 680, y: 1010, k: 1.05, z: 170 } } });
+      await scene('airfield', { light: 'dusk', cards: { plane: { x: 300, y: 830, k: 0.7, z: 10 }, blackcar: { x: 420, y: 985, k: 1, z: 80 }, dianaC: { x: 800, y: 1010, k: 1.05, z: 170 } } });
       await cue({ sound: 'beat', tell: `“검은 차였어. 옆에 긴 생머리 여자가 서 있었지. 사람이 끌려가는데 손목시계만 보더군.”${run.clues.includes('lady') ? ' 형사가 말한 “그 부인”이다.' : ''} 다이애나. 그 이름밖에 떠오르지 않았다.` });
     } else {
       bond(1);
       await cue({ sound: 'beat', isamu: { face: '' }, gab: { pose: 'floor', face: '' }, tell: '“말했지. 경찰에 갔어. 이튿날 내 공구함에서 밀수품이 나오더군. 너랑 똑같아, 형제.” 그가 처음으로 내 눈을 보았다. “네 이름표를 본 날부터 하루도 편히 못 잤어.”' });
     }
     await inside({ isamu: { ...I, x: 170, pose: 'floor' }, gab: { ...G, x: 830, pose: 'floor' } }, { sacks: { x: 480, y: 930, k: 0.8, z: 40 } });
-    await cue({ sound: 'thunder', isamu: { face: 'startled' }, tell: run.clues.includes('ledger')
+    await cue({ sound: 'thunder', isamu: { face: 'startled' }, ...(run.clues.includes('ledger') ? { show: ['register', '이송 장부'] } : {}), tell: run.clues.includes('ledger')
       ? '병동 장부의 한 줄이 떠올랐다. “이름 없음. 섬으로 이송, 8호.” 가브리엘의 얼굴이 굳었다. “섬이라면 한 곳뿐이야. 지옥섬.”'
       : '“그 차 문에 찍힌 표시를 형무소에서 다시 봤어. 섬으로 가는 세탁 자루에도 똑같은 게 찍혀 있지. 지옥섬 말이야.”' });
     return 'd4';
@@ -158,7 +158,7 @@ export const scenes = {
       await cue({ sound: 'swish', flash: true, tell: '나는 교외 분기점에서 뛰어내렸지만…' });
       await cue({ sound: 'crash', shake: true, isamu: { pose: 'down', face: 'hurt', fast: true }, cards: { boxcar: { x: 1700, speed: 1.2 } }, say: [['isamu', '악!', 'shout']] });
       await cue({ isamu: { pose: 'slump' }, say: [['isamu', '으으,\n으...']], tell: '뛰어내린 장소가 부적절했다.' });
-      await cue({ sound: 'steps', isamu: { pose: 'sad', x: 420 }, gab: { x: 560, pose: 'hold', dir: 1, from: 'right', z: 150 }, say: [['isamu', '아무래도 다리를 삔 것 같다.\n막대를 짚고 걷는 수밖에 없다.']], tell: '터널은 아직 멀리 있다. 가브리엘의 어깨에 기대어 캄캄한 굴을 걸어서 지났다.' });
+      await cue({ sound: 'steps', isamu: { pose: 'sad', x: 420, item: 'stick' }, gab: { x: 560, pose: 'hold', dir: 1, from: 'right', z: 150 }, say: [['isamu', '아무래도 다리를 삔 것 같다.\n막대를 짚고 걷는 수밖에 없다.']], tell: '터널은 아직 멀리 있다. 가브리엘의 어깨에 기대어 캄캄한 굴을 걸어서 지났다.' });
       run.flags.late = true;
     } else if (spot === 'dark') {
       hurt();
@@ -181,16 +181,16 @@ export const scenes = {
   async d6() {
     keep('d6');
     const { late, early, alice, doll, asked } = run.flags;
-    await scene('station', { light: 'day', alice: { x: 620, pose: 'stand', dir: -1, z: 160, face: late ? '' : 'startled', item: null } });
-    await cue({ sound: 'swish', isamu: { ...I, x: 220, from: 'left', pace: 260, pose: 'wary' }, tell: late
+    await scene('station', { light: 'day', alice: { x: 620, pose: 'stand', dir: -1, z: 160, face: late ? '' : 'startled', item: null }, cards: late ? { coffee: { x: 770, y: 1030, k: 0.8, z: 190 } } : early ? { bag: { x: 770, y: 1020, k: 0.9, z: 170 } } : {} });
+    await cue({ sound: 'swish', isamu: { ...I, x: 220, from: 'left', pace: 260, pose: 'wary' }, ...(late || early ? {} : { hit: 900, then: { alice: { pose: 'gasp' } } }), tell: late
       ? '해가 높이 떴다. 앨리스는 아직 거기 있었다. “해가 질 때까지는 기다리려고 했어요.” 발밑에 다 식은 커피가 두 잔 놓여 있다.'
       : early ? '아직 이슬이 마르지 않았다. 앨리스는 막 도착해 가방을 내려놓던 참이었다.' : '풀이 무성한 승강장에 앨리스가 서 있었다. 나를 보고 두 손으로 입을 가렸다.' });
     await station({ alice: { x: 520, pose: 'offer', dir: -1, z: 170, face: alice ? '' : 'startled', item: alice ? 'report' : null } });
     await cue({ sound: 'swish', tell: alice
       ? '“승객 명단을 겨우 구했어요. 아버님 이름 옆에만 탑승 표시가 없어요.” 가브리엘의 말이 맞았다.'
       : `가브리엘의 이야기를 듣고 앨리스의 얼굴이 하얘졌다. “${asked === 'father' ? '그래서 명단을 숨긴 거군요.' : '그래서 다이애나가 장례를 그렇게 서둘렀군요.'}”` });
-    if (doll) await cue({ sound: 'beat', isamu: { pose: 'offer' }, alice: { pose: 'hold', item: null, face: '' }, tell: '흙인형 속에서 나던 소리와 발바닥의 8을 이야기했다. 앨리스가 안경을 고쳐 썼다. “아버님이 새긴 거예요. 누군가 읽어 주기를 바라면서.”' });
-    await cue({ isamu: { pose: 'offer', face: '' }, alice: { x: 470, pose: 'offer', item: 'passport', face: '' }, tell: '“새 여권이에요. 저 산만 넘으면 국경이고, 지키는 사람이 바뀌는 오늘 저녁뿐이에요.” 앨리스가 내 손에 작은 수첩을 쥐여 주었다.' });
+    if (doll) await cue({ sound: 'beat', isamu: { pose: 'offer' }, alice: { pose: 'hold', item: null, face: '' }, show: 'claysole', tell: '흙인형 속에서 나던 소리와 발바닥의 8을 이야기했다. 앨리스가 안경을 고쳐 썼다. “아버님이 새긴 거예요. 누군가 읽어 주기를 바라면서.”' });
+    await cue({ isamu: { pose: 'offer', face: '' }, alice: { x: 470, pose: 'offer', item: 'passport', face: '' }, hit: 1300, then: { alice: { pose: 'stand', item: null }, isamu: { pose: 'hold', item: 'passport' } }, sound2: 'swish', tell: '“새 여권이에요. 저 산만 넘으면 국경이고, 지키는 사람이 바뀌는 오늘 저녁뿐이에요.” 앨리스가 내 손에 작은 수첩을 쥐여 주었다.' });
     return 'd7';
   },
   // 한가운데 선택
@@ -231,7 +231,7 @@ export const scenes = {
     await wait(300);
     await scene('dig', { light: 'day', isamu: { ...I, x: 300, wear: 'tee', pose: 'give' }, cards: { tablet: { x: 620, y: 990, k: 0.9, z: 150 } } });
     await cue({ sound: 'swish', tell: '몇 해가 흘렀다. 다른 이름으로 밀림의 유적을 파며 산다. 어느 아침, 붓끝에서 돌 하나가 드러났다. 막대 하나에 점 셋.' });
-    await cue({ sound: 'beat', light: 'dusk', cards: { tablet: { x: 560, y: 980, k: 1.3 } }, isamu: { pose: 'floor' }, tell: '아버지가 가장 좋아하던 숫자. 손이 멈췄다. 누군가 지금도 어느 벽을 두드리며, 이 숫자를 세고 있을까.' });
+    await cue({ sound: 'beat', light: 'dusk', show: 'tablet', isamu: { pose: 'floor' }, tell: '아버지가 가장 좋아하던 숫자. 손이 멈췄다. 누군가 지금도 어느 벽을 두드리며, 이 숫자를 세고 있을까.' });
     tone({ len: 1.6, vol: 0.16, from: 196, type: 'triangle' });
     return finale(4, [['가브리엘', '국경 너머에서 비행기를 고친다'], ['앨리스', '해마다 여름이면 편지를 보낸다'], ['아버지', '섬에 남았다']], '자유를 얻었다. 하지만 이야기는 아직 섬에 남아 있다. 마지막 갈림길로 돌아가면 다른 길을 고를 수 있다.');
   },

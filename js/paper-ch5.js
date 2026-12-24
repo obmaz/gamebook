@@ -4,7 +4,7 @@ import { scene, cue } from './paper-stage.js';
 import { knock, pick, rust } from './paper-games.js';
 
 /** 이 장에서 쓰는 인형과 종이 */
-export const ART = 'isamu cort luis dad guard gab baton cuffs keys rice pistol wire pot hatch cot sacks ship shirt drum van pier isle dblock stone oak rocks yard hills';
+export const ART = 'isamu cort luis dad guard gab baton cuffs keys rice pistol wire pot hatch cot sacks ship shirt drum uniform nametag claysole tablet boltcuff hammer key8 grip desk van pier isle dblock stone oak rocks yard hills';
 
 const ROUTES = { talk: '루이스에게 말을 걸었다', hostage: '루이스를 인질로 잡았다', doubt: '아무도 믿지 않았다' };
 /** 루이스가 나를 믿는 정도, 0~3 */
@@ -41,7 +41,7 @@ export const scenes = {
     await cue({ sound: 'steps', say: [['cort', '난 간수장\n코르테로다.']] });
     await cue({ cort: { pose: 'point' }, say: [['cort', '형무소 내의 규율과\n보안을 어지럽히는\n짓은 말도록.'], ['cort', '혹시 위반을\n저지른다면']] });
     await cue({ sound: 'swish', cort: { x: 470, pose: 'kick', face: 'shout', fast: true }, hit: 260, then: { isamu: { pose: 'choke', face: 'hurt' } }, sound2: 'crash', shake: true, flash: true, say: [['isamu', '윽!!', 'shout']] });
-    await cue({ sound: 'beat', cort: { x: 620, pose: 'offer', item: 'baton', face: 'smirk' }, isamu: { pose: 'cuffed', face: '' }, tell: '코르테로는 곤봉 끝으로 내 턱을 들고 이름표를 한참 들여다보았다. “호머라. 이 섬에 호머가 하나 더 늘었군.” 그러고는 입을 다물었다.' });
+    await cue({ sound: 'beat', cort: { x: 560, pose: 'offer', item: 'baton', face: 'smirk' }, isamu: { pose: 'cuffed', face: '' }, hit: 1500, then: { show: 'nametag' }, tell: '코르테로는 곤봉 끝으로 내 턱을 들고 이름표를 한참 들여다보았다. “호머라. 이 섬에 호머가 하나 더 늘었군.” 그러고는 입을 다물었다.' });
     await scene('dblock', { light: 'dusk', isamu: { ...BOUND, x: 520, from: 'left', pace: 250 }, guard: { x: 250, pose: 'wary', dir: 1, z: 150, from: 'left', pace: 230, face: '', item: null } });
     await cue({ sound: 'steps', tell: 'D블록. 문이 모두 쇠로 되어 있다.' });
     await cell({ isamu: { ...BOUND, x: 420, face: 'shout' } }, {}, 'dusk');
@@ -57,7 +57,7 @@ export const scenes = {
     const miss = await knock();
     if (miss >= 3) alertBy(8);
     await cell({ isamu: { ...BOUND, x: 230, dir: -1, pose: 'floor', face: 'startled' } });
-    await cue({ sound: 'beat', hit: 500, sound2: 'thud', tell: `막대는 5, 점은 1. 마야 숫자다. 이런 섬에서, 고고학자나 아는 숫자로 말을 거는 사람이 있다.${run.flags.doll ? ' 흙인형 발바닥의 8과 똑같은 8이다.' : ''}` });
+    await cue({ sound: 'beat', hit: 500, then: { show: [run.flags.doll ? 'claysole' : 'tablet', '8'] }, sound2: 'thud', tell: `막대는 5, 점은 1. 마야 숫자다. 이런 섬에서, 고고학자나 아는 숫자로 말을 거는 사람이 있다.${run.flags.doll ? ' 흙인형 발바닥의 8과 똑같은 8이다.' : ''}` });
     await cue({ isamu: { face: '' }, tell: miss ? '벽 너머에서 기침 소리가 났다. 늙은 사람이다. 오늘은 여기까지라는 듯 소리가 멎었다.' : '벽 너머에서 낮게 웃는 소리가 났다. 늙은 사람이다. 오랜만에 말이 통하는 상대를 만난 것처럼.' });
     return 'f3';
   },
@@ -78,11 +78,11 @@ export const scenes = {
     else await cue({ sound: 'keys', isamu: { x: 330, dir: -1, pose: 'give', item: 'wire' }, tell: '테에서 가는 철사를 떼어 냈다. 조금만 힘을 주어도 휘어진다. 조심해야 한다.' });
     if (await pick(from === 1)) {
       await cell({ isamu: { ...I, x: 380, pose: 'offer', face: 'smile' } }, pot, 'dusk');
-      await cue({ sound: 'win', say: [['isamu', '풀렸다!']], tell: '낮에는 채운 척하고 밤에만 푼다. 이제 두 손으로 벽을 두드릴 수 있다.' });
+      await cue({ sound: 'win', cards: { cuffs: { x: 480, y: 800, k: 0.6, z: 220, up: 1, speed: 5, to: { y: 1050, rot: 0.4 } } }, say: [['isamu', '풀렸다!']], tell: '낮에는 채운 척하고 밤에만 푼다. 이제 두 손으로 벽을 두드릴 수 있다.' });
     } else {
       hurt();
       await cell({ isamu: { ...BOUND, x: 380, face: 'hurt' } }, pot, 'dusk');
-      await cue({ sound: 'keys', hit: 400, then: { isamu: { pose: 'choke', item: null } }, sound2: 'crash', shake: true, tell: '철사가 부러지며 손목을 깊게 긁었다. 그래도 마지막 순간에 걸쇠가 튕겨 나갔다.' });
+      await cue({ sound: 'keys', hit: 400, then: { isamu: { pose: 'choke', item: null }, cards: { cuffs: { x: 480, y: 800, k: 0.6, z: 220, up: 1, speed: 5, to: { y: 1050, rot: 0.4 } } } }, sound2: 'crash', shake: true, tell: '철사가 부러지며 손목을 깊게 긁었다. 그래도 마지막 순간에 걸쇠가 튕겨 나갔다.' });
     }
     return 'f4';
   },
@@ -96,8 +96,9 @@ export const scenes = {
     await scene('pier', { light: 'day', isamu: { ...I, x: 320, pose: 'hold' }, luis: { ...L, x: 720 }, cards: { sacks: { x: 470, y: 1030, k: 0.8, z: 220 } } });
     await cue({ sound: 'steps', tell: '항구에서 세탁물 나르는 일을 맡았다. 감시하는 젊은 간수는 루이스라고 했다. 그는 아무도 때리지 않는 유일한 간수였다.' });
     await scene('rocks', { light: 'day', isamu: { ...I, x: 330 }, cards: { drum: { x: 640, y: 1000, k: 0.6, z: 80 }, drum_2: { x: 760, y: 1020, k: 0.6, z: 120 } } });
-    await cue({ say: [['isamu', '저걸 써먹을 수\n없을까?']], tell: '빈 세제통. 단단히 막으면 물에 뜬다. 몇 개를 절벽 아래로 굴려 두었다.' });
-    await cue({ sound: 'thud', isamu: { x: 560, pose: 'offer', item: 'shirt' }, cards: { drum: null, drum_2: null }, tell: '세탁한 장교 군복 한 벌은 항구의 오두막 창고에 숨겼다. 언젠가 쓸 날이 올 것이다.' });
+    await cue({ say: [['isamu', '저걸 써먹을 수\n없을까?']] });
+    await cue({ sound: 'thud', isamu: { x: 480, pose: 'push' }, hit: 600, then: { cards: { drum: { x: 1150, y: 1040, rot: 7, speed: 1.6 }, drum_2: { x: 1250, y: 1060, rot: 7, speed: 1.6 } } }, sound2: 'crash', tell: '빈 세제통. 단단히 막으면 물에 뜬다. 몇 개를 절벽 아래로 굴려 두었다.' });
+    await cue({ sound: 'thud', isamu: { x: 560, pose: 'offer', item: 'uniform' }, cards: { drum: null, drum_2: null }, hit: 700, then: { show: ['uniform', '장교 군복'] }, tell: '세탁한 장교 군복 한 벌은 항구의 오두막 창고에 숨겼다. 언젠가 쓸 날이 올 것이다.' });
     return 'f4';
   },
   // 루이스
@@ -157,9 +158,10 @@ export const scenes = {
   // 징벌방
   async f5() {
     keep('f5');
-    await oak({ isamu: { ...BOUND, x: 330, pose: 'give' }, cort: { ...C, x: 690, pose: 'over' } }, {}, 'lamp');
-    await cue({ sound: 'crash', shake: true, tell: '열쇠 구멍이 없는 수갑이다. 볼트로 죄고 머리를 뭉개 버렸다.' });
-    await cue({ cort: { pose: 'point', face: 'smirk' }, say: [['cort', '두번 다시\n못풀게 해주마.']] });
+    await oak({ isamu: { ...BOUND, x: 330, pose: 'give' }, cort: { ...C, x: 690, pose: 'wind', item: 'hammer' } }, {}, 'lamp');
+    await cue({ sound: 'swish', cort: { pose: 'over', x: 620, fast: true }, hit: 220, sound2: 'crash', shake: true, pop: [440, 760, '쾅', 100], tell: '코르테로가 망치를 내리쳤다.' });
+    await cue({ sound: 'thud', show: 'boltcuff', tell: '열쇠 구멍이 없는 수갑이다. 볼트로 죄고 머리를 뭉개 버렸다.' });
+    await cue({ cort: { pose: 'point', x: 690, item: null, face: 'smirk' }, say: [['cort', '두번 다시\n못풀게 해주마.']] });
     await oak({ isamu: { ...BOUND, x: 270 }, cort: { ...C, x: 780, pose: 'cross', z: 40 } }, { hatch: { x: 560, y: 640, k: 0.6, z: 20 } });
     await cue({ sound: 'keys', say: [['cort', '소용없다!\n배만 꺼질 테지.']], tell: '지하 징벌방. 문은 참나무 판이고, 감시창의 쇠틀도 수갑과 똑같은 볼트로 박혀 있다.' });
     await oak({ isamu: { ...BOUND, x: 280, pose: 'floor' } }, { rice: { x: 600, y: 1000, k: 0.9, z: 200 } }, 'dusk');
@@ -171,23 +173,25 @@ export const scenes = {
     }
     const caught = await rust();
     await oak({ isamu: { ...BOUND, x: 420 } }, {}, 'dusk');
-    await cue({ sound: 'keys', hit: 450, then: { isamu: { pose: 'offer', item: null, face: 'smile' } }, sound2: 'crash', shake: true, tell: caught ? '들킬 때마다 처음부터 다시 했다. 그래도 볼트는 삭았다. 수갑이 두 쪽으로 갈라졌다.' : '어느 아침, 볼트가 가루처럼 부서졌다. 수갑이 두 쪽으로 갈라졌다.' });
+    await cue({ sound: 'keys', hit: 450, then: { isamu: { pose: 'offer', item: null, face: 'smile' }, cards: { boltcuff: { x: 560, y: 800, k: 0.4, z: 220, up: 1, speed: 5, to: { y: 1050, rot: 0.7 } } } }, sound2: 'crash', shake: true, tell: caught ? '들킬 때마다 처음부터 다시 했다. 그래도 볼트는 삭았다. 수갑이 두 쪽으로 갈라졌다.' : '어느 아침, 볼트가 가루처럼 부서졌다. 수갑이 두 쪽으로 갈라졌다.' });
     await oak({ isamu: { ...I, x: 300, pose: 'grab' } }, { hatch: { x: 560, y: 640, k: 0.6, z: 20 } });
     await cue({ sound: 'keys', hit: 450, then: { cards: { hatch: { x: 640, y: 1040, rot: 0.3, z: 230 } } }, sound2: 'crash', shake: true, tell: '감시창의 쇠틀이 통째로 빠졌다. 머리가 나가면 몸도 나간다.' });
-    await scene('dblock', { light: 'night', isamu: { ...I, x: 400, pose: 'wary', from: 'left', item: 'keys' }, ...(luis() >= 2 ? {} : { guard: { ...C, x: 800, pose: 'slump', z: 100 } }) });
-    await cue({ sound: 'swish', say: [['isamu', '복도는 비어 있다.']], tell: luis() >= 2 ? '당직 책상 위에 열쇠 꾸러미가 놓여 있다. 누군가 일부러 두고 간 것처럼. 8이라고 적힌 열쇠가 맨 위에 있었다.' : '당직 간수는 술에 취해 자고 있다. 허리에서 8이라고 적힌 열쇠를 떼어 냈다.' });
+    await scene('dblock', { light: 'night', isamu: { ...I, x: 400, pose: 'wary', from: 'left' }, ...(luis() >= 2 ? { cards: { desk: { x: 740, y: 1010, k: 0.6, z: 80 }, keys: { x: 700, y: 795, k: 0.5, z: 90 } } } : { guard: { ...C, x: 800, pose: 'slump', z: 100 } }) });
+    await cue({ sound: 'swish', say: [['isamu', '복도는 비어 있다.']] });
+    await cue({ sound: 'steps', isamu: { x: 520, pose: 'offer' }, hit: 900, then: { isamu: { pose: 'hold', item: 'keys' }, ...(luis() >= 2 ? { cards: { keys: null } } : {}), show: 'key8' }, sound2: 'keys', tell: luis() >= 2 ? '당직 책상 위에 열쇠 꾸러미가 놓여 있다. 누군가 일부러 두고 간 것처럼. 8이라고 적힌 열쇠가 맨 위에 있었다.' : '당직 간수는 술에 취해 자고 있다. 허리에서 8이라고 적힌 열쇠를 떼어 냈다.' });
     return 'f7';
   },
   async f6key() {
     await cell({ isamu: { ...I, x: 300, pose: 'offer' }, luis: { ...L, x: 640, pose: 'offer', item: 'keys', from: 'right' } });
-    await cue({ sound: 'keys', say: [['luis', '서두르세요.'], ['isamu', '고맙다.']], tell: '이튿날 밤, 문 앞에서 쇳소리가 났다. 루이스가 떨어뜨린 열쇠 꾸러미다. 8이라고 적힌 열쇠가 맨 위에 있었다.' });
+    await cue({ sound: 'keys', say: [['luis', '서두르세요.'], ['isamu', '고맙다.']] });
+    await cue({ sound: 'keys', luis: { pose: 'stand', item: null }, isamu: { pose: 'hold', item: 'keys' }, hit: 600, then: { show: 'key8' }, tell: '이튿날 밤, 문 앞에서 쇳소리가 났다. 루이스가 떨어뜨린 열쇠 꾸러미다. 8이라고 적힌 열쇠가 맨 위에 있었다.' });
     return 'f7';
   },
   async f6stone() {
     await cell({ isamu: { ...I, x: 270, dir: -1, pose: 'floor' } });
     await cue({ sound: 'keys', tell: '옆방이 벽 아래쪽을 두드렸다. 거기만 소리가 다르다. 돌 하나가 흔들린다. 노인이 몇 달을 긁어 둔 돌이다.' });
     await cell({ isamu: { ...I, x: 560, dir: -1, pose: 'give', face: 'startled' }, dad: { x: 120, dir: 1, pose: 'give', z: 60, face: '', item: null } }, { cot: null });
-    await cue({ sound: 'swish', hit: 400, sound2: 'crash', shake: true, tell: '이쪽에서도 사흘을 긁었다. 손톱이 다 닳았을 때 돌이 빠졌다. 구멍 너머에서 앙상한 손이 내 손을 붙들었다. 남은 돌은 둘이서 들어냈다.' });
+    await cue({ sound: 'swish', hit: 400, then: { show: 'grip' }, sound2: 'crash', shake: true, tell: '이쪽에서도 사흘을 긁었다. 손톱이 다 닳았을 때 돌이 빠졌다. 구멍 너머에서 앙상한 손이 내 손을 붙들었다. 남은 돌은 둘이서 들어냈다.' });
     return 'f7';
   },
   async f7() {

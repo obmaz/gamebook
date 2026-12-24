@@ -4,7 +4,7 @@ import { scene, cue } from './paper-stage.js';
 import { sail } from './paper-games.js';
 
 /** 이 장에서 쓰는 인형과 종이 */
-export const ART = 'isamu priest officer tee suit dad gab alice cort soldier soldierS raft raftS chaser rock fin drum can ship shirt ledger news cart hug rocks sea beach village street lounge cabin station reeds';
+export const ART = 'isamu priest officer tee suit dad gab alice cort soldier soldierS raft raftS chaser rock fin drum can ship uniform fishnews net rack calendar bag ledger news cart hug rocks sea beach village street lounge cabin station reeds';
 
 const ROUTES = { kept: '장부를 지켰다', thrown: '장부를 바다에 던졌다', bare: '처음부터 빈손이었다' };
 const crew = () => 1 + !run.flags.left + !!run.flags.pair;
@@ -27,8 +27,8 @@ export const scenes = {
       const go = await ask({ text: `항구 끝에 오두막 창고가 보인다. ${harbor ? '군복을 숨겨 둔 곳이다. ' : '무엇이 있을지는 모른다. '}들르면 그만큼 추격이 가까워진다.`, names: ['창고에 들른다', '바로 물가로 간다'], late: 1 });
       if (go === 0) {
         run.flags.uniform = true; alertBy(harbor ? 8 : 20);
-        await scene('rocks', { light: 'night', isamu: { ...I, x: 560, pose: 'offer', item: 'shirt' } });
-        await cue({ sound: 'keys', tell: harbor ? '문 뒤의 바구니를 들추자 군복이 그대로 있었다.' : '캄캄한 선반을 한참 더듬었다. 세탁소로 갈 장교 군복이 걸려 있었다.' });
+        await scene('rocks', { light: 'night', isamu: { ...I, x: 560, pose: 'offer', item: 'uniform' } });
+        await cue({ sound: 'keys', show: ['uniform', '장교 군복'], tell: harbor ? '문 뒤의 바구니를 들추자 군복이 그대로 있었다.' : '캄캄한 선반을 한참 더듬었다. 세탁소로 갈 장교 군복이 걸려 있었다.' });
         await cue({ sound: 'steps', beam: true, isamu: { x: 380, dir: -1, pose: 'hold' }, tell: '군복을 기름종이에 싸서 등에 묶었다. 불빛이 부두 끝에서 흔들린다.' });
       }
     }
@@ -54,7 +54,7 @@ export const scenes = {
     if (hits >= limit) {
       hurt();
       await afloat({ isamu: { ...I, x: 420, pose: 'reach', size: 0.4, lift: 90, z: 210, face: 'hurt' } });
-      await cue({ sound: 'crash', shake: true, flash: true, tell: '통 하나가 떨어져 나갔다. 나는 물에 뛰어들어 남은 통을 몸으로 묶었다. 무언가 차가운 것이 다리를 스쳤다.' });
+      await cue({ sound: 'crash', shake: true, flash: true, cards: { [run.flags.drum ? 'drum' : 'can']: { x: 760, y: 1020, k: 0.5, z: 200, up: 1, rot: 0.6, speed: 0.6, to: { x: 1150, rot: 2.4 } } }, tell: '통 하나가 떨어져 나갔다. 나는 물에 뛰어들어 남은 통을 몸으로 묶었다. 무언가 차가운 것이 다리를 스쳤다.' });
     } else {
       await afloat();
       await cue({ sound: 'swish', tell: '섬의 불빛이 주먹만 해졌다. 절반은 왔다. 그때 뒤에서 엔진 소리가 들렸다.' });
@@ -110,10 +110,11 @@ export const scenes = {
   // 엔딩 3
   async h4end() {
     const { pair } = run.flags;
-    await scene('village', { light: 'day', isamu: { ...I, x: 300, wear: 'tee', pose: 'give', face: 'smile' }, dad: { ...D, x: 660, pose: 'floor', dir: 1 } });
+    await scene('village', { light: 'day', isamu: { ...I, x: 300, wear: 'tee', pose: 'give', face: 'smile' }, dad: { ...D, x: 720, pose: 'floor', dir: 1 }, cards: { net: { x: 500, y: 1040, k: 1.1, z: 230 } } });
     await cue({ sound: 'swish', tell: '남쪽의 작은 어촌. 아무도 우리의 옛 이름을 모른다. 나는 그물을 깁고, 아버지는 날마다 바다를 본다.' });
     await scene('village', { light: 'dusk', isamu: { ...I, x: 240, wear: 'tee', face: 'smile' }, dad: { ...D, x: 500, pose: 'offer', face: 'smile', item: 'news' }, ...(pair ? { gab: { ...G, x: 790, pose: 'cross', face: 'smile' } } : { alice: { ...G, x: 790, face: 'smile' } }) });
-    await cue({ sound: 'swish', tell: `${pair ? '저녁이면 가브리엘이 고친 배에서 엔진 소리가 난다.' : '여름이면 안경 쓴 손님이 가방을 들고 찾아온다. 앨리스다.'} 신문에는 다이애나의 미술관이 상을 받았다는 기사가 실렸다. 아버지는 신문지로 생선을 쌌다.` });
+    await cue({ sound: 'swish', tell: `${pair ? '저녁이면 가브리엘이 고친 배에서 엔진 소리가 난다.' : '여름이면 안경 쓴 손님이 가방을 들고 찾아온다. 앨리스다.'} 신문에는 다이애나의 미술관이 상을 받았다는 기사가 실렸다.` });
+    await cue({ sound: 'swish', dad: { item: null }, show: 'fishnews', tell: '아버지는 신문지로 생선을 쌌다.' });
     await cue({ sound: 'win', light: 'day', dad: { item: null, pose: 'stand', dir: 1 }, tell: '바다가 가져간 것과 돌려준 것을 헤아려 본다. 나는 이 셈이 마음에 든다.' });
     return finale(3, [['아버지', '날마다 바다를 본다'], [pair ? '가브리엘' : '앨리스', pair ? '배를 고친다' : '여름마다 온다'], ['장부', '바다 밑에 있다']], '모두 살았다. 다만 다이애나도 그대로다. 마지막 갈림길로 돌아가면 다른 길을 고를 수 있다.');
   },
@@ -122,8 +123,9 @@ export const scenes = {
     keep('h5');
     let priest = false;
     if (!run.flags.uniform) {
-      await scene('street', { light: 'dusk', isamu: { ...I, x: 380, pose: 'wary', from: 'left', pace: 260 } });
-      await cue({ sound: 'steps', tell: '동트기 전의 마을. 문이 열린 세탁소가 있다. 옷걸이에 옷 두 벌. 벽에는 성 베드로 성당의 달력이 걸려 있다. “새벽 미사 여섯 시”.' });
+      await scene('street', { light: 'dusk', isamu: { ...I, x: 280, pose: 'wary', from: 'left', pace: 260 }, cards: { rack: { x: 700, y: 985, k: 0.95, z: 60 } } });
+      await cue({ sound: 'steps', tell: '동트기 전의 마을. 문이 열린 세탁소가 있다. 옷걸이에 옷 두 벌.' });
+      await cue({ sound: 'beat', show: 'calendar', tell: '벽에는 성 베드로 성당의 달력이 걸려 있다. “새벽 미사 여섯 시”.' });
       priest = (await ask({ text: '죄수복을 벗어야 한다.', names: ['사제의 옷', '장교의 옷'], late: 1 })) === 0;
     }
     if (priest) {
@@ -149,9 +151,9 @@ export const scenes = {
     const { watched, proof, pair, left, spot } = run.flags, wear = uniform();
     await scene('station', { light: 'day', isamu: { ...I, x: 270, wear, pose: 'wary', from: 'left', pace: 230 }, cards: crew() > 1 ? { cart: { x: 690, y: 1010, k: 1, z: 100 } } : {} });
     await cue({ sound: 'swish', tell: crew() === 1 ? '역 앞이다. 혼자 걷는 길이 이렇게 길 줄 몰랐다.' : `역 앞이다. ${[pair && '가브리엘', !left && '아버지'].filter(Boolean).join('과 ')}${left ? '은' : '는'} 짐수레의 짚더미 속에 누워 있다.` });
-    await scene('lounge', { light: 'day', alice: { x: 660, pose: 'chairsad', dir: -1, z: 120, face: '', item: null } });
+    await scene('lounge', { light: 'day', alice: { x: 660, pose: 'chairsad', dir: -1, z: 120, face: '', item: proof ? 'bag' : null } });
     await cue({ tell: watched ? '긴 의자에 낯익은 사람이 앉아 있다. 추방당한 앨리스가 다른 이름의 여권으로 돌아와 있었다.' : proof ? '긴 의자에 앨리스가 앉아 있다. 무릎 위에 장부 사본이 든 가방을 꼭 안고 있다.' : spot ? '긴 의자에 앨리스가 앉아 있다. 사흘마다 배가 들어오는 날이면 여기 나와 기다렸다고 했다.' : '긴 의자에 앨리스가 앉아 있다. 탈옥 소식을 듣고 첫차로 달려왔다고 했다.' });
-    await cue({ sound: 'steps', isamu: { ...I, x: 270, wear, from: 'left', pose: 'offer', face: 'smile' }, alice: { x: 520, pose: 'offer', face: 'smile' }, hit: 600, sound2: 'win', tell: '둘 다 한참 동안 말을 하지 못했다.' });
+    await cue({ sound: 'steps', isamu: { ...I, x: 270, wear, from: 'left', pose: 'offer', face: 'smile' }, alice: { x: 520, pose: 'offer', face: 'smile', item: null }, hit: 600, sound2: 'win', tell: '둘 다 한참 동안 말을 하지 못했다.' });
     await scene('cabin', { light: 'dusk', isamu: { ...I, x: 250, wear, pose: 'chair' }, alice: { x: 720, pose: 'chair', dir: -1, z: 170, face: '', item: 'news' } });
     await cue({ sound: 'swish', tell: '열차가 움직이자 앨리스가 신문을 펼쳤다. “오늘 밤 미술관에서 경매가 열려요. 다이애나가 소장품을 모두 팔고 떠나려는 거예요.”' });
     return ending();

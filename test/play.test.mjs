@@ -87,7 +87,11 @@ test('종이 인형의 부품, 자세, 표정, 물건이 모두 있다', () => {
   const code = ['paper-ch1.js', 'paper-ch2.js', 'paper-ch3.js', 'paper-ch4a.js', 'paper-ch4b.js', 'paper-ch5.js', 'paper-ch6.js', 'paper-ch7.js', 'paper-ch8.js', 'paper-games.js', 'paper.js'].map((f) => readFileSync(new URL(f, js), 'utf8')).join('\n'), names = (re) => [...code.matchAll(re)].flatMap((m) => m.slice(1).filter(Boolean));
   for (const n of names(/pose: (?:\w+ \? )?'(\w+)'(?: : '(\w+)')?/g)) assert.ok(POSE[n], `${n} 자세가 없다`);
   for (const [, who, rest] of code.matchAll(/\b(isamu|boss|gab|guard|warden|thug|killer|mate|det1|det2|alice|cort|luis|dad): \{([^{}]*)\}/g)) { const face = rest.match(/face: '(\w+)'/)?.[1]; if (face) assert.ok(FACE[who][face], `${who}에게 ${face} 표정이 없다`); }
-  for (const n of names(/(\w+): \{[^{}]*k: 0\.\d+/g)) assert.ok(n.replace(/_.*/, '') in PAD, `${n} 종이가 없다`);
+  for (const n of names(/(\w+): \{[^{}]*k: 0\.\d+/g)) assert.ok(n.startsWith('lot') || n.replace(/_.*/, '') in PAD, `${n} 종이가 없다`);
+  for (const f of ['1', '2', '3', '4a', '4b', '5', '6', '7', '8']) { // 크게 보여 주는 물건은 그 장에서 미리 받아 둔다
+    const text = readFileSync(new URL(`paper-ch${f}.js`, js), 'utf8'), art = text.match(/ART = '([^']+)'/)[1].split(' ');
+    for (const [, n] of text.matchAll(/show: \[?'(\w+)'/g)) assert.ok(n.startsWith('lot') || (n in PAD && art.includes(n)), `${f}장에 ${n} 그림이 없다`);
+  }
 });
 
 for (const ch of [1, 2, 3, '4a', '4b', 5, 6, 7, 8]) test(`종이 인형극 ${ch}장은 인터랙티브 ${ch}장과 같은 갈림길과 값을 쓴다`, () => {

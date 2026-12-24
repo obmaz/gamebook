@@ -4,7 +4,7 @@ import { scene, cue, cv } from './paper-stage.js';
 import { press, carve, slip, chimney } from './paper-games.js';
 
 /** 이 장에서 쓰는 인형과 종이 */
-export const ART = 'isamu guard alice baton keys cuffs report money photo cot table woodchair desk chair bars sboss sbossT hug matron lock palm soap letter rice pkey tin mesh shoes bucket map truck reeds van dianaT solitary passage tower roof plain track visit office swamp coast hills hall junction';
+export const ART = 'isamu guard alice baton keys cuffs report money photo cot table woodchair desk chair bars sboss sbossT hug matron lock palm soap letter rice pkey tin mesh shoes bucket sketch palmkey bag rat0 rat1 truck reeds van dianaT solitary passage tower roof plain track visit office swamp coast hills hall junction';
 
 const ROUTES = { key: '종이 열쇠로 나갔다', tower: '진정방 들창으로 나갔다', moved: '배가 올 때까지 나가지 못했다' };
 /** 이 장의 준비 상태. day는 오늘이 며칠째인지. mold와 key는 0 없음, 1 어설픔, 2 좋음 */
@@ -17,6 +17,9 @@ const cell = (o = {}, cards = {}, light = 'dusk') => scene('solitary', { light, 
 const tower = (o = {}, cards = {}) => scene('tower', { light: 'night', isamu: { ...I, x: 500 }, ...o, cards });
 /* 들창 밑: 모서리 두 벽을 딛고 매달려 있다 */
 const UP = { ...I, x: 500, pose: 'spread', size: 0.5, lift: 250 }, MESH = { mesh: { x: 500, y: 330, k: 0.8, z: 30 } };
+
+/* 침대에 누운 모습 */
+const BED = { cot: { x: 480, y: 1000, k: 1.35, z: 110 } }, ABED = { ...I, x: 480, pose: 'lie', z: 150, size: 0.5, lift: 160 };
 
 /* ---------- 하루의 일 ---------- */
 const JOBS = [
@@ -38,11 +41,12 @@ const RUMOR = [
   '소장이 밤늦게까지 전화기를 붙들고 있다.',
   '내일 밤이면 배가 온다. 마지막 하루다.',
 ];
-const DAYS = [{ pose: 'stand' }, { pose: 'lie', x: 420 }, { pose: 'cross' }, { pose: 'slump', x: 420 }, { pose: 'wary' }, { pose: 'floor', x: 420 }, { pose: 'turned' }];
+const DAYS = [{ pose: 'stand' }, ABED, { pose: 'cross' }, { pose: 'slump', x: 420 }, { pose: 'wary' }, { pose: 'floor', x: 420 }, { pose: 'turned' }];
 /** 달력과 할 일을 보이고 고른 일의 이름을 돌려준다. */
 async function plan() {
   const s = S();
-  await cell({ isamu: { ...I, ...DAYS[s.day - 1] } });
+  const today = DAYS[s.day - 1];
+  await cell({ isamu: { ...I, size: 0.54, ...today } }, today === ABED ? BED : {});
   const days = make('div', 'days'); days.setAttribute('aria-label', `여드레 가운데 ${s.day}일째`); days.setAttribute('role', 'img');
   for (let i = 1; i <= 8; i++) days.append(make('i', i < s.day ? 'gone' : i === s.day ? 'now' : i === 8 ? 'last' : '', i === 8 ? '배' : `${i}`));
   const have = [s.mold && (s.mold === 2 ? '또렷한 본' : '흐릿한 본'), s.paper && !s.key && '한지', s.glue && !s.key && '풀과 기름', s.key && '종이 열쇠'].filter(Boolean);
@@ -142,7 +146,7 @@ export const scenes = {
     if (!(await chimney())) return 'e8moved';
     await tower({ isamu: UP }, MESH);
     await cue({ sound: 'thud', isamu: { pose: 'spreadup' }, tell: '들창에 손이 닿았다. 쇠망을 넣은 유리다. 밀어도 두드려도 꿈쩍하지 않는다.' });
-    await cue({ sound: 'keys', isamu: { item: 'tin' }, tell: '창틀에 못질한 양철판이 너덜거린다. 비틀어 떼어 내자 녹슨 못 하나가 함께 빠졌다.' });
+    await cue({ sound: 'keys', isamu: { item: 'tin' }, hit: 1300, then: { show: 'tin' }, tell: '창틀에 못질한 양철판이 너덜거린다. 비틀어 떼어 내자 녹슨 못 하나가 함께 빠졌다.' });
     keep('e8saw');
     return 'e8saw';
   },
@@ -188,7 +192,7 @@ export const scenes = {
     await cue({ sound: 'steps', hit: 700, then: { isamu: { x: 700, pose: 'leap', lift: 120 } }, tell: '지붕 끝에서 몸을 던졌다. 아직 끝난 것이 아니다.' });
     await scene('plain', { light: 'night', beam: true, isamu: { ...I, x: 560, pose: 'run', from: 'left', pace: 420 } });
     await cue({ sound: 'siren', alert: 10, tell: '형무소 쪽에서 사이렌이 울리기 시작했다.' });
-    await cue({ sound: 'thud', beam: false, isamu: { x: 330, pose: 'hold', dir: 1 }, cards: { map: { x: 670, y: 900, k: 1.05, z: 120 } }, tell: s.paper ? '편지 귀퉁이에 앨리스가 그린 작은 그림이 있었다. 떠오르는 해와 나란한 두 줄.' : '어디로 가야 할지 알려 주는 사람은 아무도 없다.' });
+    await cue({ sound: 'thud', beam: false, isamu: { x: 330, pose: s.paper ? 'hold' : 'wary', dir: 1, item: s.paper ? 'letter' : null }, ...(s.paper ? { hit: 700, then: { show: 'sketch' } } : {}), tell: s.paper ? '편지 귀퉁이에 앨리스가 그린 작은 그림이 있었다. 떠오르는 해와 나란한 두 줄.' : '어디로 가야 할지 알려 주는 사람은 아무도 없다.' });
     const way = await ask({ text: '어느 쪽으로 달릴까?', names: ['북쪽 산', '동쪽 철도', '남쪽 해안'], late: 0 });
     if (way === 0) {
       await scene('swamp', { light: 'night', isamu: { ...I, x: 460, pose: 'wobble', lift: -100, face: 'startled' }, cards: { reeds: { x: 700, y: 1060, k: 1, z: 240 } } });
@@ -219,7 +223,7 @@ export const scenes = {
     await cue({ tell: s.heard
       ? '소장의 전화 이야기를 들려주자 앨리스의 눈이 커졌다. “8호 노인… 아버님이에요. 살아 계신 거예요!” 가방에는 다이애나가 빼돌린 소장품 목록이 들어 있다.'
       : '“미술관 장부를 베껴 왔어요. 다이애나가 매달 지옥섬으로 돈을 보내요. 누군가를 거기 가둬 두고 있는 거예요.”' });
-    await cue({ sound: 'siren', shake: true, flash: true, alert: 15, beam: true, isamu: { face: 'startled' }, alice: { face: 'startled', pose: 'wary' }, cards: { truck: { x: 880, y: 850, k: 0.55, z: -10 } }, tell: '전조등이 창고 벽을 훑었다. 트럭이 두 대다. 앨리스의 차에는 아직 시동도 걸리지 않았다.' });
+    await cue({ sound: 'siren', shake: true, flash: true, alert: 15, beam: true, isamu: { face: 'startled' }, alice: { face: 'startled', pose: 'wary' }, cards: { truck: { x: 880, y: 850, k: 0.55, z: -10 }, truck_2: { x: 560, y: 835, k: 0.45, z: -14 } }, tell: '전조등이 창고 벽을 훑었다. 트럭이 두 대다. 앨리스의 차에는 아직 시동도 걸리지 않았다.' });
     const pick = await ask({ text: '둘이 함께라면 차에 닿기 전에 붙잡힌다.', names: ['불빛 속으로 뛰어든다', '앨리스와 함께 달린다'], late: 1 });
     if (pick === 0) {
       run.flags.proof = true;
@@ -230,8 +234,9 @@ export const scenes = {
       run.flags.watched = true;
       await scene('track', { light: 'night', beam: true, isamu: { ...I, x: 640, pose: 'run', from: 'left', pace: 400, face: 'startled' }, alice: { x: 860, pose: 'run', dir: 1, from: 'left', pace: 520, z: 150, face: 'startled', item: null }, guard: { x: 200, pose: 'run', dir: 1, from: 'left', pace: 260, z: 120, face: '', item: 'baton' } });
       await cue({ sound: 'crash', shake: true, flash: true, say: [['guard', '어이,\n거기 서!', 'shout']] });
-      await scene('track', { light: 'night', isamu: { ...I, x: 160, pose: 'choke', face: 'shout' }, alice: { x: 480, pose: 'offer', dir: -1, z: 150, face: 'startled', item: null }, guard: { ...W, x: 800, pose: 'grab', z: 180 } });
-      await cue({ sound: 'slap', say: [['guard', '떨어져!', 'shout']], tell: '앨리스는 외국인이라 추방으로 끝났다. 하지만 서류 가방은 빼앗겼다. 끌려가면서도 그녀는 끝까지 내 이름을 불렀다.' });
+      await scene('track', { light: 'night', isamu: { ...I, x: 160, pose: 'choke', face: 'shout' }, alice: { x: 480, pose: 'offer', dir: -1, z: 150, face: 'startled', item: 'bag' }, guard: { ...W, x: 800, pose: 'grab', z: 180 } });
+      await cue({ sound: 'slap', say: [['guard', '떨어져!', 'shout']] });
+      await cue({ sound: 'swish', guard: { x: 720, pose: 'offer', item: 'bag' }, alice: { item: null }, tell: '앨리스는 외국인이라 추방으로 끝났다. 하지만 서류 가방은 빼앗겼다. 끌려가면서도 그녀는 끝까지 내 이름을 불렀다.' });
     }
     return ending();
   },
@@ -257,7 +262,7 @@ const JOB = {
     s.mold = Math.max(s.mold, got);
     if (!got) return lose('힘을 주기도 전에 간수가 돌아보았다. 손바닥에는 아무 자국도 남지 않았다.');
     await cell({ isamu: { ...I, x: 330, pose: 'hold', face: got === 2 ? 'smile' : '' } });
-    return cue({ sound: 'swish', hit: 400, sound2: 'thud', tell: got === 2 ? '손바닥 한가운데 열쇠 구멍의 이가 또렷하게 박혔다. 방으로 돌아와 벽에 긁어 옮겨 두었다.' : '자국이 남기는 했지만 가장자리가 뭉개졌다. 이대로도 만들 수는 있을 것이다.' });
+    return cue({ sound: 'swish', hit: 400, then: { show: 'palmkey' }, sound2: 'thud', tell: got === 2 ? '손바닥 한가운데 열쇠 구멍의 이가 또렷하게 박혔다. 방으로 돌아와 벽에 긁어 옮겨 두었다.' : '자국이 남기는 했지만 가장자리가 뭉개졌다. 이대로도 만들 수는 있을 것이다.' });
   },
   async visit(s) {
     await boss();
@@ -265,7 +270,8 @@ const JOB = {
     s.paper = true;
     if (cash()) {
       s.met = true;
-      await cue({ isamu: { pose: 'offer', item: 'money' }, say: [['isamu', '돈입니까?'], ['sboss', '이해가 빠르군.']], tell: '옷 솔기에 꿰매 둔 돈을 모두 내놓았다. 소장은 세어 보지도 않고 서랍에 쓸어 넣었다.' });
+      await cue({ isamu: { pose: 'offer', item: 'money' }, say: [['isamu', '돈입니까?'], ['sboss', '이해가 빠르군.']] });
+      await cue({ sound: 'swish', isamu: { pose: 'stand', item: null }, cards: { money: { x: 400, y: 700, k: 0.62, z: 200, up: 1, speed: 4, to: { x: 640, y: 760 } } }, hit: 1100, then: { cards: { money: null } }, sound2: 'thud', tell: '옷 솔기에 꿰매 둔 돈을 모두 내놓았다. 소장은 세어 보지도 않고 서랍에 쓸어 넣었다.' });
       await scene('visit', { light: 'day', isamu: { ...I, x: 300, from: 'left' }, cards: { matron: { x: 800, y: 1010, k: 0.95, z: 60 } } });
       await cue({ sound: 'keys', tell: '면회실로 가보니…' });
       await scene('visit', { light: 'day', isamu: { ...I, x: 240, face: 'startled' }, alice: { x: 700, pose: 'offer', dir: -1, z: 170, face: '', item: null } });
@@ -277,7 +283,8 @@ const JOB = {
       await cue({ isamu: { pose: 'chairpoint' }, alice: { face: '' }, say: [['isamu', '내 발을\n묶어놓을\n속셈인 거야.'], ['alice', '유산 때문만은\n아닌 것 같아.']], tell: '“다이애나가 수장고 열쇠를 바꿨어요. 밤마다 상자가 나가요.” 앨리스가 목소리를 낮췄다.' });
       await scene('visit', { light: 'day', isamu: { ...I, x: 170 }, alice: { x: 460, pose: 'stand', dir: -1, z: 150, face: '', item: null }, cards: { matron: { x: 810, y: 1010, k: 0.95, z: 80 } } });
       await cue({ sound: 'thud', say: [['matron', '시간입니다.']] });
-      await cue({ alice: { pose: 'offer', item: 'letter' }, isamu: { pose: 'offer' }, say: [['alice', '사랑해요,\n이사무!']], tell: '끌려 나오는 내 손에 그녀가 접은 종이를 쥐여 주었다.' });
+      await cue({ alice: { pose: 'offer', item: 'letter' }, isamu: { pose: 'offer' }, say: [['alice', '사랑해요,\n이사무!']] });
+      await cue({ sound: 'swish', alice: { pose: 'stand', item: null }, isamu: { pose: 'hold', item: 'letter' }, tell: '끌려 나오는 내 손에 그녀가 접은 종이를 쥐여 주었다.' });
     } else {
       await cue({ say: [['sboss', '돈은\n있나?'], ['sboss', '없으면\n편지만\n전해 주지.']], tell: '빈털터리라는 말에 소장은 손을 내저었다. 만나게 해 줄 수는 없다고 했다.' });
       await scene('visit', { light: 'day', alice: { x: 560, pose: 'chairsad', dir: -1, z: 150, face: '', item: null }, cards: { woodchair: null, table: { x: 330, y: 1035, k: 0.85, z: 230 } } });
@@ -287,7 +294,7 @@ const JOB = {
     }
     await cell({ isamu: { ...I, x: 330, pose: 'floor', item: 'letter' } });
     await cue({ tell: '방에 돌아와 편지를 펼쳤다. 두껍고 질긴 한지다. 유물을 수리할 때 쓰던 바로 그 종이다.' });
-    await cue({ sound: 'beat', isamu: { x: 220, item: null }, cards: { letter: { x: 640, y: 860, k: 1.2, z: 200 } }, tell: '글자는 하나도 없고 마야 숫자뿐이다. 막대 하나에 점 셋. 뒤의 기호는 ‘날’을 뜻한다.' });
+    await cue({ sound: 'beat', isamu: { x: 220 }, show: 'letter', stay: true, tell: '글자는 하나도 없고 마야 숫자뿐이다. 막대 하나에 점 셋. 뒤의 기호는 ‘날’을 뜻한다.' });
     const pick = await ask({ text: '앨리스는 언제 바깥에서 기다리겠다는 것일까?', names: ['8일째 밤', '13일째 밤'], calmly: true });
     s.letter = pick ? 13 : 8;
     if (pick) await cue({ say: [['isamu', '열사흘째라.\n그 전에\n내가 섬에\n가 있겠군.']], tell: '어딘가 이상했지만, 간수의 발소리에 편지를 접었다.' });
@@ -297,7 +304,7 @@ const JOB = {
     s.glue = true;
     await cell({ isamu: { ...I, x: 330, pose: 'floor', item: 'rice' } });
     await cue({ sound: 'swish', tell: '점심에 나온 밥을 한 숟갈만 남기고 삼키지 않았다. 국에 뜬 돼지기름도 손톱으로 걷어 냈다.' });
-    await cue({ isamu: { x: 230, item: null, pose: 'slump' }, cards: { rice: { x: 620, y: 930, k: 1.7, z: 200 } }, tell: '배가 고파 잠이 오지 않는다. 하지만 밥알은 풀이 되고 기름은 종이를 굳힌다. 고미술 수리의 첫걸음이다.' });
+    await cue({ isamu: { item: null, pose: 'slump' }, show: ['rice', '밥알과 돼지기름'], tell: '배가 고파 잠이 오지 않는다. 하지만 밥알은 풀이 되고 기름은 종이를 굳힌다. 고미술 수리의 첫걸음이다.' });
   },
   async make(s) {
     await cell({ isamu: { ...I, x: 330, pose: 'give', item: 'letter' } });
@@ -311,7 +318,7 @@ const JOB = {
     s.key = right === TEETH ? 2 : 1;
     await cell({ isamu: { ...I, x: 330, pose: 'floor', item: 'pkey' } });
     await cue({ sound: 'thud', tell: '돼지기름을 발라 침대 밑에서 하룻밤 말렸다.' });
-    return cue({ sound: 'keys', isamu: { pose: 'hold', face: s.key === 2 ? 'smile' : '' }, tell: s.key === 2 ? '쇠처럼 단단하다. 벽에 옮겨 둔 본과 한 치도 다르지 않다.' : '단단하게 굳었다. 다만 이 한두 개가 본과 조금 다른 것 같다. 진짜 자물쇠에 넣어 봐야 안다.' });
+    return cue({ sound: 'keys', isamu: { pose: 'hold', face: s.key === 2 ? 'smile' : '' }, hit: 500, then: { show: ['pkey', '종이 열쇠'] }, tell: s.key === 2 ? '쇠처럼 단단하다. 벽에 옮겨 둔 본과 한 치도 다르지 않다.' : '단단하게 굳었다. 다만 이 한두 개가 본과 조금 다른 것 같다. 진짜 자물쇠에 넣어 봐야 안다.' });
   },
   async test(s) {
     await scene('passage', { light: 'night', isamu: { ...I, x: 380, pose: 'point', item: 'pkey' }, cards: { lock: { x: 640, y: 860, k: 0.7, z: 40 } } });
@@ -349,14 +356,14 @@ const JOB = {
   },
   async watch(s) {
     s.patrol = true;
-    await cell({ isamu: { ...I, x: 400, pose: 'down' } }, {}, 'night');
-    await cue({ sound: 'steps', tell: '쥐들이 먼저 안다. 간수가 오기 직전이면 일제히 숨는다.' });
+    await cell({ isamu: { ...I, x: 260, pose: 'down' } }, { rat0: { x: 520, y: 1010, k: 0.45, z: 210, up: 1 }, rat0_2: { x: 680, y: 990, k: 0.4, z: 170, up: 1 } }, 'night');
+    await cue({ sound: 'steps', hit: 700, then: { cards: { rat0: { x: 1250, speed: 2.4 }, rat0_2: { x: 1250, speed: 3 } } }, sound2: 'swish', tell: '쥐들이 먼저 안다. 간수가 오기 직전이면 일제히 숨는다.' });
     await scene('passage', { light: 'night', isamu: { ...I, x: 200, pose: 'wary', dir: 1 }, guard: { ...W, x: 760, pose: 'wary', from: 'right', pace: 160, z: 60, size: 0.5 } });
     await cue({ sound: 'steps', guard: { x: 420, pace: 90 }, tell: '밤새 창살에 귀를 대고 세었다. 끝에서 끝까지 스무 걸음. 돌아서기 전에 잠깐 멈춘다. 벽에 모두 그어 두었다.' });
   },
   async rest() {
     heal();
-    await cell({ isamu: { ...I, x: 430, pose: 'lie', face: 'smile' } });
+    await cell({ isamu: { ...ABED, face: 'smile' } }, BED);
     await cue({ sound: 'swish', say: [['isamu', '이제 좀\n살 것 같군.']], tell: '하루를 통째로 잤다. 욱신거리던 상처가 조금 아물었다. 창살 사이로 별이 보인다.' });
   },
 };

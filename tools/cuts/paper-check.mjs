@@ -137,6 +137,7 @@ const PLAYER = (o) => `(() => {
         if (!o.first) { o.first = s.pose; log.again = (log.again || 0) + 1; knob.click(); if (q('.replay').length) log.bad.push('다시 보기가 사라지지 않는다'); return; }
         if (!same(o.first, s.pose)) log.bad.push('다시 본 뒤가 다르다: ' + now + ' ' + o.first + ' → ' + s.pose); o.first = null;
       }
+      if (o.shots && !o.again) { if (!q('.replay')[0] && quiet < 150) return; const n = log.cues + 1; if (window.__want !== n) { window.__want = n; return; } if (window.__took !== n) return; } // 움직임이 멎은 모습을 찍고 넘어간다
       log.cues++; window.__shot = (window.__shot || 0) + 1; document.getElementById('play').click(); before = '';
     }, 100);
   });
@@ -161,13 +162,13 @@ async function walk(name, o) {
   const [width, height] = o.size;
   await cmd('Runtime.enable'); await cmd('Network.enable'); await cmd('Page.enable');
   await cmd('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 1000 });
-  await cmd('Page.addScriptToEvaluateOnNewDocument', { source: PLAYER({ ...o, again }) });
+  await cmd('Page.addScriptToEvaluateOnNewDocument', { source: PLAYER({ ...o, again, shots: !!dir }) });
   await cmd('Page.navigate', { url: `http://127.0.0.1:${server.address().port}/puppet.html` });
   let log, shot = -1, k = 0; const began = Date.now();
   do {
     await rest(dir ? 120 : 300); log = await ev('window.__log');
-    if (dir && log) { const key = await ev('JSON.stringify([window.__shot, document.getElementById("say").textContent, document.querySelector("canvas")?.dataset.cue])'); if (key !== shot) { shot = key; await rest(190); const p = await cmd('Page.captureScreenshot', { format: 'jpeg', quality: 70 }); if (p.data) writeFileSync(join(dir, `${name}-${String(k++).padStart(2, '0')}.jpg`), Buffer.from(p.data, 'base64')); } }
-  } while (!log?.done && !faults[sessionId]?.length && Date.now() - began < (again ? 150000 : 60000)); // 스크립트가 틀렸으면 기다리지 않는다
+    if (dir && log) { const key = await ev('window.__want'); if (key && key !== shot) { shot = key; const p = await cmd('Page.captureScreenshot', { format: 'jpeg', quality: 70 }); if (p.data) writeFileSync(join(dir, `${name}-${String(k++).padStart(2, '0')}.jpg`), Buffer.from(p.data, 'base64')); await ev(`window.__took = ${key}`); } }
+  } while (!log?.done && !faults[sessionId]?.length && Date.now() - began < (again || dir ? 170000 : 60000)); // 스크립트가 틀렸으면 기다리지 않는다
   const bad = [...(log?.bad ?? []), ...(faults[sessionId] ?? [])]; if (!log?.done) bad.push(`시간 초과: ${log?.last}`);
   for (const [q, v] of Object.entries(o.ends)) if (JSON.stringify(log?.ends?.[q] ?? 0) !== JSON.stringify(v)) bad.push(`끝난 값이 다르다: ${q} = ${log?.ends?.[q]} (맞는 값 ${v})`);
   console.log(`${name} ${width}x${height}: 장면 ${log?.cues},${again ? ` 다시 보기 ${log?.again},` : ''} ${((Date.now() - began) / 1000).toFixed(0)}초${bad.length ? `\n  ${bad.join('\n  ')}` : ', 이상 없음'}`);

@@ -61,6 +61,8 @@ export const POSE = Object.fromEntries(Object.entries({
   lie: { rot: -88, lean: 0, head: 4, f1: 14, f2: 60, b1: 4, b2: 8, l1: 12, l2: -16, m1: 2, m2: -4 },
   kick: { lean: -14, l1: 78, l2: -10, m1: -4, m2: -12, f1: -30, f2: 40, b1: 50, b2: 40 },
   run: { lean: 18, head: -8, f1: 40, f2: 80, b1: -46, b2: 70, l1: 14, l2: -34, m1: -14, m2: -40 },
+  crouch: { lean: 44, head: -18, f1: 50, f2: 6, b1: 24, b2: 30, l1: 80, l2: -120, m1: 14, m2: -102 },
+  gasp: { lean: -4, head: 4, f1: 56, f2: 126, b1: 50, b2: 128 },
   wary: { lean: 8, head: 4, f1: 30, f2: 40, b1: 14, b2: 40, l1: 16, l2: -16, m1: -14, m2: -10 },
   up: { lean: 2, head: -12, f1: 172, f2: 4, b1: 150, b2: 16 },
   boost: { lean: 0, head: -8, f1: 128, f2: 50, b1: 124, b2: 54, l1: 10, m1: -10 },

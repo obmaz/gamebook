@@ -5,7 +5,7 @@ import { ripLie } from './paper-games.js';
 import { luis } from './paper-ch5.js';
 
 /** 이 장에서 쓰는 인형과 종이 */
-export const ART = 'isamu officer suit guard alice dad gab dianaG dianaX dianaB bouncer guests podium feast freed dadalice clayopen clay phone report letter keys table woodchair chair desk van mfront study auction dining kitchen freegate hall isle sea ship';
+export const ART = 'isamu officer suit guard alice dad gab dianaG dianaX dianaB bouncer guests podium feast freed dadalice clayopen clay phone deed gavel blackcar photo sealed register ledgeropen bag key8 table woodchair chair desk mfront study auction dining kitchen freegate hall isle sea ship';
 
 const I = { x: 300, pose: 'stand', dir: 1, z: 190, face: '', item: null, wear: 'officer' };
 
@@ -21,6 +21,8 @@ const CARD = {
   lady: '형사가 말한 “그 부인”', envelope: '문장이 찍힌 돈봉투', photo: '청부업자의 사진', ledger: '병동 장부', call: '소장의 통화',
   confess: '가브리엘의 고백', father: '아버지의 증언', book: '흙인형 속 장부', copy: '앨리스의 장부 사본', luis: '루이스의 증언',
 };
+/** 거짓말을 깨뜨릴 때 크게 내미는 증거 */
+const PROOF = { envelope: ['sealed', '호머 미술관의 문장'], photo: 'photo', ledger: ['register', '이송 장부'], book: ['ledgeropen', '다이애나의 장부'], copy: ['bag', '장부 사본'] };
 /* 경매장: 단상의 다이애나와 객석 */
 const hall = (o = {}, who = 'dianaG', cards = {}, light = 'lamp') => scene('auction', { light, ...o, cards: { [who]: { x: 700, y: 930, k: 0.86, z: 30 }, podium: { x: 700, y: 980, k: 0.75, z: 80 }, guests: { x: 480, y: 1120, k: 1.1, z: 260 }, ...cards } });
 /** 거짓말마다 단서를 하나씩 내민다. 무너뜨린 거짓말의 수를 돌려준다. */
@@ -30,7 +32,7 @@ async function duel(patience) {
     await hall({ isamu: { ...I, x: 190, pose: 'point' } }, 'dianaG', {}, n < 2 ? 'lamp' : 'dusk');
     const got = await ripLie(lie, cards.map((id) => [id, CARD[id]]), used, patience); patience = got.patience;
     if (got.out) break;
-    if (got.by) { broken++; await hall({ isamu: { ...I, x: 230, pose: 'point', face: 'shout' } }, 'dianaX'); await cue({ sound: 'crash', shake: true, tell: `“거짓말이다!” ${got.by}` }); } else { await hall({ isamu: { ...I, x: 230, pose: 'sad' } }); await cue({ sound: 'swish', tell: '나는 입을 다물 수밖에 없었다. 다이애나가 미소를 지었다. 박수 소리가 몇 군데서 났다.' }); }
+    if (got.by) { const proof = PROOF[Object.keys(lie.by).find((id) => lie.by[id] === got.by)]; broken++; await hall({ isamu: { ...I, x: 230, pose: 'point', face: 'shout' } }, 'dianaX'); await cue({ sound: 'crash', shake: true, hit: 500, then: proof ? { show: proof } : {}, tell: `“거짓말이다!” ${got.by}` }); } else { await hall({ isamu: { ...I, x: 230, pose: 'sad' } }); await cue({ sound: 'swish', tell: '나는 입을 다물 수밖에 없었다. 다이애나가 미소를 지었다. 박수 소리가 몇 군데서 났다.' }); }
   }
   return broken;
 }
@@ -40,7 +42,7 @@ export const scenes = {
   async i1() {
     keep('i1'); rain(false);
     const { left, pair } = run.flags;
-    await scene('mfront', { light: 'night', cards: { van: { x: 760, y: 1000, k: 0.6, z: 60 } } });
+    await scene('mfront', { light: 'night', cards: { blackcar: { x: 230, y: 985, k: 0.66, z: 50 }, blackcar_2: { x: 620, y: 1000, k: 0.74, z: 80 }, blackcar_3: { x: 960, y: 1020, k: 0.8, z: 110 } } });
     await cue({ sound: 'swish', tell: '호머 미술관. 어릴 때 아버지 손을 잡고 오르던 계단에 비싼 차들이 줄지어 서 있다.' });
     await scene('mfront', { light: 'dusk', isamu: { ...I, x: 280 }, alice: { x: 540, pose: 'offer', dir: -1, z: 170, face: '', item: null }, ...(left ? {} : { dad: { x: 840, pose: 'sad', dir: -1, z: 120, face: 'smile', item: null } }) });
     await cue({ tell: `앨리스가 다린 장교 군복으로 갈아입었다. ${left ? '“아버님 몫까지 말하고 와요.”' : `아버지는 차 안에서 내 손을 쥐었다. “겁나면 벽을 두드려라.”${pair ? ' 가브리엘은 뒷문을 맡기로 했다.' : ''}`}` });
@@ -54,14 +56,14 @@ export const scenes = {
   // 다이애나의 제안
   async i2() {
     keep('i2');
-    await scene('study', { light: 'lamp', isamu: { ...I, x: 230 }, cards: { dianaG: { x: 720, y: 940, k: 0.95, z: 60 }, desk: { x: 700, y: 1020, k: 0.85, z: 160 } } });
+    await scene('study', { light: 'lamp', isamu: { ...I, x: 230 }, cards: { dianaG: { x: 720, y: 940, k: 0.95, z: 60 }, desk: { x: 700, y: 1020, k: 0.85, z: 160 }, bouncer: { x: 420, y: 960, k: 0.9, z: 30 } } });
     await cue({ sound: 'steps', tell: `${run.flags.press ? '복도에서 경호원들이 나를 막아섰다.' : '문을 들어서자마자 경호원들이 기다리고 있었다.'} 끌려간 곳은 아버지의 서재였다. 다이애나가 웃으며 종이 한 장을 밀었다.` });
-    await cue({ sound: 'tick', cards: { report: { x: 500, y: 720, k: 0.6, z: 200 } }, tell: `“유산의 절반. 전과는 깨끗이 지워 주지. 대신 여기 서명하고 오늘 일은 잊어.${run.flags.left ? ' 섬의 늙은이도 편히 지내게 해 주고.' : ' 그 늙은이도 조용한 데서 쉬게 해 주고.'}”` });
+    await cue({ sound: 'tick', show: ['deed', '합의서'], tell: `“유산의 절반. 전과는 깨끗이 지워 주지. 대신 여기 서명하고 오늘 일은 잊어.${run.flags.left ? ' 섬의 늙은이도 편히 지내게 해 주고.' : ' 그 늙은이도 조용한 데서 쉬게 해 주고.'}”` });
     const yes = await ask({ text: '펜이 내 앞에 놓여 있다.', names: ['서명한다', '거절한다'], calmly: true });
     return yes === 0 ? 'i2end' : 'i3';
   },
   async i2end() {
-    await cue({ sound: 'thud', light: 'dusk', isamu: { x: 300, pose: 'sad' }, tell: '펜촉이 종이를 긁는 소리가 유난히 크게 들렸다. 다이애나는 잉크가 마르기도 전에 일어섰다. “현명하구나. 네 아버지보다.”' });
+    await cue({ sound: 'thud', light: 'dusk', isamu: { x: 330, pose: 'over', item: 'pen' }, cards: { deed: { x: 640, y: 705, k: 0.3, z: 200, rot: 0.1 } }, tell: '펜촉이 종이를 긁는 소리가 유난히 크게 들렸다. 다이애나는 잉크가 마르기도 전에 일어섰다. “현명하구나. 네 아버지보다.”' });
     await scene('dining', { light: 'night', isamu: { ...I, wear: 'suit', x: 460, pose: 'chairsad' }, cards: { table: { x: 560, y: 1035, k: 0.95, z: 230 } } });
     await cue({ sound: 'thunder', tell: '나는 모든 것을 가졌다. 저택, 미술관의 의자, 깨끗한 이름. 앨리스는 인사도 없이 떠났다.' });
     await cue({ sound: 'beat', light: 'dusk', isamu: { pose: 'chair' }, tell: '밤마다 식탁을 두드려 본다. 드르륵. 똑, 똑, 똑. 대답하는 사람은 아무도 없다.' });
@@ -70,8 +72,8 @@ export const scenes = {
   // 경매장
   async i3() {
     keep('i3');
-    await scene('study', { light: 'lamp', isamu: { ...I, x: 270, pose: 'hold', item: 'report' }, cards: { dianaG: { x: 640, y: 940, k: 0.95, z: 60 }, bouncer: { x: 870, y: 1010, k: 0.95, z: 40 } } });
-    await cue({ sound: 'beat', hit: 350, sound2: 'swish', then: { isamu: { pose: 'point', item: null, face: 'shout' }, cards: { report_1: { x: 460, y: 900, k: 0.4, z: 210, rot: 0.6 }, report_2: { x: 560, y: 960, k: 0.4, z: 215, rot: -0.8 } } }, tell: '나는 종이를 반으로 찢었다. 경호원이 움직이기 전에 문을 박차고 뛰었다. 경매장의 불빛이 보인다.' });
+    await scene('study', { light: 'lamp', isamu: { ...I, x: 270, pose: 'hold', item: 'deed' }, cards: { dianaG: { x: 640, y: 940, k: 0.95, z: 60 }, bouncer: { x: 870, y: 1010, k: 0.95, z: 40 } } });
+    await cue({ sound: 'beat', hit: 350, sound2: 'swish', then: { isamu: { pose: 'point', item: null, face: 'shout' }, cards: { deed_1: { x: 430, y: 720, k: 0.2, z: 210, up: 1, speed: 3, to: { x: 440, y: 1040, rot: 1.3 } }, deed_2: { x: 470, y: 720, k: 0.2, z: 215, up: 1, speed: 2.4, to: { x: 580, y: 1060, rot: -1.6 } } } }, tell: '나는 종이를 반으로 찢었다. 경호원이 움직이기 전에 문을 박차고 뛰었다. 경매장의 불빛이 보인다.' });
     await hall();
     await cue({ sound: 'swish', tell: '어느새 단상에 선 다이애나가 망치를 들었다. “이 귀한 유물들은 제 남편의 유품입니다…”' });
     await cue({ sound: 'swish', isamu: { ...I, x: 230, from: 'left', pose: 'point', face: 'shout' }, hit: 450, sound2: 'crash', shake: true, flash: true, tell: '“이의 있습니다.” 수백 개의 얼굴이 한꺼번에 돌아보았다.' });
@@ -86,13 +88,13 @@ export const scenes = {
   async i4win() {
     const { left, book } = run.flags;
     await hall({ isamu: { ...I, x: 210, pose: 'point' } }, 'dianaX');
-    await cue({ sound: 'beat', hit: 200, sound2: 'crash', shake: true, flash: true, tell: run.flags.press ? '사진기 불빛이 연달아 터졌다. 다이애나의 손에서 망치가 떨어졌다.' : '객석에서 누군가 일어섰다. 또 한 사람이 일어섰다. 다이애나의 손에서 망치가 떨어졌다.' });
+    await cue({ sound: 'beat', cards: { gavel: { x: 620, y: 600, k: 0.8, z: 120, up: 1, speed: 4, to: { y: 1040, rot: 2.2 } } }, hit: 400, sound2: 'crash', shake: true, flash: true, tell: run.flags.press ? '사진기 불빛이 연달아 터졌다. 다이애나의 손에서 망치가 떨어졌다.' : '객석에서 누군가 일어섰다. 또 한 사람이 일어섰다. 다이애나의 손에서 망치가 떨어졌다.' });
     if (!left) {
       await scene('auction', { light: 'lamp', cards: { dadalice: { x: 420, y: 1010, k: 1, z: 160 }, dianaX: { x: 800, y: 930, k: 0.8, z: 20 } } });
       await cue({ sound: 'steps', hit: 600, sound2: 'beat', tell: '그때 뒷문이 열렸다. 앨리스의 부축을 받으며 아버지가 걸어 들어왔다. “오랜만이군, 다이애나.” 경매장이 얼어붙었다.' });
     }
     await scene('mfront', { light: 'night', beam: 650, isamu: { ...I, x: 200 }, guard: { x: 850, pose: 'grab', dir: -1, z: 120, face: '', item: null }, cards: { dianaB: { x: 610, y: 1010, k: 0.95, z: 150 } } });
-    await cue({ sound: 'siren', tell: `${book ? '장부를 받아 든 검사는 첫 장을 넘기다 말고 전화기를 찾았다.' : '더 이상 덮을 수 있는 일이 아니었다.'} 다이애나는 끌려가면서도 나를 돌아보았다. 나는 눈을 피하지 않았다.` });
+    await cue({ sound: 'siren', ...(book ? { hit: 1200, then: { show: ['ledgeropen', '다이애나의 장부'] } } : {}), tell: `${book ? '장부를 받아 든 검사는 첫 장을 넘기다 말고 전화기를 찾았다.' : '더 이상 덮을 수 있는 일이 아니었다.'} 다이애나는 끌려가면서도 나를 돌아보았다. 나는 눈을 피하지 않았다.` });
     return left ? 'i5heir' : 'i5morning';
   },
   // 엔딩 1
@@ -108,7 +110,7 @@ export const scenes = {
   async i5heir() {
     await scene('dining', { light: 'dusk', isamu: { ...I, wear: 'suit', x: 330, pose: 'chairsad' }, cards: { table: { x: 540, y: 1035, k: 0.95, z: 230 } } });
     await cue({ sound: 'swish', tell: '유산도 이름도 돌아왔다. 하지만 식탁의 맞은편은 비어 있다. 섬은 여전히 “그런 죄수는 없다”고 대답한다.' });
-    await scene('isle', { light: 'dusk', isamu: { ...I, wear: 'suit', x: 280, pose: 'hold', item: 'keys' } });
+    await scene('isle', { light: 'dusk', isamu: { ...I, wear: 'suit', x: 280, pose: 'hold', item: 'key8' }, cards: { ship: { x: 720, y: 1010, k: 0.8, z: 60 } } });
     await cue({ sound: 'thunder', tell: '나는 배를 샀다. 이번에는 숨지 않는다. 품에는 판사의 명령서가, 손에는 8이라고 적힌 열쇠가 있다.' });
     await cue({ sound: 'win', light: 'day', isamu: { face: 'smile' }, tell: '절벽 위의 창 하나에서 불빛이 깜박였다. 길게 한 번, 짧게 세 번.' });
     return finale(2, [['다이애나', '재판을 기다린다'], ['아버지', '아직 섬에 있다'], ['나', '다시 섬으로 간다']], '아버지를 데리러 가는 길이다. 6장의 닫히는 문에서 다르게 골랐다면 함께 있었을 것이다.');
