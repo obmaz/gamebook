@@ -287,8 +287,9 @@ export function show(p, k, { from = 'slam', tint = 'day', say } = {}, onFrame) {
 }
 
 /** 동작이 끝난 칸에 놓는 단추. 누르면 사라지고 같은 동작이 처음부터 다시 나온다. */
-function replay(again) {
-  const b = make('button', 'replay', '다시 보기'); b.type = 'button';
+export function replay(again) {
+  const b = make('button', 'replay'); b.type = 'button'; b.title = '다시 보기'; b.setAttribute('aria-label', '다시 보기');
+  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 9.2A7.6 7.6 0 1 1 4.6 14" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><path d="M4 3.6v6.6h6.6z" fill="currentColor"/></svg>';
   b.onclick = () => { b.remove(); again(); };
   return b;
 }
@@ -528,8 +529,8 @@ export function card(title, body, buttons, cls = '', foot = []) {
     row.firstChild.focus({ preventScroll: true });
   });
 }
-/** 끝낸 장의 그림 */
-const photo = () => { const i = make('img', 'card-pic'); i.src = `images/ui/${SLOT ? 'paper' : 'play'}-${run.first || 'c1'}.webp`; i.alt = ''; return i; };
+/** 끝낸 장이나 엔딩의 그림 */
+const photo = (name = `${SLOT ? 'paper' : 'play'}-${run.first || 'c1'}`) => { const i = make('img', 'card-pic'); i.src = `images/ui/${name}.webp`; i.alt = ''; return i; };
 const stats = (rows) => { const dl = make('dl', 'stats'); for (const [k, v] of rows) dl.append(make('dt', '', k), make('dd', '', v)); return dl; };
 const clueCount = () => `${run.clues.length}/${Object.keys(CLUES).length}`;
 /** 장을 마친 화면. next: 다음 장 단추(onward). more: 덧붙일 단추 [문구, 할 일] */
@@ -549,7 +550,7 @@ export async function report(title, rows, lines, routes, clues, next, ...more) {
 export async function finale(n, rows, line) {
   mark('routes', `end${n}`); ui.replaceChildren(); play('win');
   const go = await card(ENDINGS[n], [make('p', 'kicker', `엔딩 ${n}`), stats([...rows, ['단서', clueCount()]]), make('p', '', line), make('p', 'dimmed', `모은 엔딩 ${endings()}`)],
-    [['마지막 갈림길로', resume], ['이 장을 다시 한다', startOver], ['첫 화면으로', leave]], 'finale', [photo()]);
+    [['마지막 갈림길로', resume], ['이 장을 다시 한다', startOver], ['첫 화면으로', leave]], 'finale', [photo(`end-${n}`)]);
   clear();
   return go();
 }

@@ -13,30 +13,32 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Nanum+Gothic+Coding&family=Gothic+A1:wght@500;700;900&display=swap">
-<link rel="stylesheet" href="css/style.css?v=6">
-<link rel="stylesheet" href="css/cover.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=7">
+<link rel="stylesheet" href="css/cover.css?v=7">
 </head>
 <body>
 <div id="title" hidden>
-  <img class="bg" src="images/ui/hero.webp" width="1104" height="1272" alt="" fetchpriority="high">
-  <main class="home cover">
-    <nav class="cover-top"><button id="toModes" class="back" hidden>다른 방식으로 즐기기</button></nav>
-    <div id="modes" class="cover-body">
-      <h1 class="logo"><img src="images/ui/logo.webp" width="1160" height="244" alt="지옥섬 대탈출"></h1>
-      <p class="line">2달러에 산 흙인형 하나가 모든 것을 빼앗아 갔다. 이 섬에서 나갈 길은 당신이 고른다.</p>
+  <main id="modes" class="home cover" data-kind="home">
+    <picture class="bg"><source media="(min-aspect-ratio: 1/1)" srcset="images/ui/home-w.webp"><img src="images/ui/home-t.webp" alt="" fetchpriority="high"></picture>
+    <nav class="cover-top"><span hidden></span></nav>
+    <header class="cover-head"><h1 class="logo"><img src="images/ui/logo.webp" width="1100" height="224" alt="지옥섬 대탈출"></h1></header>
+    <div class="cover-body">
       <div class="modes">
-        <button id="openBook" class="mode"><img src="images/ui/mode-book.webp" width="640" height="480" alt=""><span class="mode-text"><strong>오리지널</strong><span>90년대 게임북 그대로. 쪽을 넘나들며 읽는다.</span><small id="bookNote"></small></span></button>
-        <a class="mode" href="play.html"><img src="images/ui/mode-play.webp" width="640" height="480" alt=""><span class="mode-text"><strong>인터랙티브</strong><span>만화 칸이 움직이고, 내 선택과 손놀림으로 엔딩 7개가 갈린다.</span><small id="playNote"></small></span></a>
-        <a class="mode" href="puppet.html"><img src="images/ui/mode-paper.webp" width="640" height="480" alt=""><span class="mode-text"><strong>종이 인형극</strong><span>같은 이야기를 작은 종이 무대에서. 인형을 손으로 움직인다.</span><small id="paperNote"></small></span></a>
+        <button id="openBook" class="mode book"><img src="images/ui/mode-book.webp" alt=""><span class="mode-text"><strong>오리지널</strong><span>90년대 책 그대로</span><small id="bookNote"></small></span></button>
+        <a href="play.html" class="mode play"><img src="images/ui/mode-play.webp" alt=""><span class="mode-text"><strong>인터랙티브</strong><span>움직이는 만화, 엔딩 7개</span><small id="playNote"></small></span></a>
+        <a href="puppet.html" class="mode paper"><img src="images/ui/mode-paper.webp" alt=""><span class="mode-text"><strong>종이 인형극</strong><span>손으로 움직이는 종이 무대</span><small id="paperNote"></small></span></a>
       </div>
     </div>
-    <div id="bookMenu" class="cover-body" hidden>
-      <h1>오리지널</h1>
-      <p class="line">174쪽짜리 게임북이다. 갈림길마다 어느 쪽으로 갈지 고르고, 배드 마크를 적게 모아 섬을 빠져나간다.</p>
-      <fieldset class="arts"><legend>그림</legend>
+  </main>
+  <main id="bookMenu" class="home cover" data-kind="book" hidden>
+    <picture class="bg"><source media="(min-aspect-ratio: 1/1)" srcset="images/ui/book-w.webp"><img src="images/ui/book-t.webp" alt=""></picture>
+    <nav class="cover-top"><button id="toModes" class="back">다른 방식으로 즐기기</button></nav>
+    <header class="cover-head"><h1 class="logo"><img src="images/ui/logo.webp" width="1100" height="224" alt="지옥섬 대탈출"></h1><p class="kind">오리지널</p></header>
+    <div class="cover-body">
+      <div class="arts" role="group" aria-label="그림">
         <button class="art" data-art="new"><img src="images/ui/art-new.webp" width="480" height="190" alt=""><span></span></button>
         <button class="art" data-art="old"><img src="images/ui/art-old.webp" width="480" height="190" alt=""><span></span></button>
-      </fieldset>
+      </div>
       <div id="titleButtons" class="rows"></div>
     </div>
   </main>
@@ -67,6 +69,6 @@
 <main id="result" class="result" hidden></main>
 
 <noscript>이 게임북은 자바스크립트가 필요합니다.</noscript>
-<script type="module" src="js/app.js?v=6"></script>
+<script type="module" src="js/app.js?v=7"></script>
 </body>
 </html>

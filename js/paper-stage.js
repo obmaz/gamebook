@@ -1,6 +1,6 @@
 // 종이 인형극의 무대. 겹쳐 세운 종이, 그림자, 관절 인형, 종이 말풍선, 손잡이를 그린다.
 // 장면은 paper-ch*.js, 손으로 하는 놀이는 paper-games.js, 저장과 소리와 갈림길은 play-engine.js에 있다.
-import { run, stage, ui, make, clamp, loop, play, calm, wait, talk, typing, press, flash, alertBy, set } from './play-engine.js';
+import { run, stage, ui, make, clamp, loop, play, calm, wait, talk, typing, press, flash, alertBy, set, replay } from './play-engine.js';
 import { RIG, WEAR, SKULL, PART, POSE, FACE } from './paper-parts.js';
 import { PAD } from './paper-pads.js';
 
@@ -59,19 +59,25 @@ const inner = (n) => [art[n].width - 2 * PAD[n], art[n].height - 2 * PAD[n]];
 const TEARS = [[10, -190, -0.5], [-20, -120, 0.35], [30, -255, 0.2], [0, -70, -0.15]];
 class Doll {
   constructor(who, x) {
-    Object.assign(this, { who, rig: RIG[who], face: '', last: '', faceT: 1, k: 90, damp: 14, tears: [], item: null, z: 150, dir: 1, headBack: false, home: x, clock: Math.random() * 6 });
+    Object.assign(this, { who, rig: RIG[who], face: '', last: '', faceT: 1, k: 90, damp: 14, tears: [], item: null, z: 150, dir: 1, headBack: false, gait: 0, home: x, clock: Math.random() * 6 });
     this.p = { x, size: 0.54, way: 1, look: 1, ...POSE.stand }; this.t = { ...this.p }; this.v = {};
   }
   /** 몸 부품의 그림 이름. 옷을 갈아입으면 몸만 바뀐다 */
   body(b) { return (b === 'head' ? this.who : this.wear || this.who) + PART[b]; }
   dress(w) { this.wear = w; this.rig = { ...RIG[this.who], ...WEAR[w] }; }
   to(t, k = 90, damp = 14) { Object.assign(this.t, t); this.k = k; this.damp = damp; }
-  look(f = '') { if (this.face !== f) { this.last = this.face; this.face = f; this.faceT = 0; } }
+  look(f = '') { this.wince = null; if (this.face !== f) { this.last = this.face; this.face = f; this.faceT = 0; } }
+  /** 잠깐 짓는 표정. 그사이 표정을 새로 정했으면 건드리지 않는다 */
+  flinch(f, ms) { this.look(f); const mine = this.wince = {}; setTimeout(() => { if (this.wince === mine) this.look(''); }, ms); }
+  copy() { const { p, t, v, tears } = this; return Object.assign(Object.create(Doll.prototype), this, { p: { ...p }, t: { ...t }, v: { ...v }, tears: tears.map((r) => ({ ...r })) }); }
+  /** 아직 갈 곳으로 가는 중인가 */
+  get going() { return this.gone || Math.abs(this.t.x - this.p.x) > 4 || this.gait > 0.02; }
   step(dt) {
-    this.clock += dt;
+    this.clock += dt * (this.going ? 1 : stir);
     this.t.way = this.dir * this.rig.d; this.t.look = this.headBack ? -1 : 1;
     const far = this.t.x - this.p.x, stride = this.pace && Math.abs(far) > this.pace * dt; // pace: 한결같은 빠르기로 걷거나 달린다
-    if (stride) { this.v.x = Math.sign(far) * this.pace; this.p.x += this.v.x * dt; }
+    if (stride) { this.v.x = Math.sign(far) * this.pace; this.p.x += this.v.x * dt; } else if (this.pace) { this.p.x = this.t.x; this.v.x = this.pace = 0; } // 다 왔으면 그 자리에 선다
+    this.gait += (clamp(Math.max(Math.abs(this.v.x ?? 0) / 500, this.trot ?? 0), 0, 1) - this.gait) * Math.min(1, dt * 14); // 걸음은 서서히 멎는다
     const { p, t, v } = this;
     for (const q in t) {
       if (q === 'x' && stride) continue;
@@ -84,7 +90,7 @@ class Doll {
   vec(b, a, q) { const [w, h] = inner(this.body(b)), z = (this.rig[b][0] * this.s) / 0.75; return [(q[0] - a[0]) * w * z, (q[1] - a[1]) * h * z]; }
   /** 부품 자리를 셈한다. 그림자와 본 그림이 같은 자리를 쓴다. */
   lay() {
-    const { p, rig: r } = this, d = r.d, s = this.s = p.size * r.k, L = [], walk = calm.matches ? 0 : clamp(Math.max(Math.abs(this.v.x ?? 0) / 500, this.trot ?? 0), 0, 1) * (p.lift < 20 ? 1 : 0);
+    const { p, rig: r } = this, d = r.d, s = this.s = p.size * r.k, L = [], walk = calm.matches ? 0 : this.gait * (p.lift < 20 ? 1 : 0);
     const leg = Math.sin(this.clock * (this.pose === 'run' ? 15 : 11)) * (this.pose === 'run' ? 52 : 26) * walk, l1 = p.l1 + leg, m1 = p.m1 - leg, lean = p.lean + (calm.matches ? 0 : Math.sin(this.clock * 2.1) * 0.9);
     const reach = (a, b) => turn(this.vec('th', r.th[1], r.th[2]), -d * a * RAD)[1] + turn(this.vec('sh', r.sh[1], r.sh[2]), -d * (a + b) * RAD)[1];
     const up = Math.max(40, reach(l1, p.l2), reach(m1, p.m2)), flat = Math.min(1, Math.abs(p.rot) / 90);
@@ -92,7 +98,7 @@ class Doll {
     const sho = add(hip, turn(this.vec('torso', r.torso[1], r.torso[3]), T)), neck = add(hip, turn(this.vec('torso', r.torso[1], r.torso[2]), T));
     const limb = (b1, b2, a, b, j, z, back) => {
       const q = -d * a * RAD, q2 = -d * (a + b) * RAD, e = add(j, turn(this.vec(b1, r[b1][1], r[b1][2]), q));
-      const one = { b: b1, q, at: j, z, back, pin: !back }, two = { b: b2, q: q2, at: e, z: z + (b1 === 'ua' ? 7 : -3), back, pin: true };
+      const one = { b: b1, q, at: j, z, back }, two = { b: b2, q: q2, at: e, z: z + (b1 === 'ua' ? 7 : -3), back };
       if (b1 === 'ua' && !back) { this.hand = add(e, turn(this.vec('fa', r.fa[1], r.fa[2]), q2)); this.wrist = q2; }
       L.push(...(b1 === 'th' ? [two, one] : [one, two]));
     };
@@ -136,7 +142,6 @@ class Doll {
         framed(c, 1.5 - cam.x * 5, 3.5, () => this.put(c, e, 'edge'));
         framed(c, 0, 0, () => { this.put(c, e); if (e.b === 'torso') this.tears.forEach((t, i) => tear(c, e, this.s, TEARS[i % TEARS.length], t.tape)); });
       });
-      if (e.pin) layer(x, z + 2, (c) => framed(c, 0, 0, () => pin(c, ...e.at)));
       if (this.item && e.b === 'fa' && !e.back) layer(x, z + 4, (c) => { c.save(); c.translate(...this.fist); this.item(c, this); c.restore(); });
     }
   }
@@ -149,21 +154,22 @@ function tear(c, e, s, [x, y, a], tape) {
   for (let k = 0; k < 5; k++) c.lineTo(k % 2 ? 58 : 64, 15 - k * 7.5);
   c.closePath(); c.fill(); c.stroke(); c.restore();
 }
-function pin(c, X, Y) {
-  const dot = (x, y, r, col) => { c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = col; c.fill(); };
-  dot(X + 2, Y + 3.5, 9, 'rgba(20,14,6,.4)'); dot(X, Y, 8.5, '#c99a35'); c.lineWidth = 1.6; c.strokeStyle = '#5b4212'; c.stroke(); dot(X - 2.6, Y - 2.8, 2.8, '#fff0bd');
-}
 
 /* ---------- 한 장짜리 종이: 구경꾼, 가구, 물건 ---------- */
 class Card {
   constructor(o) { Object.assign(this, { x: 500, y: FLOOR - 10, k: 1, z: 60, flip: 1, up: 0, rot: 0, dx: 0, dy: 0, hop: 0, speed: 7, to: {}, clock: Math.random() * 6 }, o); }
   step(dt) {
-    for (const q in this.to) this[q] += (this.to[q] - this[q]) * Math.min(1, dt * this.speed);
-    this.clock += dt; this.up = clamp(this.up + (this.gone ? -dt : dt) * 2.6, 0, 1);
+    for (const q in this.to) {
+      const far = this.to[q] - this[q], least = q === 'x' || q === 'y' ? 30 * dt : 0; // 느린 것도 끝에서 기어가지 않고 다다른다
+      this[q] += Math.sign(far) * Math.min(Math.abs(far), Math.max(least, Math.abs(far) * Math.min(1, dt * this.speed)));
+    }
+    this.clock += dt * stir; this.up = clamp(this.up + (this.gone ? -dt : dt) * 2.6, 0, 1);
   }
+  copy() { return Object.assign(Object.create(Card.prototype), this, { to: { ...this.to } }); }
+  get going() { const { x = this.x, y = this.y } = this.to; return this.gone || this.up < 1 || Math.hypot(x - this.x, y - this.y) > 0.5; }
   get top() { return this.y - (art[this.img].height - PAD[this.img]) * this.k; }
   put(c, i, dx = 0, dy = 0) {
-    const w = art[this.img].width * this.k, h = art[this.img].height * this.k, hop = calm.matches ? 0 : Math.abs(Math.sin(this.clock * 9)) * this.hop;
+    const w = art[this.img].width * this.k, h = art[this.img].height * this.k, hop = calm.matches ? 0 : Math.abs(Math.sin(this.clock * 9)) * this.hop * stir;
     c.save(); c.translate(this.x + this.dx + dx, this.y + this.dy + dy - hop); c.rotate(this.rot); c.scale(this.flip, Math.max(0.001, pop(this.up)));
     c.drawImage(i, -w / 2, -h, w, h); c.restore();
   }
@@ -180,7 +186,7 @@ class Card {
 export const dolls = new Map(), cards = new Map();
 /** 놀이가 덧그리는 것. 되돌려준 함수를 부르면 걷는다. */
 const overs = new Set();
-export const over = (f) => { overs.add(f); return () => overs.delete(f); };
+export const over = (f) => { cut(); overs.add(f); return () => overs.delete(f); };
 let place = null, light = '', open = 0, goal = 0, puffs = [], quake = 0, now = 0, bubble = null, beam = false;
 const LIGHT = { dusk: ['#cfe3d9', '#86a69f'], riot: ['#ffe9d2', '#ef8a5f'], lamp: ['#fff6cf', '#a8976f'], night: ['#c3d6ec', '#7d97b8'], day: ['#fff', '#f1ead8'] };
 
@@ -221,15 +227,45 @@ function lay(key, o) {
 }
 const NAMES = Object.keys(RIG);
 /** 인형, 종이(cards), 시점(view), 빛(light), 서치라이트(beam)를 바꾼다 */
-export function change(o) {
+export function change(o) { flush(); if (take?.open) take.steps.push({ act: () => apply(o) }); else cut(); apply(o); }
+function apply(o) {
+  idle = 0;
   if (o.light) light = o.light;
   if ('beam' in o) beam = o.beam;
   for (const n of NAMES) if (n in o) direct(n, o[n]); for (const [k, v] of Object.entries(o.cards ?? {})) lay(k, v); if (o.view !== undefined) cam.to = o.view ?? [500, 620, 1]; }
 
+/* ---------- 다시 보기: 한 마디의 처음 모습을 적어 두었다가 같은 동작을 다시 시킨다 ---------- */
+const HOLD = 1.4; // 마지막 동작을 시킨 뒤 이만큼(초)은 살아 움직인다
+let stir = 1, idle = 0, drift = 0;
+/** 지금 마디. from: 처음 모습, steps: 시킨 차례 { act, fx, gap(다음까지 ms) }, open: 아직 동작이 더 올 수 있다 */
+let take = null, rerun = null, knob = null;
+const save = () => ({ dolls: [...dolls].map(([k, d]) => [k, d.copy()]), cards: [...cards].map(([k, c]) => [k, c.copy()]), light, beam, view: cam.to });
+function begin() { flush(); take = { from: save(), steps: [], open: true }; }
+function step(act, fx, gap = 0) { take.steps.push({ act, fx, gap }); act(); fx?.(); }
+/** 놀이가 시작되면 지난 마디는 다시 볼 수 없다 */
+function cut() { flush(); take = null; }
+/** 다시 보는 도중에 이야기가 넘어가면 남은 동작을 한꺼번에 마쳐 같은 모습에서 잇는다 */
+function flush() { if (!rerun) return; const { rest } = rerun; rerun = null; for (const s of rest) s.act(); }
+async function again() {
+  flush();
+  const { from } = take, mine = rerun = { rest: [...take.steps] };
+  dolls.clear(); cards.clear();
+  for (const [k, d] of from.dolls) dolls.set(k, d.copy()); for (const [k, c] of from.cards) cards.set(k, c.copy());
+  ({ light, beam } = from); cam.to = from.view; idle = 0;
+  await wait(180);
+  while (rerun === mine && mine.rest.length) { const s = mine.rest.shift(); s.act(); s.fx?.(); if (s.gap) await wait(s.gap); }
+  if (rerun === mine) rerun = null;
+}
+/** 다 멈춘 뒤에만 무대 바로 옆에 단추를 보인다 */
+function offer() {
+  const can = !calm.matches && !stir && !rerun && take?.steps.length && !document.querySelector('.card');
+  if (can && !knob) { stage.append(knob = replay(again)); knob.style.right = `${Math.max(10, W - OX - 1000 * S - 56)}px`; } else if (!can && knob) { knob.remove(); knob = null; }
+}
+
 /** 무대를 바꾼다. 같은 곳이면 사람과 물건만 바꾼다. where: 벽 그림의 이름 */
 export async function scene(where, o = {}) {
   if (!cv.isConnected) stage.replaceChildren(cv);
-  hush(); ui.replaceChildren();
+  hush(); ui.replaceChildren(); cut(); idle = 0;
   if (place && where !== place) { goal = 0; play('swish'); await wait(calm.matches ? 0 : 420); }
   const fresh = where !== place;
   if (fresh) open = calm.matches ? 1 : 0;
@@ -239,27 +275,26 @@ export async function scene(where, o = {}) {
   for (const [k, c] of cards) if (fresh || !kept.has(k)) { if (fresh) cards.delete(k); else c.gone = true; }
   for (const who of keepers) if (dolls.get(who)?.gone) dolls.get(who).gone = false;
   cam.to = o.view ?? [500, 620, 1];
-  change(o); mend();
+  begin(); step(() => { apply(o); mend(); }, null, fresh ? 620 : 0);
   if (fresh) { play('swish'); await wait(calm.matches ? 60 : 620); }
 }
 
 /** 한 마디: 인형이 움직이고, 소리와 흔들림이 터지고, 글이 찍힌 뒤 누르면 넘어간다.
  *  say: [[누가, 글, 'shout'], ...]. 누가: 인형 이름, 종이 이름, 또는 [x, y]. hit: 이만큼(ms) 뒤에 then의 동작과 sound2, 흔들림, 터짐이 나온다. */
 export const cue = (o) => talk(o, () => speak(o.say), async () => {
-  change(o); mend();
-  play(o.sound ?? 'swish');
+  if (!take?.open) begin();
+  step(() => { apply(o); mend(); }, () => play(o.sound ?? 'swish'), o.hit);
   if (o.alert) alertBy(o.alert);
   const bang = () => {
-    if (o.then) change(o.then);
     if (o.sound2) play(o.sound2);
     if (o.shake) shake(o.shake === true ? 1 : o.shake);
     if (o.flash) flash(o.flash === 'red');
     if (o.pop) burst(...o.pop);
   };
   if (o.hit) await wait(o.hit);
-  bang();
+  step(() => { if (o.then) apply(o.then); }, bang);
   await wait(o.say ? 420 : 300);
-}).finally(hush);
+}).finally(() => { hush(); if (take) take.open = false; });
 export function hush() { bubble = null; }
 
 /* ---------- 종이 말풍선: 실 두 가닥에 매달려 내려온다 ---------- */
@@ -371,7 +406,7 @@ function render() {
   const top = fy(wall); g.beginPath(); g.moveTo(-60, top); g.lineTo(1060, top); g.lineTo(1110, 1200); g.lineTo(-110, 1200); g.clip(); 
   sheet([[at(34, 34, -30)[0], top], [at(966, 34, -30)[0], top], at(966, 926, -30), base[1], base[2], base[3], base[0], at(34, 926, -30)], lamp); g.restore();
   if (beam && wall > 0.9) { // 벽을 훑는 서치라이트. beam이 숫자이면 그 자리를 비춘다
-    const x = beam === true ? 500 + (calm.matches ? 200 : Math.sin(now * 0.7) * 380) : beam;
+    const x = beam === true ? 500 + (calm.matches ? 200 : Math.sin(drift * 0.7) * 380) : beam;
     layer(g, -20, (c) => { c.save(); c.beginPath(); c.rect(36, 36, 928, 1000); c.clip(); lightAt(c, x, 640, 170, 220); c.restore(); });
   }
   // 그림자는 벽과 바닥에, 사람과 물건은 뒤에서부터
@@ -426,7 +461,7 @@ export const picture = (n) => art[n];
 /* ---------- 손: 놀이가 손잡이를 걸어 둔다. 잡을 것이 없으면 무대를 옆에서 들여다본다 ---------- */
 let grip = null, held1 = null;
 /** hold: { down(x, y)는 잡았으면 참, move(dx, dy, x, y), up() }. 좌표는 무대의 점이다(깊이 250쯤). */
-export function hands(hold) { grip = hold; return () => { if (grip === hold) { grip = null; if (held1?.game) held1 = null; } }; }
+export function hands(hold) { cut(); grip = hold; return () => { if (grip === hold) { grip = null; if (held1?.game) held1 = null; } }; }
 const point = (e) => { const r = cv.getBoundingClientRect(), U = unit(); return [(e.clientX - r.left - OX - 500 * S) / U + cam.fx, (e.clientY - r.top - OY - 620 * S) / U + cam.fy]; };
 let moved = false;
 cv.addEventListener('pointerdown', (e) => { if (held1) return; const [x, y] = point(e); cv.setPointerCapture?.(e.pointerId); moved = false; held1 = { id: e.pointerId, x, y, cx: cam.tx, cy: cam.ty, game: grip?.down(x, y) ? grip : null }; });
@@ -445,14 +480,18 @@ cv.addEventListener('contextmenu', (e) => e.preventDefault());
 /* ---------- 시계 ---------- */
 function tick(dt) {
   if (aim) { const q = Math.min(1, dt * 9); S += (aim[0] - S) * q; OX += (aim[1] - OX) * q; OY += (aim[2] - OY) * q; }
-  now += dt; open = clamp(open + (goal ? dt : -dt * 2.6), 0, 1); quake = Math.max(0, quake - dt * 3.2); if (bubble) bubble.t += dt;
+  now += dt; idle += dt;
+  // 움직임이 다 끝나면 숨, 흔들림, 불빛까지 잦아들어 멈춘다. 놀이를 하는 동안은 멈추지 않는다
+  const busy = grip || overs.size || idle < HOLD || puffs.length || [...dolls.values(), ...cards.values()].some((o) => o.going);
+  stir = clamp(stir + (busy ? dt * 4 : -dt * 1.6), 0, 1); drift += dt * stir; offer();
+  open = clamp(open + (goal ? dt : -dt * 2.6), 0, 1); quake = Math.max(0, quake - dt * 3.2); if (bubble) bubble.t += dt;
   const n = Math.ceil(dt / 0.008);
   for (let i = 0; i < n; i++) for (const d of dolls.values()) d.step(dt / n);
   for (const [k, d] of dolls) if (d.gone && (d.p.x < -290 || d.p.x > 1290)) dolls.delete(k);
   for (const [k, c] of cards) { c.step(dt); if (c.gone && !c.up) cards.delete(k); }
   for (const p of puffs) { p.t += dt; if (p.bit) { p.vy += 1700 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.va * dt; p.vx *= 0.985; } }
   puffs = puffs.filter((p) => p.t < (p.bit ? 1.5 : 0.75));
-  const u = Math.min(1, dt * 6), sway = calm.matches || held1 ? 0 : Math.sin(now * 0.8) * 0.45, v = calm.matches ? 1 : Math.min(1, dt * 5);
+  const u = Math.min(1, dt * 6), sway = calm.matches || held1 ? 0 : Math.sin(drift * 0.8) * 0.45, v = calm.matches ? 1 : Math.min(1, dt * 5);
   cam.x += (cam.tx + sway - cam.x) * u; cam.y += (cam.ty - cam.y) * u;
   cam.fx += (cam.to[0] - cam.fx) * v; cam.fy += (cam.to[1] - cam.fy) * v; cam.k += (cam.to[2] - cam.k) * v;
 }
@@ -465,4 +504,4 @@ export function raise() {
   loop((dt) => { tick(dt); if (cv.isConnected) render(); return false; });
 }
 /** 점검 도구가 읽는 지금 무대의 모습 */
-export const inspect = () => ({ place, open, bubble: bubble?.box && { text: bubble.lines.join(' '), who: bubble.who, ...bubble.box, heads: bubble.box.heads.map(({ who, x, y, r }) => ({ who, x, y, r, tall: r / 0.62 })), px: bubble.box.size * unit() }, dolls: [...dolls].map(([k, d]) => [k, Math.round(d.p.x)]) });
+export const inspect = () => ({ still: !stir, pose: JSON.stringify([light, beam, cam.to, [...dolls].map(([k, d]) => [k, ...['x', 'size', 'lift', 'lean', 'l1', 'f1', 'way', 'rot'].map((q) => +d.p[q].toFixed(1)), d.face, d.wear, d.item?.name, d.z]).sort(), [...cards].map(([k, c]) => [k, Math.round(c.x), Math.round(c.y), +c.rot.toFixed(1), c.img]).sort()]), place, open, bubble: bubble?.box && { text: bubble.lines.join(' '), who: bubble.who, ...bubble.box, heads: bubble.box.heads.map(({ who, x, y, r }) => ({ who, x, y, r, tall: r / 0.62 })), px: bubble.box.size * unit() }, dolls: [...dolls].map(([k, d]) => [k, Math.round(d.p.x)]) });

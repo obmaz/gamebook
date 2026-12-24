@@ -20,7 +20,7 @@
 
 ## 첫 화면 그림
 
-`images/ui/`에 있다. `hero`와 `logo`는 표지에서 떼었고, `play-*`는 인터랙티브의 칸에 색조를 입힌 것, `paper-*`는 종이 무대를 찍은 것이다. 파일 이름의 끝은 `js/chapters.js`의 첫 장면 이름과 같다.
+`images/ui/`에 있다. 시작 화면 네 곳의 큰 그림(`home`, `book`, `play`, `paper`. `-t`는 세로 화면, `-w`는 가로 화면), 제목 글자(`logo`), 단추 재질(`plate-*`), 방식 카드(`mode-*`)는 `tools/cuts/covers.py draw`로 그리고 `put`으로 옮긴다. `play-c1` 같은 장 그림은 인터랙티브의 칸에 색조를 입힌 것, `paper-c1` 같은 것은 종이 무대를 찍은 것이고, `end-*`는 엔딩 그림이다. 장 그림 이름의 끝은 `js/chapters.js`의 첫 장면 이름과 같다.
 
 ## 인물 그림
 
@@ -56,7 +56,7 @@
 - `js/paper-stage.js`: 무대, 깊이와 그림자, 인형, 말풍선, 손 조작. `js/paper-games.js`: 손으로 하는 놀이. `js/paper-ch*.js`: 장면
 - `js/paper-parts.js`: 인물마다 관절 자리와 표정, 자세 표
 - 부품 그림은 `images/puppet/`에 있다. `tools/cuts/puppet.py`의 `draw`가 그리고 `cut`이 오린다
-- `node tools/cuts/paper-check.mjs`: 마흔여덟 갈래를 놀아 보며 오류, 멈춤, 가려진 얼굴, 끝난 값을 살핀다. 한 번에 셋씩 이름을 적어 돌린다 (한꺼번에 돌리면 느려져 시간 초과가 난다)
+- `node tools/cuts/paper-check.mjs`: 마흔여덟 갈래를 놀아 보며 오류, 멈춤, 가려진 얼굴, 끝난 값을 살핀다. 한 번에 셋씩 이름을 적어 돌린다 (한꺼번에 돌리면 느려져 시간 초과가 난다). `--again`을 붙이면 마디마다 움직임이 멈추는지, 다시 보기를 누른 뒤 같은 모습으로 끝나는지도 본다
 
 ## 글자 층과 번역
 

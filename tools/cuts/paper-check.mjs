@@ -8,10 +8,11 @@ import { join, extname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
-const args = process.argv.slice(2), dir = args.includes('--shots') ? args.splice(args.indexOf('--shots'), 2)[1] : null;
+const args = process.argv.slice(2), again = args.includes('--again') && !!args.splice(args.indexOf('--again'), 1), dir = args.includes('--shots') ? args.splice(args.indexOf('--shots'), 2)[1] : null;
 if (dir) mkdirSync(dir, { recursive: true });
 /** picks: 갈림길에서 고를 번호를 차례로. lot: 뽑을 제비(0번이 검은 제비다). size: 화면. broke: 돈 없이 시작.
  *  ch: 시작하는 장(없으면 2). flags: 앞 장에서 가져온 값. drop: 끌어올리기를 못한다. at, upto: 장의 한가운데서 시작하거나 끝낸다. on: 다음 장으로 넘어가는지도 본다.
+ *  --again: 마디마다 움직임이 멎는지, 다시 보기가 같은 모습으로 끝나는지 본다. 세 배쯤 오래 걸린다.
  *  clumsy: 놀이를 일부러 못한다. straw: 뒤지기에서 제비를 만들지. ends: 끝났을 때 남아야 할 값 */
 const SOLO = 'e1', READY = { day: 8, mold: 2, paper: true, glue: true, tested: true, patrol: true, letter: 8, met: true };
 const ROUTES = {
@@ -66,6 +67,7 @@ const ROUTES = {
 };
 /** 쪽 안에서 도는 놀이꾼. 시간을 세 배로 돌린다. */
 const PLAYER = (o) => `(() => {
+  const same = (a, b) => { const n = /-?[0-9.]+/g, x = a.match(n), y = b.match(n); return a.replace(n, '') === b.replace(n, '') && x.every((v, i) => Math.abs(v - y[i]) <= (Math.abs(v) > 2 ? 1 : 0.11)); }; // 반올림 차이는 봐준다
   const o = ${JSON.stringify(o)}, X = 3, t0 = performance.now(), real = performance.now.bind(performance), later = window.setTimeout.bind(window), frame = window.requestAnimationFrame.bind(window);
   performance.now = () => t0 + (real() - t0) * X; window.setTimeout = (f, ms, ...a) => later(f, (ms || 0) / X, ...a); window.requestAnimationFrame = (f) => frame(() => f(performance.now()));
   Math.random = () => 0.1;
@@ -130,6 +132,11 @@ const PLAYER = (o) => `(() => {
       const opts = q('.ui .ribbon'); if (opts.length) { if (quiet > 8 && quiet % 4 === 0) { const what = opts.map((b) => b.textContent).join(); chosen[what] ??= picks.shift() ?? 0; opts[chosen[what]].click(); } return; }
       const next = q('.ui .next').some((b) => getComputedStyle(b).visibility !== 'hidden'); if (!next) return;
       if (quiet < 14) { if (quiet > 9) look(); return; }
+      if (o.again) { // 마디마다 다 멈추는지, 다시 보기를 눌러도 같은 모습으로 끝나는지 본다
+        const knob = q('.replay')[0], s = stage.inspect(); if (!knob) { if (quiet > 300) { log.bad.push('멈추지 않는다: ' + now); before = ''; o.first = null; document.getElementById('play').click(); } return; }
+        if (!o.first) { o.first = s.pose; log.again = (log.again || 0) + 1; knob.click(); if (q('.replay').length) log.bad.push('다시 보기가 사라지지 않는다'); return; }
+        if (!same(o.first, s.pose)) log.bad.push('다시 본 뒤가 다르다: ' + now + ' ' + o.first + ' → ' + s.pose); o.first = null;
+      }
       log.cues++; window.__shot = (window.__shot || 0) + 1; document.getElementById('play').click(); before = '';
     }, 100);
   });
@@ -154,16 +161,16 @@ async function walk(name, o) {
   const [width, height] = o.size;
   await cmd('Runtime.enable'); await cmd('Network.enable'); await cmd('Page.enable');
   await cmd('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 1000 });
-  await cmd('Page.addScriptToEvaluateOnNewDocument', { source: PLAYER(o) });
+  await cmd('Page.addScriptToEvaluateOnNewDocument', { source: PLAYER({ ...o, again }) });
   await cmd('Page.navigate', { url: `http://127.0.0.1:${server.address().port}/puppet.html` });
   let log, shot = -1, k = 0; const began = Date.now();
   do {
     await rest(dir ? 120 : 300); log = await ev('window.__log');
     if (dir && log) { const key = await ev('JSON.stringify([window.__shot, document.getElementById("say").textContent, document.querySelector("canvas")?.dataset.cue])'); if (key !== shot) { shot = key; await rest(190); const p = await cmd('Page.captureScreenshot', { format: 'jpeg', quality: 70 }); if (p.data) writeFileSync(join(dir, `${name}-${String(k++).padStart(2, '0')}.jpg`), Buffer.from(p.data, 'base64')); } }
-  } while (!log?.done && !faults[sessionId]?.length && Date.now() - began < 60000); // 스크립트가 틀렸으면 기다리지 않는다
+  } while (!log?.done && !faults[sessionId]?.length && Date.now() - began < (again ? 150000 : 60000)); // 스크립트가 틀렸으면 기다리지 않는다
   const bad = [...(log?.bad ?? []), ...(faults[sessionId] ?? [])]; if (!log?.done) bad.push(`시간 초과: ${log?.last}`);
   for (const [q, v] of Object.entries(o.ends)) if (JSON.stringify(log?.ends?.[q] ?? 0) !== JSON.stringify(v)) bad.push(`끝난 값이 다르다: ${q} = ${log?.ends?.[q]} (맞는 값 ${v})`);
-  console.log(`${name} ${width}x${height}: 장면 ${log?.cues}, ${((Date.now() - began) / 1000).toFixed(0)}초${bad.length ? `\n  ${bad.join('\n  ')}` : ', 이상 없음'}`);
+  console.log(`${name} ${width}x${height}: 장면 ${log?.cues},${again ? ` 다시 보기 ${log?.again},` : ''} ${((Date.now() - began) / 1000).toFixed(0)}초${bad.length ? `\n  ${bad.join('\n  ')}` : ', 이상 없음'}`);
   return bad.length;
 }
 const list = Object.entries(ROUTES).filter(([k]) => !args.length || args.includes(k));

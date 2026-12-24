@@ -36,8 +36,9 @@ html, body { height: 100%; overflow: hidden; background: var(--night-deep); }
 .bubble.shout p { font-weight: 900; }
 .bubble .rest { visibility: hidden; }
 @keyframes pop { from { scale: .6; opacity: 0; } }
-.shot .replay { position: absolute; right: 8px; bottom: 8px; min-height: 44px; padding: 0 14px; border: 3px solid var(--ink); background: var(--beam); color: var(--ink); font: 400 17px var(--head); animation: fade .25s reverse; }
-.shot .replay::before { content: '↻ '; }
+.replay { position: absolute; z-index: 3; right: 10px; bottom: 10px; width: 46px; height: 46px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--beam); color: var(--ink); box-shadow: 0 0 0 3px var(--ink), 0 4px 12px rgb(3 14 28 / .5); animation: fade .25s reverse; }
+.replay svg { width: 29px; height: 29px; } .replay:active { scale: .92; }
+@media (hover: hover) { .replay:hover { background: var(--paper); } }
 .shot.old .replay { display: none; }
 .shot .tint { position: absolute; inset: 0; mix-blend-mode: multiply; pointer-events: none; }
 .tint.riot { background: radial-gradient(circle at 50% 45%, #fff 20%, #ffc09a 62%, #ef6a4a); }
@@ -196,7 +197,7 @@ html, body { height: 100%; overflow: hidden; background: var(--night-deep); }
 .card h1 { margin: 0; font: 400 clamp(46px, 11vw, 88px)/1 var(--head); color: var(--beam); }
 .card p { margin: 0; font-size: 17px; }
 .stats { display: grid; grid-template-columns: auto 1fr; margin: 0; font-size: 16px; } .stats dt, .stats dd { margin: 0; padding: 7px 0; border-bottom: 1px solid rgb(255 255 255 / .2); } .stats dt { padding-right: 24px; color: #c6d5e3; } .stats dd { font-weight: 900; text-align: right; }
-.card-pic { order: -1; display: block; height: clamp(110px, 24dvh, 220px); object-fit: cover; object-position: 50% 25%; border-radius: 4px; -webkit-mask: linear-gradient(#000 55%, transparent); mask: linear-gradient(#000 55%, transparent); margin-bottom: -44px; }
+.card-pic { order: -1; display: block; height: clamp(110px, 24dvh, 220px); object-fit: cover; object-position: 50% 25%; border-radius: 4px; -webkit-mask: linear-gradient(#000 60%, transparent); mask: linear-gradient(#000 60%, transparent); margin-bottom: -14px; }
 .report h1, .finale h1 { position: relative; font-size: clamp(38px, 10vw, 60px); }
 .finale .kicker { order: -1; position: relative; z-index: 1; width: auto; margin-bottom: -49px; place-self: start; padding: 4px 12px; border-radius: 4px 0; background: var(--beam); color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .shot { transition: none; } .tint.night { background-position: 50% 0; } }

@@ -29,7 +29,7 @@ export async function search() {
       return '쇳조각으로 실밥을 끊고 밀짚을 한 가닥 뽑았다. 두목이 쓰는 제비와 같은 밀짚이다. 이제 길이만 맞으면 된다.';
     }],
     ['아래 침대', 'bunk', 800, 835, (b) => {
-      b.disabled = true; alertBy(14); play('thud'); shake(0.7); dolls.get('isamu')?.look('startled'); setTimeout(() => dolls.get('isamu')?.look(''), 1500);
+      b.disabled = true; alertBy(14); play('thud'); shake(0.7); dolls.get('isamu')?.flinch('startled', 1500);
       return '두목의 부하가 자고 있었다. 뒤척이는 그의 옆에서 한참 숨을 죽였다. 여기는 다시 건드리지 말자.';
     }],
     ['벽', null, 190, 480, () => { size = true; return '손톱으로 그은 금이 줄지어 있다. 누군가 제비뽑기 때마다 제비를 대고 그은 자국이다. 길이는 모두 손가락 세 마디.'; }],
@@ -645,7 +645,7 @@ export async function dodge() {
     if (left <= 0 && phase === 'warn') {
       phase = 'lit'; left = 0.75; round++;
       if (lit.includes(me) || me === gab) {
-        caught++; alertBy(12); play('slap'); shake(0.8); flash(true); change({ isamu: { face: 'startled' } }); setTimeout(() => { if (dolls.has('isamu')) dolls.get('isamu').look(''); }, 900);
+        caught++; alertBy(12); play('slap'); shake(0.8); flash(true); dolls.get('isamu')?.flinch('startled', 900);
         msg.textContent = me === gab ? '가브리엘과 부딪쳐 소리가 났다! 그가 없는 자리로 옮겨라.' : '불빛이 어깨를 스쳤다! 틈이 어두운 자리로 옮겨라.';
       } else { play('tick'); if (!caught) msg.textContent = '지나갔다. 다시 발소리가 들린다.'; }
     } else if (left <= 0) { if (round >= ROUNDS || caught >= 3) return true; deal(); }
@@ -814,7 +814,7 @@ export async function chimney() {
   await loop((dt) => {
     t += dt; v += (x * 1.5 + Math.sin(t * 1.9) * 0.55 + Math.sin(t * 0.7 + 1) * 0.5) * wild * dt; v *= 1 - 0.9 * dt; x += v * dt;
     if (Math.abs(x) < 0.44) { h += dt * 0.085; if ((scrape -= dt) <= 0) { scrape = 0.55; hiss({ len: 0.08, vol: 0.3, freq: 800 }); } }
-    if (Math.abs(x) >= 1) { falls++; h = Math.max(0, h - 0.35); x = 0; v = 0; alertBy(8); play('crash'); shake(); hero.look('hurt'); setTimeout(() => hero.look(''), 700); msg.textContent = falls < 3 ? '미끄러졌다! 손바닥이 까졌지만 다시 벽을 짚는다.' : '더는 팔에 힘이 들어가지 않는다.'; }
+    if (Math.abs(x) >= 1) { falls++; h = Math.max(0, h - 0.35); x = 0; v = 0; alertBy(8); play('crash'); shake(); hero.flinch('hurt', 700); msg.textContent = falls < 3 ? '미끄러졌다! 손바닥이 까졌지만 다시 벽을 짚는다.' : '더는 팔에 힘이 들어가지 않는다.'; }
     hero.t.rot = clamp(x, -1, 1) * 30; hero.t.x = 500 + x * 50; hero.t.lift = 20 + Math.min(1, h) * 240; const kick = calm.matches ? 0 : Math.sin(t * 5) * 7; hero.t.l1 = POSE.spread.l1 + kick; hero.t.m1 = POSE.spread.m1 + kick;
     expect(x + v * 0.35 < -0.16 ? 'footL' : x + v * 0.35 > 0.16 ? 'footR' : 'steady'); return h >= 1 || falls >= 3;
   });

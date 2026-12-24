@@ -1,5 +1,5 @@
 // 새 이야기의 시작점: 첫 화면과 메뉴를 보이고 장면을 차례로 잇는다.
-import { run, stage, openSound, lastSave, resume, preload, change } from './play-engine.js';
+import { run, openSound, lastSave, resume, preload, change } from './play-engine.js';
 import { cover } from './cover.js';
 import { nameOf } from './chapters.js';
 import { menu } from './play-menu.js';
@@ -18,10 +18,8 @@ const SCENES = { ...ch1, ...ch2, ...ch3, ...ch4a, ...ch4b, ...ch5, ...ch6, ...ch
 
 /* ---------- 첫 화면 ---------- */
 async function title() {
-  const bg = new Image(); bg.src = 'images/ui/hero.webp'; bg.alt = ''; bg.className = 'bg';
-  stage.append(bg);
   const s = await cover({ kind: '인터랙티브', line: '2달러에 산 흙인형 하나가 모든 것을 빼앗아 갔다. 잘못 골라도 끝나지 않지만, 상처와 경계도가 따라다닌다.', scenes: SCENES, art: 'play' });
-  bg.remove(); openSound();
+  openSound();
   return s;
 }
 

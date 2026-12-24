@@ -3,7 +3,7 @@ import { run, stage, make, openSound, lastSave, resume, change } from './play-en
 import { cover } from './cover.js';
 import { nameOf } from './chapters.js';
 import { menu } from './play-menu.js';
-import { raise, scene, stock } from './paper-stage.js';
+import { raise, stock } from './paper-stage.js';
 import * as ch1 from './paper-ch1.js';
 import * as ch2 from './paper-ch2.js';
 import * as ch3 from './paper-ch3.js';
@@ -19,8 +19,6 @@ const SCENES = { ...ch1.scenes, ...ch2.scenes, ...ch3.scenes, ...ch4a.scenes, ..
 const ART = { c1: ch1.ART, c2: ch2.ART, s28: ch3.ART, e1: ch4a.ART, d1: ch4b.ART, f1: ch5.ART, g1: ch6.ART, h1: ch7.ART, i1: ch8.ART };
 
 async function title() {
-  await stock('isamu boss men wall');
-  await scene('wall', { light: 'riot', isamu: { x: 280, pose: 'guard', dir: 1, z: 200 }, boss: { x: 730, pose: 'guard', dir: -1, z: 150 }, cards: { men: { x: 500, y: 950, k: 0.92, z: 30 } } });
   const s = await cover({ kind: '종이 인형극', line: '노란 손잡이를 당겨 종이 인형을 움직인다. 무대를 옆으로 밀면 깊이가 보인다.', scenes: SCENES, art: 'paper' });
   openSound();
   return s;

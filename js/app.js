@@ -66,12 +66,12 @@ function showTitle() {
   page(false);
   show('title');
 }
-function page(book) { $('modes').hidden = book; $('bookMenu').hidden = !book; $('toModes').hidden = !book; scrollTo(0, 0); }
+function page(book) { $('modes').hidden = book; $('bookMenu').hidden = !book; scrollTo(0, 0); }
 /** 오리지널: 그림을 고르고 책을 편다. */
 function showBook() {
   const button = (cls, text, note, act) => {
     const b = document.createElement('button'); b.className = cls;
-    b.innerHTML = `<span>${text}</span>${note ? `<small>${note}</small>` : ''}<svg class="go-on" viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3"/></svg>`;
+    b.innerHTML = `<span>${text}</span>${note ? `<small>${note}</small>` : ''}`;
     b.onclick = act; return b;
   };
   $('titleButtons').replaceChildren(...(state.path.length
