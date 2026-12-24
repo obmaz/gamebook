@@ -186,7 +186,7 @@ html, body { height: 100%; overflow: hidden; background: var(--night-deep); }
 .soil .can { background: #a9c7e4; } .soil .dug { background: var(--paper); } .soil .rock { background: radial-gradient(ellipse at 50% 55%, #c3cfd8 48%, #0c0c0c 50% 55%, #4d6682 57%); }
 .soil .maya { width: 84%; max-height: 74%; }
 @media (hover: hover) { .soil .can:hover { background: var(--beam); } }
-.crowd { grid-template-columns: auto repeat(4, 34px); align-items: center; justify-content: end; font: 400 16px var(--head); } .crowd i { height: 16px; }
+.crowd { grid-template-columns: auto; grid-auto-flow: column; grid-auto-columns: 34px; align-items: center; justify-content: end; font: 400 16px var(--head); } .crowd i { height: 16px; }
 .jobs .line.hit { background: var(--beam); } .jobs .pass { grid-column: 1 / -1; justify-items: center; background: none; color: var(--paper); border-color: var(--paper); }
 
 /* 메뉴 */

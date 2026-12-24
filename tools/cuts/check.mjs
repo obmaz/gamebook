@@ -1,15 +1,10 @@
 // 코드로 그린 말풍선을 진짜 브라우저에서 잰다. 저장소 맨 위에서: node tools/cuts/check.mjs [칸 ...] [--shots 폴더]
 // 글이 칸 밖으로 잘리는지, 얼굴(눈과 입)이나 다른 말풍선을 가리는지, 글씨가 너무 작은지, 빈 말풍선이 있는지 본다. 걸리는 것이 있으면 끝에 1을 돌려준다.
-// 크롬이 다른 곳에 있으면 CHROME=/경로 로 알려 준다.
-import { spawn } from 'node:child_process';
-import { createServer } from 'node:http';
-import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join, extname, normalize } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { BUBBLES } from '../../js/play-bubbles.js';
+import { ROOT, serve, chrome } from '../browser.mjs';
 
-const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const SIZES = [[360, 640], [390, 844], [430, 932], [844, 390], [1280, 800]], LEAST = 11.5;
 const args = process.argv.slice(2), dir = args.includes('--shots') ? args.splice(args.indexOf('--shots'), 2)[1] : null;
 if (dir) mkdirSync(dir, { recursive: true });
@@ -46,17 +41,7 @@ function branches(s) {
 }
 const deep = (yes) => (yes ? new Proxy(() => deep(true), { get: (_, k) => (k === Symbol.toPrimitive ? () => 1 : deep(true)) }) : 0);
 
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.jpg': 'image/jpeg' };
-const server = createServer((q, r) => {
-  const path = normalize(decodeURIComponent(q.url.split('?')[0]));
-  try { const body = readFileSync(join(ROOT, path)); r.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream' }); r.end(body); } catch { r.writeHead(404); r.end(); }
-});
-await new Promise((done) => server.listen(0, '127.0.0.1', done));
-const home = `http://127.0.0.1:${server.address().port}/play.html`;
-
-const profile = mkdtempSync(join(tmpdir(), 'cuts-'));
-const chrome = spawn(process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--mute-audio', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
-const root = await new Promise((done, fail) => { let s = ''; chrome.on('error', fail); chrome.stderr.on('data', (d) => { s += d; const m = s.match(/ws:\/\/\S+/); if (m) done(m[0]); }); });
+const [server, app] = await Promise.all([serve(), chrome()]), root = app.url, home = `${server.home}play.html`;
 const base = new URL(root).host, main = new WebSocket(root), made = [];
 await new Promise((r) => { main.onopen = r; });
 main.onmessage = (m) => made.shift()(JSON.parse(m.data).result.targetId);
@@ -111,6 +96,5 @@ await Promise.all(sizes.flatMap((size) => Array.from({ length: HANDS }, (_, i) =
 }));
 if (missed.length) console.log('장면에서 찾지 못해 재지 않은 칸:', missed.join(' '));
 console.log(`말풍선 ${jobs.length}가지를 화면 ${sizes.length}가지에서 쟀다. 걸린 것 ${bad}개`);
-const gone = new Promise((r) => { chrome.on('exit', r); }); chrome.kill(); server.close(); server.closeAllConnections();
-await gone; rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
+server.close(); await app.close();
 process.exit(bad ? 1 : 0);

@@ -291,7 +291,9 @@ export async function ask({ text, names: labels, late = 0, doors, calmly }) {
   return pick;
 }
 /** 놀이의 설명. 글이 바뀌어도 무대가 밀리지 않게 줄 자리를 미리 잡아 둔다(.hint) */
-export const hint = (t) => { const e = make('p', 'sub hint', t); $('say').textContent = t; return e; };
+/** 화면을 읽어 주는 이에게만 들리는 글 */
+export const aloud = (t) => { $('say').textContent = t; };
+export const hint = (t) => { aloud(t); return make('p', 'sub hint', t); };
 /** 무대 둘레의 빈 곳에 붙는 소지품 꼬리표. kinds: [[이름, 그림(svg 안쪽)], ...]. 자리는 처음부터 잡혀 있고, own(이름)이면 채워진다 */
 export function pouch(kinds) {
   const box = make('ul', 'pouch'); box.setAttribute('aria-label', '손에 든 것');

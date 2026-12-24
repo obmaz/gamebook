@@ -1,5 +1,5 @@
 /* 시작 화면 넷: 첫 화면(home), 오리지널(book), 인터랙티브(play), 종이 인형극(paper).
-   큰 그림과 단추 재질은 images/ui에 있다 (tools/cuts/covers.py가 만든다) */
+   큰 그림과 단추 재질은 images/ui에 있다 (tools/art/covers.py가 만든다) */
 .cover { --deep: #010b22; --cream: #f6ead0; --soft: #c9d4e2; --plate: none; }
 .cover[data-kind=play] { --deep: #000b25; } .cover[data-kind=paper] { --deep: #08070d; } .cover[data-kind=book] { --deep: #01062a; }
 .card.cover, .home.cover { display: grid; grid-template: auto auto 1fr auto / minmax(0, 1fr); gap: 0; padding: 0; place-content: stretch; justify-items: stretch; background: var(--deep); }

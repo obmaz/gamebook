@@ -10,15 +10,14 @@
 install한 뒤에는 tools/cuts/check.mjs와 npm test를 돌린다.
 필요한 것: pip install opencv-python-headless pillow numpy, 그리고 node
 """
-import json, os, subprocess, sys
-from concurrent.futures import ThreadPoolExecutor
+import json, subprocess, sys
 from pathlib import Path
 import cv2
 import numpy as np
 from PIL import Image
+sys.path.append(str(Path(__file__).resolve().parents[1] / 'art'))
+from common import ROOT, WORK, paint, paint_all  # paint는 motion.py가 가져다 쓴다
 
-ROOT = Path(__file__).resolve().parents[2]
-WORK = ROOT / '.cuts'
 SIZES = [(1536, 1024), (1024, 1024), (1024, 1536)]  # 생성기가 그리는 크기
 
 
@@ -50,29 +49,9 @@ def prep(cuts):
         cv2.imwrite(str(WORK / f'{cut}i.png'), sheet)
 
 
-def paint(out, prompt, refs):
-    """그림 한 장을 codex의 그림 생성기로 그린다. 이미 있으면 그대로 둔다. 다시 그리려면 그 파일을 지운다."""
-    if out.exists():
-        return True
-    ask = 'Use the built-in image_gen tool exactly once, with the attached images as references. Do not use shell commands, do not edit any files. After the image is generated, reply only DONE.\n\n' + prompt
-    for _ in range(2):
-        try:
-            log = subprocess.run(['codex', 'exec', '-c', 'model_reasoning_effort="low"', '--skip-git-repo-check', '-s', 'read-only', '--json', *(a for r in refs for a in ('-i', str(r))), '-'], input=ask, capture_output=True, text=True, timeout=420).stdout
-        except subprocess.TimeoutExpired:
-            continue
-        thread = next((json.loads(l)['thread_id'] for l in log.splitlines() if '"thread_id"' in l), None)
-        made = [p for p in (Path.home() / '.codex/generated_images' / thread).glob('**/*') if p.is_file()] if thread else []
-        if made:
-            out.write_bytes(made[0].read_bytes())
-            return True
-    return False
-
-
 def draw(cuts):
     prompt = (Path(__file__).parent / 'prompt.txt').read_text()
-    with ThreadPoolExecutor(8) as pool:
-        for cut, done in zip(cuts, pool.map(lambda c: paint(WORK / f'{c}o.png', prompt, [WORK / f'{c}i.png']), cuts)):
-            print(cut, '그렸다' if done else '그리지 못했다', flush=True)
+    paint_all(WORK, [[(f'{c}o', prompt, [WORK / f'{c}i.png']) for c in cuts]])
 
 
 def fit(cuts, whole):

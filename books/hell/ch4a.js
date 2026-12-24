@@ -1,6 +1,7 @@
 // 4A장 「여덟 밤」, 종이 인형극. 줄거리, 갈림길, 저장하는 값은 play-ch4a.js와 같다.
 import { run, ui, make, loop, play, rain, alertBy, hurt, onward, ask, hint, keep, report, startFresh, heal, route } from '../../engine/core.js';
-import { scene, cue, cv } from '../../engine/stage.js';
+import { scene, cue } from '../../engine/stage.js';
+import { expect } from '../../engine/games/index.js';
 import { press, carve, slip, chimney } from './games.js';
 
 /** 이 장에서 쓰는 인형과 종이 */
@@ -58,9 +59,9 @@ async function plan() {
     list.append(b);
   }
   ui.replaceChildren(days, hint(`${RUMOR[s.day]}${have.length ? ` 가진 것: ${have.join(', ')}.` : ''}`), list);
-  cv.dataset.cue = 'plan';
+  expect(`job${s.day - 1}`);
   await loop(() => pick);
-  cv.dataset.cue = '';
+  expect();
   play('thud');
   return pick;
 }

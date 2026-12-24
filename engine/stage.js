@@ -1,6 +1,6 @@
 // 종이 인형극의 무대. 겹쳐 세운 종이, 그림자, 관절 인형, 종이 말풍선, 손잡이를 그린다.
 // 인물, 소품, 장소는 책(books/)이 kit.js로 건네준다. 저장과 소리와 갈림길은 core.js에 있다.
-import { run, stage, ui, make, clamp, loop, play, calm, wait, talk, typing, press, flash, alertBy, set, replay } from './core.js';
+import { run, stage, ui, make, aloud, clamp, loop, play, calm, wait, talk, typing, press, flash, alertBy, set, replay } from './core.js';
 import { PART, POSE } from './poses.js';
 import { alive, needs } from './life.js';
 import { book } from './book.js';
@@ -9,7 +9,8 @@ const { RIG, WEAR, SKULL, FACE } = book.cast, { LIFE, CROWD, ACT, STRIDE, FLOAT,
 
 const INK = '#14120e', PAPER = '#faf7ee', EDGE = '#a89a7d', BEAM = '#ffe95c', FONT = '"Gothic A1", "Apple SD Gothic Neo", sans-serif', HEAD = '"Black Han Sans", "Apple SD Gothic Neo", sans-serif';
 export const COLOR = { INK, PAPER, EDGE, BEAM };
-const RAD = Math.PI / 180, FLOOR = 1000, SIZE = 0.54;
+const RAD = Math.PI / 180, FLOOR = 1000;
+export const SIZE = 0.54; // 인형의 보통 크기
 export const mix = (a, b, u) => a + (b - a) * u;
 export const pop = (x) => { x = clamp(x, 0, 1); return 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2; };
 const ease = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
@@ -372,7 +373,7 @@ async function speak(list) {
   for (const [i, [who, text, tone]] of list.entries()) {
     const lines = text.split('\n');
     bubble = { who, lines, loud: tone === 'shout', shown: 0, t: 0 };
-    document.getElementById('say').textContent = text;
+    aloud(text);
     if (dolls.has(who)) play('tick');
     said = await typing(text.length, (n) => { bubble.shown = n; }); bubble.end = bubble.t || 0.01;
     if (i < list.length - 1) { // 이어지는 말이 있으면 그 사이에도 '계속'을 보여 준다

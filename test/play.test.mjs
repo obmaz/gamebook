@@ -110,11 +110,20 @@ test('종이 인형극의 장마다 쓰는 그림이 목록에 모두 있다', (
   }
 });
 
-test('엔진에는 책의 내용이 섞이지 않는다', () => {
-  const names = [...Object.keys(RIG), ...Object.keys(WEAR), ...Object.keys(LIFE)];
-  for (const f of readdirSync(engine)) {
-    const text = readFileSync(new URL(f, engine), 'utf8');
-    for (const [, from] of text.matchAll(/(?:from|import) '([^']+)'/g)) assert.match(from, /^\.\/[\w-]+\.js$/, `engine/${f}가 엔진 밖의 ${from}을 불러온다`);
-    for (const n of names) assert.ok(!new RegExp(`'${n}'`).test(text), `engine/${f}에 책의 이름 '${n}'이 있다`);
+test('엔진과 공용 도구에는 책의 내용이 섞이지 않는다', () => {
+  const names = [...Object.keys(RIG), ...Object.keys(WEAR), ...Object.keys(LIFE)], root = new URL('../', import.meta.url);
+  const shared = ['engine/', 'engine/games/', 'tools/art/'].flatMap((d) => readdirSync(new URL(d, root)).filter((f) => /\.(js|py)$/.test(f)).map((f) => d + f));
+  for (const f of [...shared, 'tools/paper-check.mjs']) {
+    const text = readFileSync(new URL(f, root), 'utf8');
+    if (f.startsWith('engine/')) for (const [, from] of text.matchAll(/(?:from|import) '([^']+)'/g)) assert.ok(new URL(from, new URL(f, root)).href.startsWith(engine.href), `${f}가 엔진 밖의 ${from}을 불러온다`);
+    for (const n of f.startsWith('tools/paper') ? Object.keys(RIG) : names) assert.ok(!new RegExp(`'${n}'`).test(text), `${f}에 책의 이름 '${n}'이 있다`);
+    if (f.startsWith('engine/games/')) assert.ok(!text.includes('run.flags'), `${f}가 책의 값을 읽는다. 책의 games.js에서 넘겨야 한다`);
+  }
+});
+
+test('놀이가 쓰는 글이 모두 적혀 있다', () => {
+  for (const f of readdirSync(new URL('games/', engine))) for (const game of readFileSync(new URL(`games/${f}`, engine), 'utf8').split(/^export async function /m).slice(1)) {
+    const [, needed, base = ''] = game.match(/words\(given, ['`](.*?)['`](?:, \{(.*?)\}\))?[,;)]/), name = game.match(/^\w+/)[0], has = new Set([...needed.matchAll(/\b[a-z]\w*/g), ...base.matchAll(/\b[a-z]\w*(?=:)/g)].map((m) => m[0]));
+    for (const [, n] of game.matchAll(/\bsay\.(\w+)/g)) assert.ok(has.has(n), `${name}: say.${n}을 적어 달라고 하지 않는다`);
   }
 });
